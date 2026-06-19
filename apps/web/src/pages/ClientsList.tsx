@@ -124,6 +124,17 @@ const ClientsList: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<ClientUser | null>(null);
+  const [sortField, setSortField] = useState<'name' | 'email' | 'metric' | 'joined'>('name');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+
+  const handleSort = (field: 'name' | 'email' | 'metric' | 'joined') => {
+    if (sortField === field) {
+      setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      setSortOrder('asc');
+    }
+  };
   
   // Modal State
   const [modalConfig, setModalConfig] = useState<{
@@ -216,12 +227,41 @@ const ClientsList: React.FC = () => {
     } else {
       list = activeTab === 'active' ? activeClients : pendingClients;
     }
-    return list.filter(c => 
+    
+    const filtered = list.filter(c => 
       c.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.username.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [activeTab, activeClients, pendingClients, allUsers, searchQuery, user]);
+
+    return [...filtered].sort((a, b) => {
+      let valA: any = '';
+      let valB: any = '';
+
+      if (sortField === 'name') {
+        valA = (a.fullName || '').toLowerCase();
+        valB = (b.fullName || '').toLowerCase();
+      } else if (sortField === 'email') {
+        valA = (a.email || '').toLowerCase();
+        valB = (b.email || '').toLowerCase();
+      } else if (sortField === 'metric') {
+        if (user?.role === 'ADMIN') {
+          valA = (a.role || '').toLowerCase();
+          valB = (b.role || '').toLowerCase();
+        } else {
+          valA = a.biometrics && a.biometrics[0] ? a.biometrics[0].weight : 0;
+          valB = b.biometrics && b.biometrics[0] ? b.biometrics[0].weight : 0;
+        }
+      } else if (sortField === 'joined') {
+        valA = new Date(a.createdAt).getTime();
+        valB = new Date(b.createdAt).getTime();
+      }
+
+      if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+      if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [activeTab, activeClients, pendingClients, allUsers, searchQuery, user, sortField, sortOrder]);
 
   const handleAcceptRequest = (client: ClientUser) => {
     setModalConfig({
@@ -476,11 +516,58 @@ const ClientsList: React.FC = () => {
           <table className="w-full text-left border-collapse min-w-[800px]">
             <thead>
               <tr className="bg-surface-container-high/10 border-b border-secondary-container/5">
-                <th className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50">{user?.role === 'ADMIN' ? 'User' : 'Athlete'}</th>
-                <th className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50">Username</th>
-                <th className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50">Email</th>
-                <th className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50">{user?.role === 'ADMIN' ? 'Role' : 'Weight Log'}</th>
-                <th className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50">Joined</th>
+                <th 
+                  onClick={() => handleSort('name')} 
+                  className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50 cursor-pointer hover:opacity-100 transition-opacity select-none"
+                >
+                  <div className="flex items-center gap-1">
+                    {user?.role === 'ADMIN' ? 'User' : 'Athlete'}
+                    {sortField === 'name' ? (
+                      <span className="material-symbols-outlined text-[10px]">{sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward'}</span>
+                    ) : (
+                      <span className="material-symbols-outlined text-[10px] opacity-25">swap_vert</span>
+                    )}
+                  </div>
+                </th>
+                <th 
+                  onClick={() => handleSort('email')} 
+                  className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50 cursor-pointer hover:opacity-100 transition-opacity select-none"
+                >
+                  <div className="flex items-center gap-1">
+                    Email
+                    {sortField === 'email' ? (
+                      <span className="material-symbols-outlined text-[10px]">{sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward'}</span>
+                    ) : (
+                      <span className="material-symbols-outlined text-[10px] opacity-25">swap_vert</span>
+                    )}
+                  </div>
+                </th>
+                <th 
+                  onClick={() => handleSort('metric')} 
+                  className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50 cursor-pointer hover:opacity-100 transition-opacity select-none"
+                >
+                  <div className="flex items-center gap-1">
+                    {user?.role === 'ADMIN' ? 'Role' : 'Weight Log'}
+                    {sortField === 'metric' ? (
+                      <span className="material-symbols-outlined text-[10px]">{sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward'}</span>
+                    ) : (
+                      <span className="material-symbols-outlined text-[10px] opacity-25">swap_vert</span>
+                    )}
+                  </div>
+                </th>
+                <th 
+                  onClick={() => handleSort('joined')} 
+                  className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] opacity-50 cursor-pointer hover:opacity-100 transition-opacity select-none"
+                >
+                  <div className="flex items-center gap-1">
+                    Joined
+                    {sortField === 'joined' ? (
+                      <span className="material-symbols-outlined text-[10px]">{sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward'}</span>
+                    ) : (
+                      <span className="material-symbols-outlined text-[10px] opacity-25">swap_vert</span>
+                    )}
+                  </div>
+                </th>
                 <th className="px-5 py-3 text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] text-right opacity-50">Operations</th>
               </tr>
             </thead>
@@ -506,9 +593,7 @@ const ClientsList: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3">
-                      <span className="text-[9px] font-black text-on-surface uppercase tracking-tight">@{client.username}</span>
-                    </td>
+
                     <td className="px-5 py-3">
                       <span className="text-[9px] font-medium text-on-surface-variant">{client.email}</span>
                     </td>

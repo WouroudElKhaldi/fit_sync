@@ -42,18 +42,25 @@ export class MessageService {
         throw new BadRequestException('Cannot send a message to yourself');
       }
 
-      // Verify connection exists and is ACCEPTED
-      const connection = await prisma.connection.findFirst({
-        where: {
-          status: 'ACCEPTED',
-          OR: [
-            { requesterId: senderId, addresseeId: payload.receiverId },
-            { requesterId: payload.receiverId, addresseeId: senderId },
-          ],
-        },
-      });
-      if (!connection) {
-        throw new BadRequestException('You must be connected with this user to send a message');
+      // Verify connection exists and is ACCEPTED (or one is the assigned trainer of the other)
+      const sender = await prisma.user.findUnique({ where: { id: senderId } });
+      const isTrainerClientRelation = 
+        (receiver.trainerId === senderId) || 
+        (sender?.trainerId === receiver.id);
+
+      if (!isTrainerClientRelation) {
+        const connection = await prisma.connection.findFirst({
+          where: {
+            status: 'ACCEPTED',
+            OR: [
+              { requesterId: senderId, addresseeId: payload.receiverId },
+              { requesterId: payload.receiverId, addresseeId: senderId },
+            ],
+          },
+        });
+        if (!connection) {
+          throw new BadRequestException('You must be connected with this user to send a message');
+        }
       }
 
       // Check blocks
@@ -377,7 +384,7 @@ export class MessageService {
       },
     });
 
-    return connections.map(conn => {
+    const candidateList = connections.map(conn => {
       const otherUser = conn.requesterId === userId ? conn.addressee : conn.requester;
       return {
         id: otherUser.id,
@@ -389,6 +396,52 @@ export class MessageService {
         lastActiveAt: otherUser.lastActiveAt,
       };
     });
+
+    // Also fetch clients of this user (if this user is a trainer)
+    const clients = await prisma.user.findMany({
+      where: { trainerId: userId },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        username: true,
+        role: true,
+        isOnline: true,
+        lastActiveAt: true,
+      }
+    });
+
+    // Also fetch the trainer of this user (if this user has an assigned trainer)
+    const currentUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { trainerId: true }
+    });
+    
+    let trainer: any = null;
+    if (currentUser?.trainerId) {
+      trainer = await prisma.user.findUnique({
+        where: { id: currentUser.trainerId },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          username: true,
+          role: true,
+          isOnline: true,
+          lastActiveAt: true,
+        }
+      });
+    }
+
+    // Merge lists to avoid duplicates
+    const candidateMap = new Map();
+    candidateList.forEach(c => candidateMap.set(c.id, c));
+    clients.forEach(c => candidateMap.set(c.id, c));
+    if (trainer) {
+      candidateMap.set(trainer.id, trainer);
+    }
+
+    return Array.from(candidateMap.values());
   }
 
   // Get conversation history for a group
@@ -572,6 +625,10 @@ export class MessageService {
   async respondToConnectionRequest(connectionId: string, userId: string, status: 'ACCEPTED' | 'REJECTED') {
     const conn = await prisma.connection.findUnique({
       where: { id: connectionId },
+      include: {
+        requester: true,
+        addressee: true,
+      },
     });
 
     if (!conn) throw new NotFoundException('Connection request not found');
@@ -585,10 +642,25 @@ export class MessageService {
       return { success: true, message: 'Connection request declined' };
     }
 
-    return prisma.connection.update({
+    const updated = await prisma.connection.update({
       where: { id: connectionId },
       data: { status: 'ACCEPTED' },
     });
+
+    // Auto-bind trainer relation if it's a trainer-athlete connection
+    if (conn.requester.role === 'USER' && conn.addressee.role === 'TRAINER') {
+      await prisma.user.update({
+        where: { id: conn.requesterId },
+        data: { trainerId: conn.addresseeId },
+      });
+    } else if (conn.requester.role === 'TRAINER' && conn.addressee.role === 'USER') {
+      await prisma.user.update({
+        where: { id: conn.addresseeId },
+        data: { trainerId: conn.requesterId },
+      });
+    }
+
+    return updated;
   }
 
   // Get all pending connection requests received by user

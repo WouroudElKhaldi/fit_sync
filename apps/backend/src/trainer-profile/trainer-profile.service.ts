@@ -5,7 +5,7 @@ import { prisma } from '@fitsync/database';
 export class TrainerProfileService {
   // Trainer: get their own public-facing coaching profile
   async getProfile(userId: string) {
-    const profile = await prisma.trainerProfile.findUnique({
+    let profile = await prisma.trainerProfile.findUnique({
       where: { userId },
       include: {
         user: {
@@ -13,7 +13,29 @@ export class TrainerProfileService {
         },
       },
     });
-    if (!profile) throw new NotFoundException('Trainer profile not found');
+
+    if (!profile) {
+      // Self-heal: check if user is a trainer and create profile if missing
+      const user = await prisma.user.findUnique({ where: { id: userId } });
+      if (user && user.role === 'TRAINER') {
+        profile = await prisma.trainerProfile.create({
+          data: {
+            userId: user.id,
+            bio: user.bio || 'Certified Professional Trainer',
+            certifications: ['CPT'],
+            specialties: ['Strength & Conditioning'],
+            marketplaceActive: true,
+          },
+          include: {
+            user: {
+              select: { id: true, fullName: true, email: true },
+            },
+          },
+        });
+      } else {
+        throw new NotFoundException('Trainer profile not found');
+      }
+    }
     return profile;
   }
 
@@ -26,6 +48,8 @@ export class TrainerProfileService {
       certifications?: string[];
       specialties?: string[];
       marketplaceActive?: boolean;
+      price?: number;
+      priceUnit?: string;
     },
   ) {
     const profile = await prisma.trainerProfile.findUnique({
@@ -41,6 +65,8 @@ export class TrainerProfileService {
         certifications: payload.certifications,
         specialties: payload.specialties,
         marketplaceActive: payload.marketplaceActive,
+        price: payload.price,
+        priceUnit: payload.priceUnit,
       },
     });
   }
@@ -67,9 +93,36 @@ export class TrainerProfileService {
 
   // Public: list all active trainers available in the marketplace
   async listActiveTrainers(search?: string) {
+    // Self-heal: find all users with role 'TRAINER' who lack a TrainerProfile
+    const trainersWithoutProfile = await prisma.user.findMany({
+      where: {
+        role: 'TRAINER',
+        trainerProfile: null,
+      },
+    });
+
+    if (trainersWithoutProfile.length > 0) {
+      await Promise.all(
+        trainersWithoutProfile.map((t) =>
+          prisma.trainerProfile.create({
+            data: {
+              userId: t.id,
+              bio: t.bio || 'Certified Professional Trainer',
+              certifications: ['CPT'],
+              specialties: ['Strength & Conditioning'],
+              marketplaceActive: true,
+            },
+          }),
+        ),
+      );
+    }
+
     return prisma.trainerProfile.findMany({
       where: {
         marketplaceActive: true,
+        user: {
+          role: 'TRAINER',
+        },
         OR: search
           ? [
               { user: { fullName: { contains: search, mode: 'insensitive' } } },

@@ -10,6 +10,15 @@ type Exercise = {
   steps: string[];
   equipmentId: string;
   image?: string;
+  muscles?: {
+    muscleId: string;
+    targetType: string;
+    muscle: {
+      id: string;
+      name: string;
+      category: string;
+    };
+  }[];
 };
 
 type WorkoutExerciseSet = {
@@ -56,6 +65,11 @@ const WorkoutBuilder: React.FC = () => {
   const [isTemplatePlan, setIsTemplatePlan] = useState(false);
   const [templateOwnerName, setTemplateOwnerName] = useState("");
 
+  // Derived: weight unit of the selected client (or fallback to KG)
+  const selectedClientData = clients.find((c: any) => c.id === selectedClient);
+  const clientWeightUnit: string = selectedClientData?.weightUnit || 'KG';
+  const defaultSetWeight = clientWeightUnit === 'KG' ? '20' : '45';
+
   // Modal State
   const [modalConfig, setModalConfig] = useState<{
     isOpen: boolean;
@@ -71,7 +85,7 @@ const WorkoutBuilder: React.FC = () => {
     onConfirm: () => {},
   });
 
-  const categories = ["All", "Barbell", "Dumbbell", "Cable", "Machine"];
+  const [categories, setCategories] = useState<string[]>(["All"]);
 
   const closeModal = () => setModalConfig(prev => ({ ...prev, isOpen: false }));
 
@@ -81,15 +95,25 @@ const WorkoutBuilder: React.FC = () => {
       const token = localStorage.getItem('fitsync_token');
       const headers = { Authorization: `Bearer ${token}` };
       try {
-        const [exRes, clRes] = await Promise.all([
+        const [exRes, clRes, musRes] = await Promise.all([
           fetch('http://localhost:3000/exercises', { headers }),
-          fetch(`http://localhost:3000/trainers/clients?trainerId=${user?.id}`, { headers })
+          fetch(`http://localhost:3000/trainers/clients?trainerId=${user?.id}`, { headers }),
+          fetch('http://localhost:3000/exercises/muscles', { headers })
         ]);
         
         let fetchedExercises: Exercise[] = [];
         if (exRes.ok) {
-          fetchedExercises = await exRes.json();
+          const resData = await exRes.json();
+          fetchedExercises = Array.isArray(resData) ? resData : (resData.data || []);
           setExercises(fetchedExercises);
+        }
+
+        if (musRes.ok) {
+          const muscleData = await musRes.json();
+          const cats = Array.from(
+            new Set((muscleData as any[]).map((m: any) => m.category).filter(Boolean))
+          ).sort() as string[];
+          setCategories(["All", ...cats]);
         }
         
         let clientsData: any[] = [];
@@ -160,10 +184,15 @@ const WorkoutBuilder: React.FC = () => {
   }, [user, planId, location.state]);
 
   const filteredLibrary = useMemo(() => {
-    return exercises.filter(ex => 
-      (selectedCategory === "All" || ex.name.toLowerCase().includes(selectedCategory.toLowerCase())) &&
-      ex.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    return exercises.filter(ex => {
+      const matchesCategory = selectedCategory === "All" || 
+        ex.muscles?.some(m => m.muscle?.category?.toLowerCase() === selectedCategory.toLowerCase());
+      
+      const matchesSearch = ex.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        ex.description?.toLowerCase().includes(searchQuery.toLowerCase());
+        
+      return matchesCategory && matchesSearch;
+    });
   }, [exercises, selectedCategory, searchQuery]);
 
   const addExerciseToWorkout = (ex: Exercise) => {
@@ -171,7 +200,7 @@ const WorkoutBuilder: React.FC = () => {
       id: `we-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
       exerciseId: ex.id,
       name: ex.name,
-      sets: [{ id: `s-${Date.now()}`, type: 'Working', weight: '20', reps: '10', rest: '60' }],
+      sets: [{ id: `s-${Date.now()}`, type: 'Working', weight: defaultSetWeight, reps: '10', rest: '60' }],
       notes: ''
     };
     setWorkoutExercises([...workoutExercises, newEx]);
@@ -204,7 +233,7 @@ const WorkoutBuilder: React.FC = () => {
       if (ex.id === workoutExId) {
         return {
           ...ex,
-          sets: [...ex.sets, { id: `s-${Date.now()}`, type: 'Working', weight: '20', reps: '10', rest: '60' }]
+          sets: [...ex.sets, { id: `s-${Date.now()}`, type: 'Working', weight: defaultSetWeight, reps: '10', rest: '60' }]
         };
       }
       return ex;
@@ -509,7 +538,7 @@ const WorkoutBuilder: React.FC = () => {
                   <div className="grid grid-cols-[32px_1fr_70px_70px_70px_28px] gap-3 text-[7px] font-black uppercase tracking-[0.2em] text-on-surface-variant/40 px-3">
                     <div className="text-center">Idx</div>
                     <div>Intensity</div>
-                    <div className="text-center">Load (KG)</div>
+                    <div className="text-center">Load ({clientWeightUnit})</div>
                     <div className="text-center">Volume (Reps)</div>
                     <div className="text-center">Recovery (Sec)</div>
                     <div></div>
@@ -532,7 +561,7 @@ const WorkoutBuilder: React.FC = () => {
                         </div>
                         <input 
                            className="bg-surface-container-low/40 border border-secondary-container/10 rounded-lg px-2 py-1.5 text-[9px] font-black text-on-surface focus:border-primary/40 outline-none text-center shadow-sm" 
-                           placeholder="KG" 
+                           placeholder={clientWeightUnit} 
                            value={set.weight} 
                            onChange={(e) => updateSetField(workoutEx.id, set.id, 'weight', e.target.value)}
                         />

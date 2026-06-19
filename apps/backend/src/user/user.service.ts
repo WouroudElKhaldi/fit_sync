@@ -79,6 +79,8 @@ export class UserService {
         certifications?: string[];
         specialties?: string[];
         bio?: string;
+        price?: number;
+        priceUnit?: string;
       };
       password?: string;
     },
@@ -131,12 +133,16 @@ export class UserService {
                 certifications: payload.trainerProfile.certifications || [],
                 specialties: payload.trainerProfile.specialties || [],
                 bio: payload.trainerProfile.bio || payload.bio || '',
+                price: payload.trainerProfile.price,
+                priceUnit: payload.trainerProfile.priceUnit,
               },
               update: {
                 education: payload.trainerProfile.education,
                 certifications: payload.trainerProfile.certifications,
                 specialties: payload.trainerProfile.specialties,
                 bio: payload.trainerProfile.bio || payload.bio,
+                price: payload.trainerProfile.price,
+                priceUnit: payload.trainerProfile.priceUnit,
               },
             },
           }

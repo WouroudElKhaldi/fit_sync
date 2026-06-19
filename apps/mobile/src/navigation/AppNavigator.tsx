@@ -4,6 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useAppTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 import LoginScreen from '../screens/LoginScreen';
 import SignUpScreen from '../screens/SignUpScreen';
@@ -26,6 +27,8 @@ import TrainerMarketplaceScreen from '../screens/TrainerMarketplaceScreen';
 import TrainerProfileScreen from '../screens/TrainerProfileScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
 import WorkoutDetailsScreen from '../screens/WorkoutDetailsScreen';
+import MyClientsScreen from '../screens/MyClientsScreen';
+import ClientDetailsScreen from '../screens/ClientDetailsScreen';
 
 import { RootStackParamList, MainTabParamList } from './types';
 
@@ -77,6 +80,8 @@ const AppLightTheme = {
 
 function MainTabNavigator() {
   const { isDark, colors } = useAppTheme();
+  const { user } = useAuth();
+  const isTrainer = user?.role === 'TRAINER';
   
   return (
     <Tab.Navigator
@@ -94,7 +99,10 @@ function MainTabNavigator() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: isDark ? '#958ea0' : '#8A8C90',
         tabBarIcon: ({ color, size }) => {
-          const iconName = TAB_ICONS[route.name];
+          let iconName = TAB_ICONS[route.name];
+          if (route.name === 'Market' && isTrainer) {
+            iconName = 'people';
+          }
           return <MaterialIcons name={iconName} size={size} color={color} />;
         },
       })}
@@ -102,7 +110,11 @@ function MainTabNavigator() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Log" component={WorkoutCalendarScreen} />
       <Tab.Screen name="Analytics" component={AnalyticsDashboardScreen} />
-      <Tab.Screen name="Market" component={TrainerMarketplaceScreen} options={{ tabBarLabel: 'Trainers' }} />
+      {isTrainer ? (
+        <Tab.Screen name="Market" component={MyClientsScreen} options={{ tabBarLabel: 'Clients' }} />
+      ) : (
+        <Tab.Screen name="Market" component={TrainerMarketplaceScreen} options={{ tabBarLabel: 'Trainers' }} />
+      )}
       <Tab.Screen name="Chat" component={ChatInboxScreen} />
     </Tab.Navigator>
   );
@@ -137,6 +149,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Settings" component={SettingsScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="TrainerProfile" component={TrainerProfileScreen} />
+        <Stack.Screen name="ClientDetails" component={ClientDetailsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

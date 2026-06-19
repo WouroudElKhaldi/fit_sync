@@ -275,4 +275,36 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       `Trainer request from ${payload.clientId} to ${payload.trainerId}`,
     );
   }
+
+  async broadcastNewMessage(message: any) {
+    try {
+      const { senderId, receiverId, groupId } = message;
+      if (groupId) {
+        // Emit to all users in the group room
+        this.server.to(groupId).emit('receive_message', message);
+      } else if (receiverId) {
+        // Emit to both sender and receiver personal rooms
+        this.server.to(senderId).to(receiverId).emit('receive_message', message);
+
+        const title = 'New Message';
+        const msgText = `You have a new message from ${message.sender.fullName}`;
+
+        await this.notificationService.createNotification({
+          userId: receiverId,
+          title,
+          message: msgText,
+          type: 'NEW_MESSAGE',
+        });
+
+        // Also notify the receiver specifically
+        this.server.to(receiverId).emit('new_notification', {
+          type: 'NEW_MESSAGE',
+          senderId: senderId,
+          message: msgText,
+        });
+      }
+    } catch (err) {
+      console.error('Error broadcasting new message from HTTP controller:', err);
+    }
+  }
 }

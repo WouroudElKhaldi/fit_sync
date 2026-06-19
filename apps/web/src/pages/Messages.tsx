@@ -82,6 +82,11 @@ const Messages: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
 
+  const getInitials = (name?: string) => {
+    if (!name) return 'U';
+    return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+  };
+
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<DbMessage[]>([]);
@@ -1073,8 +1078,8 @@ const Messages: React.FC = () => {
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="relative shrink-0">
-                            <div className="w-8 h-8 rounded-lg overflow-hidden border border-secondary-container/10">
-                              <img src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${conn.otherUser.id}`} className="w-full h-full object-cover" alt="" />
+                            <div className="w-8 h-8 rounded-lg overflow-hidden border border-secondary-container/10 flex items-center justify-center bg-primary/10 text-primary font-bold text-xs">
+                              {getInitials(conn.otherUser.fullName)}
                             </div>
                             {conn.otherUser.isOnline && (
                               <div className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border border-surface-container-low shadow-[0_0_5px_rgba(16,185,129,0.8)] animate-pulse"></div>
@@ -1142,12 +1147,8 @@ const Messages: React.FC = () => {
                 }`}
               >
                 <div className="relative shrink-0">
-                  <div className="w-10 h-10 rounded-2xl border border-secondary-container/20 group-hover:border-primary/40 transition-all overflow-hidden shadow-md">
-                    <img
-                      src={chat.avatar}
-                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
-                      alt=""
-                    />
+                  <div className="w-10 h-10 rounded-2xl border border-secondary-container/20 group-hover:border-primary/40 transition-all overflow-hidden shadow-md flex items-center justify-center bg-primary/10 text-primary font-bold text-sm">
+                    {getInitials(chat.name)}
                   </div>
                   {chat.unread && activeChatId !== chat.id && (
                     <div className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-surface-container-low shadow-lg animate-pulse"></div>
@@ -1198,8 +1199,8 @@ const Messages: React.FC = () => {
                   <span className="material-symbols-outlined text-[20px]">left_panel_open</span>
                 </button>
               )}
-              <div className="w-10 h-10 rounded-xl border border-primary/20 shadow-xl overflow-hidden">
-                <img src={activeChat.avatar} className="w-full h-full object-cover" alt="" />
+              <div className="w-10 h-10 rounded-xl border border-primary/20 shadow-xl overflow-hidden flex items-center justify-center bg-primary/10 text-primary font-bold text-sm">
+                {getInitials(activeChat.name)}
               </div>
               <div>
                 <h2 className="text-base font-bold text-on-surface tracking-tight leading-none mb-1 flex items-center gap-1.5">

@@ -30,6 +30,8 @@ const TrainerProfile: React.FC = () => {
     education: '',
     certifications: '',
     specialties: '',
+    price: '',
+    priceUnit: 'session',
   });
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -107,6 +109,8 @@ const TrainerProfile: React.FC = () => {
       education: trainerProfile?.education || '',
       certifications: certifications.join(', '),
       specialties: specialties.join(', '),
+      price: trainerProfile?.price !== undefined && trainerProfile?.price !== null ? String(trainerProfile.price) : '',
+      priceUnit: trainerProfile?.priceUnit || 'session',
     });
     setIsEditing(true);
   };
@@ -134,6 +138,8 @@ const TrainerProfile: React.FC = () => {
         certifications: editForm.certifications.split(',').map(s => s.trim()).filter(Boolean),
         specialties: editForm.specialties.split(',').map(s => s.trim()).filter(Boolean),
         bio: editForm.bio,
+        price: editForm.price !== '' ? parseFloat(editForm.price) : null,
+        priceUnit: editForm.priceUnit,
       }
     };
 
@@ -224,7 +230,7 @@ const TrainerProfile: React.FC = () => {
           <p className="text-xs font-medium text-on-surface-variant mb-6 uppercase tracking-widest opacity-60">
             {activeUser?.username} • {activeUser?.role}
           </p>
-          <div className="w-full grid grid-cols-2 gap-3 pt-6 border-t border-secondary-container/10">
+          <div className="w-full grid grid-cols-3 gap-3 pt-6 border-t border-secondary-container/10">
             <div className="text-center">
               <p className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest mb-1 opacity-40">Rating</p>
               <div className="flex items-center justify-center gap-1">
@@ -235,6 +241,14 @@ const TrainerProfile: React.FC = () => {
             <div className="text-center">
               <p className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest mb-1 opacity-40">Clients</p>
               <p className="text-lg font-black text-on-surface">{clients.length}</p>
+            </div>
+            <div className="text-center">
+              <p className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest mb-1 opacity-40">Pricing</p>
+              <p className="text-lg font-black text-primary font-['Plus_Jakarta_Sans']">
+                {trainerProfile.price !== undefined && trainerProfile.price !== null
+                  ? `$${trainerProfile.price}/${trainerProfile.priceUnit || 'session'}`
+                  : 'TBD'}
+              </p>
             </div>
           </div>
 
@@ -364,6 +378,31 @@ const TrainerProfile: React.FC = () => {
                   placeholder="Strength, Mobility, Powerlifting"
                   className="w-full bg-surface border border-outline-variant/30 rounded-xl px-4 py-2.5 text-on-surface outline-none focus:border-primary/60 text-sm"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2">Price ($)</label>
+                  <input
+                    type="number"
+                    value={editForm.price}
+                    onChange={e => setEditForm({ ...editForm, price: e.target.value })}
+                    placeholder="e.g. 50"
+                    className="w-full bg-surface border border-outline-variant/30 rounded-xl px-4 py-2.5 text-on-surface outline-none focus:border-primary/60 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant uppercase tracking-wider mb-2">Billing Unit</label>
+                  <select
+                    value={editForm.priceUnit}
+                    onChange={e => setEditForm({ ...editForm, priceUnit: e.target.value })}
+                    className="w-full bg-surface border border-outline-variant/30 rounded-xl px-4 py-2.5 text-on-surface outline-none focus:border-primary/60 text-sm cursor-pointer"
+                  >
+                    <option value="session">per session</option>
+                    <option value="hour">per hour</option>
+                    <option value="month">per month</option>
+                  </select>
+                </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-outline-variant/10">

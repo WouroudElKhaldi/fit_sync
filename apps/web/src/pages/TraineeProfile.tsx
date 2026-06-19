@@ -285,7 +285,7 @@ const TraineeProfile: React.FC = () => {
           </button>
           <button onClick={handleAssignWorkout} className="px-6 py-2.5 bg-primary text-on-primary rounded-xl font-black text-[8px] uppercase tracking-widest hover:brightness-110 transition-all shadow-2xl shadow-primary/30 flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
             <span className="material-symbols-outlined text-[16px]">add_task</span>
-            Publish Workout
+            ADD Workout
           </button>
         </div>
       </section>

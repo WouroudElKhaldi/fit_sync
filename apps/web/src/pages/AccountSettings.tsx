@@ -171,33 +171,6 @@ const AccountSettings: React.FC = () => {
                  </div>
               </div>
            </div>
-
-           <div className="floating-card !p-8 shadow-2xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-6 opacity-5">
-                 <span className="material-symbols-outlined text-[60px]">health_and_safety</span>
-              </div>
-              <h4 className="text-[8px] font-black text-on-surface-variant uppercase tracking-[0.2em] mb-8 relative z-10 opacity-40">System Health</h4>
-              <div className="space-y-6 relative z-10">
-                 <div className="space-y-3">
-                    <div className="flex justify-between text-[8px] font-black uppercase tracking-widest mb-1 items-end">
-                       <span className="opacity-40">DB Sync</span>
-                       <span className="text-emerald-500 text-sm">98.4%</span>
-                    </div>
-                    <div className="h-1.5 bg-surface-container-high rounded-full overflow-hidden shadow-inner border border-secondary-container/10">
-                       <div className="h-full bg-emerald-500 w-[98%] rounded-full shadow-[0_0_10px_rgba(16,185,129,0.8)] animate-pulse"></div>
-                    </div>
-                 </div>
-                 <div className="space-y-3">
-                    <div className="flex justify-between text-[8px] font-black uppercase tracking-widest mb-1 items-end">
-                       <span className="opacity-40">Neural Latency</span>
-                       <span className="text-primary text-sm">12ms</span>
-                    </div>
-                    <div className="h-1.5 bg-surface-container-high rounded-full overflow-hidden shadow-inner border border-secondary-container/10">
-                       <div className="h-full bg-primary w-[20%] rounded-full shadow-[0_0_10px_rgba(208,188,255,0.8)]"></div>
-                    </div>
-                 </div>
-              </div>
-           </div>
         </aside>
 
         {/* Settings Grid */}

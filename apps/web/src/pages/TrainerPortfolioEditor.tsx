@@ -25,6 +25,8 @@ const TrainerPortfolioEditor: React.FC = () => {
   const [certifications, setCertifications] = useState<string[]>([]);
   const [newCert, setNewCert] = useState("");
   const [specialties, setSpecialties] = useState<string[]>([]);
+  const [price, setPrice] = useState<number | string>("");
+  const [priceUnit, setPriceUnit] = useState("session");
 
   useEffect(() => {
     if (!user) return;
@@ -46,6 +48,8 @@ const TrainerPortfolioEditor: React.FC = () => {
           setEducation(profile.education || "");
           setCertifications(profile.certifications || []);
           setSpecialties(profile.specialties || []);
+          setPrice(profile.price !== undefined && profile.price !== null ? profile.price : "");
+          setPriceUnit(profile.priceUnit || "session");
         }
       } catch (err) {
         console.error('Failed to load portfolio details:', err);
@@ -91,7 +95,9 @@ const TrainerPortfolioEditor: React.FC = () => {
         education,
         certifications,
         specialties,
-        marketplaceActive: isActive
+        marketplaceActive: isActive,
+        price: price !== "" ? parseFloat(price as string) : null,
+        priceUnit
       }
     };
 
@@ -243,6 +249,44 @@ const TrainerPortfolioEditor: React.FC = () => {
                     Add
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Pricing Settings */}
+          <div className="bg-surface-container-low border border-secondary-container/10 rounded-xl p-6 shadow-lg">
+            <h3 className="text-[20px] leading-7 font-semibold text-on-surface mb-3 flex items-center gap-1 pb-3 border-b border-secondary-container/10 font-['Plus_Jakarta_Sans']">
+              <span className="material-symbols-outlined text-primary">payments</span>
+              Pricing Details
+            </h3>
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="glow-focus rounded-lg focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+                <label htmlFor="price" className="block text-[12px] leading-4 font-medium text-on-surface-variant mb-1 ml-1 font-['Plus_Jakarta_Sans']">
+                  Price ($)
+                </label>
+                <input
+                  id="price"
+                  type="number"
+                  placeholder="e.g. 50"
+                  className="w-full bg-surface-container border border-secondary-container/20 rounded-lg p-3 text-on-surface text-[16px] leading-6 focus:outline-none focus:border-primary/50 font-['Plus_Jakarta_Sans']"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                />
+              </div>
+              <div className="glow-focus rounded-lg focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+                <label htmlFor="priceUnit" className="block text-[12px] leading-4 font-medium text-on-surface-variant mb-1 ml-1 font-['Plus_Jakarta_Sans']">
+                  Billing Cycle / Unit
+                </label>
+                <select
+                  id="priceUnit"
+                  className="w-full bg-surface-container border border-secondary-container/20 rounded-lg p-3 text-on-surface text-[16px] leading-6 focus:outline-none focus:border-primary/50 font-['Plus_Jakarta_Sans']"
+                  value={priceUnit}
+                  onChange={(e) => setPriceUnit(e.target.value)}
+                >
+                  <option value="session">per session</option>
+                  <option value="hour">per hour</option>
+                  <option value="month">per month</option>
+                </select>
               </div>
             </div>
           </div>

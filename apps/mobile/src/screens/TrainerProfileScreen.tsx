@@ -33,12 +33,18 @@ export default function TrainerProfileScreen({ navigation, route }: Props) {
   const handleHire = async () => {
     if (!user) return;
     try {
-      await apiService.post(`/users/${user.id}/assign-trainer`, { trainerId });
-      Alert.alert('Success', 'You are now assigned to this trainer!');
+      await apiService.post('/messages/connections/request', {
+        requesterId: user.id,
+        addresseeId: trainerId,
+      });
+      Alert.alert(
+        'Request Sent',
+        'Your request to hire has been sent to the trainer! You will be connected once they accept.'
+      );
       navigation.navigate('MainTabs' as any);
     } catch (err) {
       console.error('Failed to hire trainer', err);
-      Alert.alert('Error', 'Failed to assign trainer.');
+      Alert.alert('Error', 'Failed to send hire request. You may already have a pending request.');
     }
   };
   return (
@@ -73,14 +79,22 @@ export default function TrainerProfileScreen({ navigation, route }: Props) {
                 <Text className="text-primary font-body-lg text-body-lg">{profile?.rating || '0'} ({profile?.reviewCount || 0} Reviews)</Text>
               </View>
             </View>
-            <View className="flex-row gap-4">
-              <View className="items-center px-4 py-2 bg-white/10 rounded-lg border border-white/15">
-                <Text className="text-[20px] font-bold text-white">8+</Text>
-                <Text className="text-[12px] font-bold text-on-surface-variant uppercase mt-1">Years Exp</Text>
+            <View className="flex-row gap-3 flex-wrap justify-center">
+              <View className="items-center px-3 py-2 bg-white/10 rounded-lg border border-white/15 min-w-[75px]">
+                <Text className="text-[18px] font-bold text-white">8+</Text>
+                <Text className="text-[10px] font-bold text-on-surface-variant uppercase mt-1">Years Exp</Text>
               </View>
-              <View className="items-center px-4 py-2 bg-white/10 rounded-lg border border-white/15">
-                <Text className="text-[20px] font-bold text-white">50</Text>
-                <Text className="text-[12px] font-bold text-on-surface-variant uppercase mt-1">Clients</Text>
+              <View className="items-center px-3 py-2 bg-white/10 rounded-lg border border-white/15 min-w-[75px]">
+                <Text className="text-[18px] font-bold text-white">50</Text>
+                <Text className="text-[10px] font-bold text-on-surface-variant uppercase mt-1">Clients</Text>
+              </View>
+              <View className="items-center px-3 py-2 bg-white/10 rounded-lg border border-white/15 min-w-[75px]">
+                <Text className="text-[18px] font-bold text-white">
+                  {profile?.price !== undefined && profile?.price !== null ? `$${profile.price}` : 'TBD'}
+                </Text>
+                <Text className="text-[10px] font-bold text-on-surface-variant uppercase mt-1">
+                  {profile?.price !== undefined && profile?.price !== null ? `per ${profile.priceUnit || 'session'}` : 'Pricing'}
+                </Text>
               </View>
             </View>
           </View>

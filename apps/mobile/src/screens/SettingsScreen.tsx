@@ -274,7 +274,7 @@ export default function SettingsScreen({ navigation }: Props) {
                 <View className="flex-row justify-between items-center">
                   <View className="flex-row items-center gap-2">
                     <MaterialIcons name="tag" size={18} color={colors.textMuted} />
-                    <Text className="text-[14px]" style={{ color: colors.textMuted }}>Athlete ID</Text>
+                    <Text className="text-[14px]" style={{ color: colors.textMuted }}>User ID</Text>
                   </View>
                   <Text className="text-[12px] font-mono tracking-tight" style={{ color: colors.textMuted }}>
                     {user.id}
@@ -307,8 +307,9 @@ export default function SettingsScreen({ navigation }: Props) {
           </View>
         ) : null}
 
-        {/* 🏋️ COACH INFO CARD (Alex Johnson) */}
-        {user && user.trainer ? (
+        {/* 🏋️ COACH INFO CARD — only shown to non-trainer users */}
+        {user && user.role !== 'TRAINER' && (
+          user.trainer ? (
           <View className="flex-col gap-3">
             <Text className="text-label-caps font-label-caps uppercase tracking-wider pl-2" style={{ color: colors.textMuted }}>
               Assigned Coach
@@ -379,7 +380,7 @@ export default function SettingsScreen({ navigation }: Props) {
               </View>
             </View>
           </View>
-        ) : (
+          ) : (
           /* Empty State for unassigned coach */
           <View className="flex-col gap-3">
             <Text className="text-label-caps font-label-caps uppercase tracking-wider pl-2" style={{ color: colors.textMuted }}>
@@ -414,6 +415,7 @@ export default function SettingsScreen({ navigation }: Props) {
               </TouchableOpacity>
             </View>
           </View>
+          )
         )}
         
         {/* Biometrics */}
@@ -464,7 +466,7 @@ export default function SettingsScreen({ navigation }: Props) {
                   value={height}
                   onChangeText={setHeight}
                 />
-                <Text className="absolute right-4 text-body-base font-body-base" style={{ color: colors.textMuted }}>cm</Text>
+                <Text className="absolute right-4 text-body-base font-body-base" style={{ color: colors.textMuted }}>{user?.lengthUnit === 'CM' ? 'cm' : 'in'}</Text>
               </View>
             </View>
             <View className="gap-2">
@@ -477,7 +479,7 @@ export default function SettingsScreen({ navigation }: Props) {
                   value={weight}
                   onChangeText={setWeight}
                 />
-                <Text className="absolute right-4 text-body-base font-body-base" style={{ color: colors.textMuted }}>kg</Text>
+                <Text className="absolute right-4 text-body-base font-body-base" style={{ color: colors.textMuted }}>{user?.weightUnit === 'KG' ? 'kg' : 'lbs'}</Text>
               </View>
             </View>
           </View>

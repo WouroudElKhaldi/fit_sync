@@ -9,7 +9,9 @@ const AlertDetailModal: React.FC<{ alert: any; onDismiss: () => void; onClose: (
       <div className="rounded-[20px] p-8 w-full max-w-md mx-4 flex flex-col gap-6 border border-outline-variant/20 theme-popup-bg shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-start">
           <div className="flex items-center gap-3">
-            <img src={alert.avatar} alt={alert.clientName} className="w-12 h-12 rounded-full object-cover border-2 border-error/30" />
+            <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-lg border-2 border-error/30">
+              {alert.clientName ? alert.clientName[0].toUpperCase() : 'C'}
+            </div>
             <div>
               <h3 className="text-lg font-bold text-on-surface">{alert.clientName}</h3>
               <p className="text-sm text-error font-medium">{alert.message}</p>
@@ -54,7 +56,9 @@ const WorkoutFeedModal: React.FC<{ workout: any; onClose: () => void }> = ({ wor
     return Object.values(groups);
   })() : [];
 
-  const tags = workout.totalVolume ? [`${Math.round(workout.totalVolume)} kg`, 'Completed'] : ['Completed'];
+  // Use client's weightUnit stored on the workout plan client profile, fallback to KG
+  const wUnit = (client as any).weightUnit || 'KG';
+  const tags = workout.totalVolume ? [`${Math.round(workout.totalVolume)} ${wUnit.toLowerCase()}`, 'Completed'] : ['Completed'];
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100]" onClick={onClose}>
@@ -90,7 +94,7 @@ const WorkoutFeedModal: React.FC<{ workout: any; onClose: () => void }> = ({ wor
               <div className="flex items-center gap-3 text-xs text-on-surface-variant">
                 <span>{group.sets.length} sets</span>
                 <span className="text-primary font-bold">
-                  {group.sets[0]?.actualWeight ?? group.sets[0]?.expectedWeight}kg
+                  {group.sets[0]?.actualWeight ?? group.sets[0]?.expectedWeight}{wUnit.toLowerCase()}
                 </span>
               </div>
             </div>
@@ -116,7 +120,14 @@ const Dashboard: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [dismissedAlertIds, setDismissedAlertIds] = useState<string[]>([]);
+  const [dismissedAlertIds, setDismissedAlertIds] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem('fitsync_dismissed_alerts');
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
   const [selectedAlert, setSelectedAlert] = useState<any | null>(null);
   const [selectedWorkout, setSelectedWorkout] = useState<any | null>(null);
   const [feedFilter, setFeedFilter] = useState('all');
@@ -124,6 +135,14 @@ const Dashboard: React.FC = () => {
   const feedPageSize = 4;
   const [showAllAlerts, setShowAllAlerts] = useState(false);
   const [chartPeriod, setChartPeriod] = useState<'week' | 'month'>('week');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('fitsync_dismissed_alerts', JSON.stringify(dismissedAlertIds));
+    } catch (e) {
+      console.error(e);
+    }
+  }, [dismissedAlertIds]);
 
   useEffect(() => {
     setFeedPage(1);
@@ -259,7 +278,19 @@ const Dashboard: React.FC = () => {
 
   // Dynamic SVG Line chart path calculation
   const chartPath = useMemo(() => {
-    const points = analytics?.volumeTimeline || [];
+    let points = analytics?.volumeTimeline || [];
+    
+    // Filter points based on chartPeriod
+    if (chartPeriod === 'week') {
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      points = points.filter((p: any) => new Date(p.date) >= sevenDaysAgo);
+    } else {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      points = points.filter((p: any) => new Date(p.date) >= thirtyDaysAgo);
+    }
+
     if (points.length === 0) {
       return "M40,150 L560,150";
     }
@@ -268,6 +299,11 @@ const Dashboard: React.FC = () => {
     const padding = 40;
     const maxVal = Math.max(...points.map((p: any) => p.volume), 100);
     
+    if (points.length === 1) {
+      const y = height - ((points[0].volume / maxVal) * (height - padding * 2) + padding);
+      return `M40,${y} L560,${y}`;
+    }
+
     const mapped = points.map((p: any, idx: number) => {
       const x = (idx / Math.max(points.length - 1, 1)) * (width - padding * 2) + padding;
       const y = height - ((p.volume / maxVal) * (height - padding * 2) + padding);
@@ -285,18 +321,37 @@ const Dashboard: React.FC = () => {
       d += ` C${cpX1},${cpY1} ${cpX2},${cpY2} ${curr.x},${curr.y}`;
     }
     return d;
-  }, [analytics]);
+  }, [analytics, chartPeriod]);
 
   const chartFillPath = useMemo(() => {
-    const points = analytics?.volumeTimeline || [];
+    let points = analytics?.volumeTimeline || [];
+    
+    if (chartPeriod === 'week') {
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      points = points.filter((p: any) => new Date(p.date) >= sevenDaysAgo);
+    } else {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      points = points.filter((p: any) => new Date(p.date) >= thirtyDaysAgo);
+    }
+
     if (points.length === 0) return "";
-    const path = chartPath;
     const width = 600;
+    const height = 200;
     const padding = 40;
+    const maxVal = Math.max(...points.map((p: any) => p.volume), 100);
+
+    if (points.length === 1) {
+      const y = height - ((points[0].volume / maxVal) * (height - padding * 2) + padding);
+      return `M40,${y} L560,${y} L560,180 L40,180 Z`;
+    }
+
+    const path = chartPath;
     const firstX = (0 / Math.max(points.length - 1, 1)) * (width - padding * 2) + padding;
     const lastX = ((points.length - 1) / Math.max(points.length - 1, 1)) * (width - padding * 2) + padding;
     return `${path} L${lastX},180 L${firstX},180 Z`;
-  }, [analytics, chartPath]);
+  }, [analytics, chartPath, chartPeriod]);
 
   if (isLoading) {
     return (
@@ -374,7 +429,7 @@ const Dashboard: React.FC = () => {
               </span>
             )}
           </div>
-          <div className="flex flex-col gap-3 flex-1">
+          <div className="flex flex-col gap-3 flex-1 max-h-[360px] overflow-y-auto pr-1 no-scrollbar">
             {visibleAlerts.length === 0 && pendingInvitations.length === 0 && pendingConnections.length === 0 && (
               <div className="flex-1 flex flex-col items-center justify-center text-on-surface-variant/40 gap-2">
                 <span className="material-symbols-outlined text-4xl">check_circle</span>
@@ -443,7 +498,9 @@ const Dashboard: React.FC = () => {
             {/* Completed Workout Session Alerts */}
             {visibleAlerts.map(alert => (
               <div key={alert.id} onClick={() => setSelectedAlert(alert)} className="flex items-center gap-4 p-4 rounded-xl bg-surface-container-low border border-outline-variant/20 hover:border-primary/40 cursor-pointer group">
-                <img src={alert.avatar} alt={alert.clientName} className="w-11 h-11 rounded-full object-cover border-2 border-transparent group-hover:border-primary/40" />
+                <div className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm border-2 border-transparent group-hover:border-primary/40 shrink-0">
+                  {alert.clientName ? alert.clientName[0].toUpperCase() : 'C'}
+                </div>
                 <div className="flex flex-col flex-1 min-w-0">
                   <span className="font-bold text-sm">{alert.clientName}</span>
                   <span className="text-xs text-error font-medium truncate">{alert.message}</span>
@@ -480,7 +537,8 @@ const Dashboard: React.FC = () => {
             const timeDiff = Date.now() - new Date(session.completedAt).getTime();
             const hoursAgo = Math.floor(timeDiff / 3600000);
             const timeLabel = hoursAgo < 1 ? 'Just now' : hoursAgo < 24 ? `${hoursAgo}h ago` : `${Math.floor(hoursAgo / 24)}d ago`;
-            const tags = session.totalVolume ? [`${Math.round(session.totalVolume)} kg`, 'Completed'] : ['Completed'];
+            const wUnit = (session.workoutPlan?.client as any)?.weightUnit || user?.weightUnit || 'KG';
+            const tags = session.totalVolume ? [`${Math.round(session.totalVolume)} ${wUnit.toLowerCase()}`, 'Completed'] : ['Completed'];
             return (
               <div key={session.id} onClick={() => setSelectedWorkout(session)} className="flex items-center gap-5 p-5 rounded-[20px] bg-surface-container-low border border-outline-variant/20 hover:border-primary/40 cursor-pointer group">
                 <div className="w-14 h-14 rounded-[14px] bg-primary/10 text-primary flex items-center justify-center font-bold text-xl shrink-0">

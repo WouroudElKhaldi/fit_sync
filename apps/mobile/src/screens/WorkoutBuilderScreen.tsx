@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Alert } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { MaterialIcons } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -7,6 +7,7 @@ import { RootStackParamList } from '../navigation/types';
 import { RouteProp } from '@react-navigation/native';
 import { apiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useAppTheme } from '../context/ThemeContext';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'WorkoutBuilder'>;
@@ -26,7 +27,12 @@ interface ExerciseState {
 
 export default function WorkoutBuilderScreen({ navigation, route }: Props) {
   const { user } = useAuth();
-  const { defaultDate, planId } = route.params || {};
+  const { colors, isDark } = useAppTheme();
+  const { defaultDate, planId, clientId } = route.params || {};
+
+  // Derive weight unit settings from user profile
+  const weightUnitLabel = user?.weightUnit === 'KG' ? 'KG' : 'LBS';
+  const defaultWeight = user?.weightUnit === 'KG' ? '20' : '45';
   const [selectedDate, setSelectedDate] = useState(defaultDate ? new Date(defaultDate) : new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
@@ -84,20 +90,9 @@ export default function WorkoutBuilderScreen({ navigation, route }: Props) {
 
   // Reactive Navigation Param Listener to process selected exercises
   useEffect(() => {
-    if ((route.params as any)?.addedExercises && (route.params as any).addedExercises.length > 0) {
+    if ((route.params as any)?.addedExercises) {
       const newExercises = (route.params as any).addedExercises;
-      setExercises(prev => {
-        const newlyAdded = newExercises.map((ex: any, idx: number) => ({
-          id: ex.id,
-          name: ex.name,
-          sets: [
-            { id: `s-${Date.now()}-${idx}-1`, reps: '10', weight: '135', rest: '2:00' }
-          ]
-        }));
-        // filter out any exercises already in the list
-        const filteredNew = newlyAdded.filter((n: any) => !prev.some(p => p.id === n.id));
-        return [...prev, ...filteredNew];
-      });
+      setExercises(newExercises);
 
       // Clear params to avoid double adding
       navigation.setParams({ addedExercises: undefined } as any);
@@ -112,7 +107,7 @@ export default function WorkoutBuilderScreen({ navigation, route }: Props) {
           ...ex,
           sets: [
             ...ex.sets,
-            { id: `s-${Date.now()}-${nextIndex}`, reps: '10', weight: '135', rest: '2:00' }
+            { id: `s-${Date.now()}-${nextIndex}`, reps: '10', weight: defaultWeight, rest: '2:00' }
           ]
         };
       }
@@ -137,7 +132,10 @@ export default function WorkoutBuilderScreen({ navigation, route }: Props) {
   };
 
   const handleAddExercise = () => {
-    navigation.navigate('ExerciseSelector');
+    navigation.navigate('ExerciseSelector', {
+      initialExercises: exercises,
+      defaultWeight
+    });
   };
 
   const handleSaveWorkout = async () => {
@@ -147,7 +145,7 @@ export default function WorkoutBuilderScreen({ navigation, route }: Props) {
       description: 'Dynamically created custom workout session.',
       scheduledDate: selectedDate.toISOString(),
       isRecurring: false,
-      clientId: user.role === 'USER' ? user.id : undefined,
+      clientId: clientId || user.id,
       trainerId: user.role === 'TRAINER' ? user.id : undefined,
       exercises: exercises.map((ex, exIdx) => ({
         exerciseId: ex.id,
@@ -170,7 +168,7 @@ export default function WorkoutBuilderScreen({ navigation, route }: Props) {
         saved = await apiService.post('/workouts/plans', newPlan);
       }
 
-      const targetPlanId = planId || saved.id;
+      const targetPlanId = planId || saved.plan?.id || saved.id;
       navigation.reset({
         index: 1,
         routes: [
@@ -178,16 +176,17 @@ export default function WorkoutBuilderScreen({ navigation, route }: Props) {
           { name: 'WorkoutDetails', params: { planId: targetPlanId } }
         ]
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to save workout', err);
+      Alert.alert('Save Failed', err?.message || 'Failed to save workout');
     }
   };
 
   if (loading) {
     return (
-      <View className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color="#d0bcff" />
-        <Text className="text-on-surface-variant mt-3 font-body-base">Loading workout details…</Text>
+      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={{ color: colors.textMuted, marginTop: 12, fontSize: 14 }}>Loading workout details…</Text>
       </View>
     );
   }
@@ -195,39 +194,39 @@ export default function WorkoutBuilderScreen({ navigation, route }: Props) {
   return (
     <KeyboardAvoidingView 
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-background"
+      style={{ flex: 1, backgroundColor: colors.background }}
     >
       {/* Header */}
-      <View className="px-margin-mobile pt-12 pb-6 border-b border-transparent bg-background/85">
-        <View className="flex-row items-center justify-between mb-8">
+      <View style={{ paddingHorizontal: 20, paddingTop: 48, paddingBottom: 24, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.background }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 32 }}>
           <TouchableOpacity 
-            className="w-10 h-10 items-center justify-center bg-surface-container rounded-full"
+            style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceContainer, borderRadius: 20, borderWidth: 1, borderColor: colors.border }}
             onPress={() => navigation.goBack()}
           >
-            <MaterialIcons name="close" size={24} color="#d9e3f6" />
+            <MaterialIcons name="close" size={24} color={colors.text} />
           </TouchableOpacity>
           <TouchableOpacity 
-            className="w-12 h-12 bg-primary items-center justify-center rounded-full"
+            style={{ width: 48, height: 48, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}
             onPress={handleSaveWorkout}
           >
-            <MaterialIcons name="check" size={24} color="#3c0091" />
+            <MaterialIcons name="check" size={24} color={colors.onPrimary} />
           </TouchableOpacity>
         </View>
         
-        <View className="flex flex-col gap-3">
+        <View style={{ flexDirection: 'column', gap: 12 }}>
           <TextInput
-            className="w-full bg-transparent border-none font-display-lg text-display-lg text-on-background p-0 tracking-tighter"
+            style={{ width: '100%', backgroundColor: 'transparent', fontSize: 24, fontWeight: '700', color: colors.text, padding: 0 }}
             placeholder="Name your workout"
-            placeholderTextColor="#474744"
+            placeholderTextColor={colors.textMuted}
             value={workoutName}
             onChangeText={setWorkoutName}
           />
           <TouchableOpacity 
-            className="flex-row items-center gap-2 self-start px-3 py-1.5 rounded-lg bg-surface-container-high/50 border border-white/5"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.border }}
             onPress={() => setShowDatePicker(true)}
           >
-            <MaterialIcons name="calendar-today" size={18} color="#d0bcff" />
-            <Text className="text-primary font-body-base font-bold">{formattedDateString}</Text>
+            <MaterialIcons name="calendar-today" size={18} color={colors.primary} />
+            <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '700' }}>{formattedDateString}</Text>
           </TouchableOpacity>
           
           {showDatePicker && (
@@ -266,83 +265,86 @@ export default function WorkoutBuilderScreen({ navigation, route }: Props) {
           )}
         </View>
       </View>
-
-      <ScrollView className="flex-1 px-margin-mobile pt-4" contentContainerStyle={{ paddingBottom: 140 }}>
+ 
+      <ScrollView style={{ flex: 1, paddingHorizontal: 20 }} contentContainerStyle={{ paddingBottom: 140, paddingTop: 16 }}>
         {exercises.map((ex, exIdx) => (
-          <View key={ex.id} className="bg-surface-container/60 border border-white/15 rounded-3xl p-6 shadow-lg mb-6">
-            <View className="flex-row items-center justify-between mb-8">
-              <View className="flex-1 flex-row items-center gap-3 pr-4">
-                <MaterialIcons name="drag-indicator" size={24} color="#494454" />
+          <View key={ex.id} style={{ backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border, borderRadius: 24, padding: 24, marginBottom: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: isDark ? 0.2 : 0.05, shadowRadius: 8, elevation: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+              <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 16 }}>
+                <MaterialIcons name="drag-indicator" size={24} color={colors.textMuted} />
                 <TextInput
-                  className="flex-1 font-headline-md text-headline-md text-on-background p-0"
+                  style={{ flex: 1, fontSize: 20, fontWeight: '700', color: colors.text, padding: 0 }}
                   value={ex.name}
                   onChangeText={(val) => handleUpdateExerciseName(ex.id, val)}
                   placeholder="Exercise Name"
-                  placeholderTextColor="#cbc3d7"
+                  placeholderTextColor={colors.textMuted}
                 />
               </View>
               <TouchableOpacity 
                 onPress={() => setExercises(prev => prev.filter(item => item.id !== ex.id))}
-                className="w-8 h-8 items-center justify-center rounded-full bg-white/5 border border-white/10"
+                style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.border }}
               >
                 <MaterialIcons name="delete" size={18} color="#ffb4ab" />
               </TouchableOpacity>
             </View>
             
-            <View className="flex-row mb-4 px-2 pl-12 gap-4">
-              <Text className="flex-1 text-center font-label-caps text-label-caps text-on-surface-variant">Sets</Text>
-              <Text className="flex-[2] text-center font-label-caps text-label-caps text-on-surface-variant font-bold">Reps</Text>
-              <Text className="flex-[2] text-center font-label-caps text-label-caps text-on-surface-variant font-bold">Lbs / Kg</Text>
-              <Text className="flex-[2] text-center font-label-caps text-label-caps text-on-surface-variant font-bold">Rest</Text>
+            <View style={{ flexDirection: 'row', marginBottom: 16, paddingHorizontal: 8, paddingLeft: 48, gap: 16 }}>
+              <Text style={{ flex: 1, textAlign: 'center', fontSize: 10, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted, letterSpacing: 0.5 }}>Sets</Text>
+              <Text style={{ flex: 2, textAlign: 'center', fontSize: 10, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted, letterSpacing: 0.5 }}>Reps</Text>
+              <Text style={{ flex: 2, textAlign: 'center', fontSize: 10, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted, letterSpacing: 0.5 }}>{weightUnitLabel}</Text>
+              <Text style={{ flex: 2, textAlign: 'center', fontSize: 10, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted, letterSpacing: 0.5 }}>Rest</Text>
             </View>
-
+ 
             {ex.sets.map((set, setIdx) => (
-              <View key={set.id} className="flex-row items-center gap-4 mb-4">
-                <View className="w-8 h-8 rounded-full bg-surface-variant items-center justify-center">
-                  <Text className="font-numeric-data text-[14px] text-on-surface-variant">{setIdx + 1}</Text>
+              <View key={set.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 16 }}>
+                <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surfaceContainerHigh, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}>
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: colors.textMuted }}>{setIdx + 1}</Text>
                 </View>
                 <TextInput 
-                  className="flex-[2] h-touch-target-min bg-surface-container-lowest border border-white/10 rounded-xl text-center font-numeric-data text-numeric-data text-on-background py-1" 
+                  style={{ flex: 2, height: 44, backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.border, borderRadius: 12, textAlign: 'center', fontSize: 14, color: colors.text, paddingVertical: 4 }} 
                   value={set.reps}
                   onChangeText={(val) => handleUpdateSet(ex.id, set.id, 'reps', val)}
                   keyboardType="numeric" 
                   placeholder="0"
+                  placeholderTextColor={colors.textMuted}
                 />
                 <TextInput 
-                  className="flex-[2] h-touch-target-min bg-surface-container-lowest border border-white/10 rounded-xl text-center font-numeric-data text-numeric-data text-on-background py-1" 
+                  style={{ flex: 2, height: 44, backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.border, borderRadius: 12, textAlign: 'center', fontSize: 14, color: colors.text, paddingVertical: 4 }} 
                   value={set.weight}
                   onChangeText={(val) => handleUpdateSet(ex.id, set.id, 'weight', val)}
                   keyboardType="numeric" 
                   placeholder="0"
+                  placeholderTextColor={colors.textMuted}
                 />
                 <TextInput 
-                  className="flex-[2] h-touch-target-min bg-surface-container-lowest border border-white/10 rounded-xl text-center font-numeric-data text-numeric-data text-on-background py-1" 
+                  style={{ flex: 2, height: 44, backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.border, borderRadius: 12, textAlign: 'center', fontSize: 14, color: colors.text, paddingVertical: 4 }} 
                   value={set.rest}
                   onChangeText={(val) => handleUpdateSet(ex.id, set.id, 'rest', val)}
                   placeholder="1:30"
+                  placeholderTextColor={colors.textMuted}
                 />
               </View>
             ))}
-
+ 
             <TouchableOpacity 
               onPress={() => handleAddSet(ex.id)}
-              className="w-full h-touch-target-min items-center justify-center flex-row gap-2 rounded-2xl border border-dashed border-primary/30 mt-4 py-2"
+              style={{ width: '100%', height: 48, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.primary, marginTop: 16, paddingVertical: 8 }}
             >
-              <MaterialIcons name="add" size={20} color="#d0bcff" />
-              <Text className="font-body-lg text-body-lg text-primary">Add Set</Text>
+              <MaterialIcons name="add" size={20} color={colors.primary} />
+              <Text style={{ fontSize: 16, fontWeight: '700', color: colors.primary }}>Add Set</Text>
             </TouchableOpacity>
           </View>
         ))}
       </ScrollView>
-
+ 
       {/* Bottom Action Bar */}
-      <View className="absolute bottom-0 left-0 w-full px-margin-mobile pb-8 pt-4 bg-background/90 border-t border-white/5">
+      <View style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', paddingHorizontal: 20, paddingBottom: Platform.OS === 'ios' ? 32 : 24, paddingTop: 16, backgroundColor: colors.background, borderTopWidth: 1, borderTopColor: colors.border }}>
         <TouchableOpacity 
           onPress={handleAddExercise}
-          className="w-full h-[56px] bg-primary rounded-[16px] flex-row items-center justify-center gap-3"
+          style={{ width: '100%', height: 56, backgroundColor: colors.primary, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}
         >
-          <MaterialIcons name="add" size={24} color="#3c0091" />
-          <Text className="font-headline-md text-[20px] text-on-primary font-bold">Add Exercise</Text>
+          <MaterialIcons name="add" size={24} color={colors.onPrimary} />
+          <Text style={{ fontSize: 18, color: colors.onPrimary, fontWeight: '700' }}>Add Exercise</Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

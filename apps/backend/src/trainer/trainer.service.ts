@@ -55,6 +55,7 @@ export class TrainerService {
         },
         workoutPlans: {
           include: {
+            exercises: true,
             session: {
               include: {
                 loggedSets: {
@@ -74,13 +75,31 @@ export class TrainerService {
       );
     }
 
+    // Find the date they officially became this trainer's trainee
+    // by looking at the accepted connection record
+    const connection = await prisma.connection.findFirst({
+      where: {
+        status: 'ACCEPTED',
+        OR: [
+          { requesterId: clientId, addresseeId: trainerId },
+          { requesterId: trainerId, addresseeId: clientId },
+        ],
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+
+    const now = new Date();
+
     return {
       client: {
         id: client.id,
         fullName: client.fullName,
         email: client.email,
+        bio: client.bio,
+        createdAt: client.createdAt,
         weightUnit: client.weightUnit,
         lengthUnit: client.lengthUnit,
+        becameTraineeAt: connection?.updatedAt ?? client.createdAt,
       },
       biometricsTimeline: client.biometrics,
       trainingSessions: client.workoutPlans
@@ -92,6 +111,14 @@ export class TrainerService {
           completedAt: p.session?.completedAt,
           totalVolume: p.session?.totalVolume,
           clientNotes: p.session?.clientNotes,
+        })),
+      futureWorkouts: client.workoutPlans
+        .filter((p) => !p.session?.completedAt && (!p.scheduledDate || new Date(p.scheduledDate) >= now))
+        .map((p) => ({
+          planId: p.id,
+          title: p.title,
+          scheduledDate: p.scheduledDate,
+          exerciseCount: p.exercises?.length ?? 0,
         })),
     };
   }

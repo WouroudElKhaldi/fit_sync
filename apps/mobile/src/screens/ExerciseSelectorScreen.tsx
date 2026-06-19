@@ -6,11 +6,13 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
+import { RouteProp } from '@react-navigation/native';
 import { apiService } from '../services/api';
 import { useAppTheme } from '../context/ThemeContext';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'ExerciseSelector'>;
+  route: RouteProp<RootStackParamList, 'ExerciseSelector'>;
 };
 
 interface Exercise {
@@ -21,15 +23,32 @@ interface Exercise {
   display: string;
 }
 
+interface SelectedExercise {
+  id: string;
+  name: string;
+  sets?: {
+    id: string;
+    reps: string;
+    weight: string;
+    rest: string;
+  }[];
+  category?: string;
+  equipment?: string;
+  display?: string;
+}
+
 const PAGE_SIZE = 20;
 
-export default function ExerciseSelectorScreen({ navigation }: Props) {
+export default function ExerciseSelectorScreen({ navigation, route }: Props) {
   const { colors } = useAppTheme();
+  const { initialExercises, defaultWeight = '20' } = route.params || {};
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [muscleCategories, setMuscleCategories] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedExercises, setSelectedExercises] = useState<Exercise[]>([]);
+  const [selectedExercises, setSelectedExercises] = useState<SelectedExercise[]>(
+    initialExercises || []
+  );
   const [searchQuery, setSearchQuery] = useState('');
 
   // Loading states — separate initial vs paginating
@@ -146,10 +165,23 @@ export default function ExerciseSelectorScreen({ navigation }: Props) {
 
   // ─── Toggle exercise selection ─────────────────────────────────────────────
   const toggleExercise = useCallback((ex: Exercise) => {
-    setSelectedExercises(prev =>
-      prev.find(e => e.id === ex.id) ? prev.filter(e => e.id !== ex.id) : [...prev, ex]
-    );
-  }, []);
+    setSelectedExercises(prev => {
+      const existing = prev.find(e => e.id === ex.id);
+      if (existing) {
+        return prev.filter(e => e.id !== ex.id);
+      }
+      return [
+        ...prev,
+        {
+          id: ex.id,
+          name: ex.name,
+          sets: [
+            { id: `s-${Date.now()}-1`, reps: '10', weight: defaultWeight, rest: '2:00' }
+          ]
+        }
+      ];
+    });
+  }, [defaultWeight]);
 
   const isSelected = (id: string) => !!selectedExercises.find(e => e.id === id);
 
@@ -340,8 +372,10 @@ export default function ExerciseSelectorScreen({ navigation }: Props) {
               flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
             }}
             onPress={() => {
-              navigation.navigate('WorkoutBuilder', {
-                addedExercises: selectedExercises.map(e => ({ id: e.id, name: e.name }))
+              navigation.navigate({
+                name: 'WorkoutBuilder',
+                params: { addedExercises: selectedExercises },
+                merge: true,
               });
             }}
           >

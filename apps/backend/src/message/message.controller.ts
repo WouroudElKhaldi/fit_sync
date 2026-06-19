@@ -10,10 +10,14 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { MessageService } from './message.service';
+import { ChatGateway } from './chat.gateway';
 
 @Controller('messages')
 export class MessageController {
-  constructor(private readonly messageService: MessageService) {}
+  constructor(
+    private readonly messageService: MessageService,
+    private readonly chatGateway: ChatGateway,
+  ) {}
 
   // User/Trainer: send a message (1-to-1 or group, with optional workout plan link)
   @Post('send/:senderId')
@@ -21,7 +25,9 @@ export class MessageController {
     @Param('senderId') senderId: string,
     @Body() payload: { receiverId?: string; groupId?: string; content?: string; workoutPlanId?: string },
   ) {
-    return this.messageService.sendMessage(senderId, payload);
+    const message = await this.messageService.sendMessage(senderId, payload);
+    await this.chatGateway.broadcastNewMessage(message);
+    return message;
   }
 
   // Create group chat

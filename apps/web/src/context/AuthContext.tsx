@@ -11,6 +11,8 @@ export interface UserProfile {
   updatedAt?: string;
   bio?: string;
   avatar?: string;
+  weightUnit?: 'KG' | 'LBS';
+  lengthUnit?: 'CM' | 'IN';
 }
 
 interface AuthContextType {

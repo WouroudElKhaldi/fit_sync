@@ -94,11 +94,7 @@ const Sidebar: React.FC = () => {
             <div 
               className="w-10 h-10 rounded-full overflow-hidden border border-outline-variant/30 flex items-center justify-center bg-primary/15 text-primary font-bold text-sm"
             >
-              {user.avatar ? (
-                <img src={user.avatar} alt={user.fullName} className="w-full h-full object-cover" />
-              ) : (
-                getInitials(user.fullName)
-              )}
+              {getInitials(user.fullName)}
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-bold text-sm text-primary truncate">{user.fullName}</span>

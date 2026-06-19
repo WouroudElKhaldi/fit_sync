@@ -280,12 +280,10 @@ const Header: React.FC = () => {
               onClick={() => { setProfileOpen(!profileOpen); setNotifOpen(false); setHelpOpen(false); }}
               className="flex items-center gap-2 p-1 rounded-full hover:bg-surface-container-highest border border-transparent hover:border-primary/20"
             >
-              <div className="w-9 h-9 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant/30">
-                <img
-                  src={user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150&q=80'}
-                  alt={user.fullName}
-                  className="w-full h-full object-cover"
-                />
+              <div className="w-9 h-9 rounded-full bg-primary/10 overflow-hidden border border-outline-variant/30 flex items-center justify-center">
+                <span className="text-primary text-xs font-bold">
+                  {user.fullName ? user.fullName[0].toUpperCase() : 'U'}
+                </span>
               </div>
               <span className="material-symbols-outlined text-on-surface-variant/50 text-[18px]">expand_more</span>
             </button>
@@ -293,11 +291,9 @@ const Header: React.FC = () => {
               <div className="absolute top-full mt-2 right-0 w-64 rounded-2xl border border-outline-variant/20 overflow-hidden z-50 theme-popup-bg shadow-xl">
                 <div className="p-4 border-b border-outline-variant/20">
                   <div className="flex items-center gap-3">
-                    <img
-                      src={user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150&q=80'}
-                      alt={user.fullName}
-                      className="w-10 h-10 rounded-full object-cover"
-                    />
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold">
+                      {user.fullName ? user.fullName[0].toUpperCase() : 'U'}
+                    </div>
                     <div>
                       <p className="text-sm font-bold text-on-surface">{user.fullName}</p>
                       <p className="text-xs text-on-surface-variant/60 truncate w-36">{user.email}</p>

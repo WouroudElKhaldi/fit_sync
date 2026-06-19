@@ -338,7 +338,7 @@ const WorkoutManagement: React.FC = () => {
         type={modalConfig.type}
         onConfirm={modalConfig.onConfirm}
         onCancel={closeModal}
-        confirmLabel={modalConfig.type === 'danger' ? 'Delete' : 'Authorize'}
+        confirmLabel={modalConfig.type === 'danger' ? 'Delete' : 'Proceed'}
       />
     </div>
   );

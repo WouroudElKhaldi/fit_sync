@@ -24,7 +24,7 @@ export function AppHeader({ title, showBack }: Props) {
       try {
         const notifs = await apiService.get(`/notifications/${user.id}`);
         if (notifs && Array.isArray(notifs)) {
-          setHasUnread(notifs.some((n: any) => !n.read));
+          setHasUnread(notifs.some((n: any) => !n.isRead));
         }
       } catch (err) {
         console.error('Failed to load notifications:', err);

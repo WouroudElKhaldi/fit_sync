@@ -518,22 +518,24 @@ const SessionReview: React.FC = () => {
                       </thead>
                       <tbody className="divide-y divide-secondary-container/5">
                         {actualEx.sets.map((set: any, sIdx: number) => {
+                          // Use the logged-in user's weight unit for display
+                          const wUnit = user?.weightUnit || 'KG';
                           const weightDelta = set.actualWeight - set.targetWeight;
                           const repsDelta = set.actualReps - set.targetReps;
                           return (
                             <tr key={sIdx} className="hover:bg-primary/[0.02] transition-all group/row">
                               <td className="px-8 py-3 text-sm font-black text-on-surface-variant/10 group-hover/row:text-primary/20 transition-colors">#{sIdx + 1}</td>
                               <td className="px-8 py-3 text-[10px] font-bold text-on-surface-variant/30 uppercase italic">
-                                {set.targetWeight}KG <span className="mx-1 opacity-20">×</span> {set.targetReps}
+                                {set.targetWeight}{wUnit} <span className="mx-1 opacity-20">×</span> {set.targetReps}
                               </td>
                               <td className="px-8 py-3 text-xs font-black text-on-surface uppercase tracking-tight">
-                                {set.actualWeight}KG <span className="mx-1 text-primary opacity-30">×</span> {set.actualReps}
+                                {set.actualWeight}{wUnit} <span className="mx-1 text-primary opacity-30">×</span> {set.actualReps}
                               </td>
                               <td className="px-8 py-3 text-right">
                                 <div className="flex items-center justify-end gap-2">
                                   {weightDelta !== 0 && (
                                     <div className={`px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest shadow-sm ${weightDelta > 0 ? 'bg-emerald-500/10 text-emerald-500' : 'bg-error/10 text-error'}`}>
-                                      {weightDelta > 0 ? '+' : ''}{weightDelta}KG
+                                      {weightDelta > 0 ? '+' : ''}{weightDelta}{wUnit}
                                     </div>
                                   )}
                                   {repsDelta !== 0 && (

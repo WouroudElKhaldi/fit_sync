@@ -6,6 +6,8 @@ import { RootStackParamList } from '../navigation/types';
 import { useIsFocused } from '@react-navigation/native';
 import { apiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useAppTheme } from '../context/ThemeContext';
+import { AppHeader } from '../components/ui/AppHeader';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'MainTabs'>;
@@ -13,6 +15,7 @@ type Props = {
 
 export default function WorkoutCalendarScreen({ navigation }: Props) {
   const { user } = useAuth();
+  const { colors, isDark } = useAppTheme();
   const [schedules, setSchedules] = useState<any[]>([]);
   const [selectedMonth, setSelectedMonth] = useState<Date>(new Date(2026, 4, 1)); // May 2026
   const [selectedDate, setSelectedDate] = useState<Date>(new Date(2026, 4, 19)); // May 19, 2026
@@ -97,12 +100,6 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
     }
   };
 
-  const isWorkoutDone = (plan: any) => {
-    return plan.exercises?.some((ex: any) => 
-      ex.sets?.some((s: any) => s.status === 'COMPLETED' || s.actualReps !== null)
-    );
-  };
-
   // Find all workouts for the selected date
   const dayPlans = schedules.filter((s: any) => {
     const sDate = new Date(s.scheduledDate);
@@ -112,57 +109,43 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
   });
 
   return (
-    <View className="flex-1 bg-background">
-      {/* Top App Bar */}
-      <View className="w-full bg-surface/80 border-b border-white/10 pt-12">
-        <View className="flex-row items-center justify-between px-margin-mobile py-4">
-          <View className="w-8 h-8 rounded-full border border-white/20 bg-surface-container" />
-          <Text className="font-headline-md text-headline-md tracking-tighter text-primary">
-            CALENDAR
-          </Text>
-          <TouchableOpacity 
-            className="w-8 h-8 items-center justify-center"
-            onPress={() => navigation.navigate('Settings')}
-          >
-            <MaterialIcons name="settings" size={24} color="#cbc3d7" />
-          </TouchableOpacity>
-        </View>
-      </View>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <AppHeader />
 
-      <ScrollView className="flex-1 px-margin-mobile pt-4" contentContainerStyle={{ gap: 20, paddingBottom: 110 }}>
+      <ScrollView style={{ flex: 1, paddingHorizontal: 20 }} contentContainerStyle={{ gap: 20, paddingBottom: 110, paddingTop: 16 }}>
         {/* Month Selector Bar */}
-        <View className="flex-row justify-between items-center px-1 mt-2">
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 }}>
           <TouchableOpacity 
-            className="flex-row items-center gap-1.5"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
             onPress={() => {
               setTempYear(selectedMonth.getFullYear());
               setTempMonth(selectedMonth.getMonth());
               setIsPickerVisible(true);
             }}
           >
-            <Text className="text-on-surface font-bold text-[18px] tracking-tight">
+            <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700', letterSpacing: -0.2 }}>
               {MONTH_NAMES[selectedMonth.getMonth()]} {selectedMonth.getFullYear()}
             </Text>
-            <MaterialIcons name="arrow-drop-down" size={20} color="#d0bcff" />
+            <MaterialIcons name="arrow-drop-down" size={20} color={colors.primary} />
           </TouchableOpacity>
-          <View className="flex-row gap-2">
+          <View style={{ flexDirection: 'row', gap: 8 }}>
             <TouchableOpacity 
-              className="w-8 h-8 rounded-full bg-surface-container/60 border border-white/5 items-center justify-center"
+              style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}
               onPress={handlePrevMonth}
             >
-              <MaterialIcons name="chevron-left" size={20} color="#cbc3d7" />
+              <MaterialIcons name="chevron-left" size={20} color={colors.text} />
             </TouchableOpacity>
             <TouchableOpacity 
-              className="w-8 h-8 rounded-full bg-surface-container/60 border border-white/5 items-center justify-center"
+              style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}
               onPress={handleNextMonth}
             >
-              <MaterialIcons name="chevron-right" size={20} color="#cbc3d7" />
+              <MaterialIcons name="chevron-right" size={20} color={colors.text} />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Horizontal Scrollable Monthly Ribbon */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 px-5" contentContainerStyle={{ gap: 12, paddingRight: 40 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, paddingHorizontal: 20 }} contentContainerStyle={{ gap: 12, paddingRight: 40 }}>
           {daysInSelectedMonth.map((day) => {
             const isSelected = selectedDate.getFullYear() === day.getFullYear() &&
                                selectedDate.getMonth() === day.getMonth() &&
@@ -179,16 +162,26 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
               <TouchableOpacity 
                 key={day.toISOString()} 
                 onPress={() => setSelectedDate(day)}
-                className={`items-center justify-center min-w-[60px] h-[76px] rounded-xl border ${isSelected ? 'bg-primary/20 border-primary/50' : 'bg-surface-container/40 border-white/5'} backdrop-blur-md`}
+                style={{ 
+                  alignItems: 'center', 
+                  justifyContent: 'center', 
+                  minWidth: 60, 
+                  height: 76, 
+                  borderRadius: 12, 
+                  borderWidth: 1, 
+                  backgroundColor: isSelected ? colors.primary + '20' : colors.surfaceContainer, 
+                  borderColor: isSelected ? colors.primary : colors.border,
+                  position: 'relative'
+                }}
               >
-                <Text className={`text-[10px] font-bold tracking-wider mb-1 ${isSelected ? 'text-primary font-black' : 'text-on-surface-variant'}`}>
+                <Text style={{ fontSize: 10, fontWeight: '700', letterSpacing: 0.5, marginBottom: 4, color: isSelected ? colors.primary : colors.textMuted }}>
                   {DAY_NAMES[day.getDay()]}
                 </Text>
-                <Text className={`text-[18px] font-bold ${isSelected ? 'text-primary font-black' : 'text-on-surface'}`}>
+                <Text style={{ fontSize: 18, fontWeight: '700', color: isSelected ? colors.primary : colors.text }}>
                   {day.getDate()}
                 </Text>
                 {hasWorkout && (
-                  <View className={`absolute bottom-2 w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-primary' : 'bg-tertiary'}`} />
+                  <View style={{ position: 'absolute', bottom: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: isSelected ? colors.primary : '#ffb869' }} />
                 )}
               </TouchableOpacity>
             );
@@ -196,12 +189,12 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
         </ScrollView>
 
         {/* Scheduled Workouts Header */}
-        <View className="flex-row items-center justify-between mt-2 mb-1">
-          <Text className="text-on-surface-variant text-label-caps uppercase tracking-wider font-bold">
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 4 }}>
+          <Text style={{ color: colors.textMuted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 }}>
             Workouts & Plans
           </Text>
           {dayPlans.length > 0 && (
-            <Text className="text-primary text-[12px] font-bold">
+            <Text style={{ color: colors.primary, fontSize: 12, fontWeight: '700' }}>
               {dayPlans.length} Session{dayPlans.length > 1 ? 's' : ''}
             </Text>
           )}
@@ -210,86 +203,86 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
         {/* Workout Cards list */}
         {dayPlans.length > 0 ? (
           dayPlans.map((plan: any) => (
-            <View key={plan.id} className="bg-surface-container/30 border border-white/10 rounded-xl p-6 relative overflow-hidden">
-              <View className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-20 -mt-20" />
-              <View className="flex-row justify-between items-start mb-6">
-                <View className="flex-1 pr-4">
-                  <View className="flex-row items-center gap-2 mb-2">
-                    <MaterialIcons name="local-fire-department" size={16} color="#ffb869" />
-                    <Text className="text-label-caps font-label-caps text-tertiary uppercase tracking-wider">
+            <View key={plan.id} style={{ backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 24, position: 'relative', overflow: 'hidden' }}>
+              <View style={{ position: 'absolute', top: 0, right: 0, width: 256, height: 256, backgroundColor: colors.primary, opacity: 0.05, borderRadius: 128 }} />
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 }}>
+                <View style={{ flex: 1, paddingRight: 16 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                    <MaterialIcons name="local-fire-department" size={16} color={isDark ? '#ffb869' : '#B06B00'} />
+                    <Text style={{ color: isDark ? '#ffb869' : '#B06B00', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                       Scheduled Session
                     </Text>
                   </View>
-                  <Text className="text-display-lg font-display-lg text-on-surface leading-tight font-black">
+                  <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text, lineHeight: 28 }}>
                     {plan.title || plan.name}
                   </Text>
-                  <Text className="text-on-surface-variant text-body-base font-body-base mt-1">
+                  <Text style={{ color: colors.textMuted, fontSize: 14, marginTop: 4 }}>
                     {plan.description || 'Custom workout planned.'}
                   </Text>
                 </View>
-                <View className="w-12 h-12 rounded-full bg-surface-container-high items-center justify-center border border-white/5">
-                  <MaterialIcons name="fitness-center" size={24} color="#d0bcff" />
+                <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surfaceContainerHigh, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}>
+                  <MaterialIcons name="fitness-center" size={24} color={colors.primary} />
                 </View>
               </View>
 
-              <View className="flex-row gap-4 mb-6">
-                <View className="flex-1 bg-surface-container/50 rounded-lg p-3 border border-white/5 items-center">
-                  <Text className="text-numeric-data font-numeric-data text-on-surface font-bold">
+              <View style={{ flexDirection: 'row', gap: 16, marginBottom: 24 }}>
+                <View style={{ flex: 1, backgroundColor: colors.surfaceContainerHigh, borderRadius: 8, padding: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center' }}>
+                  <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>
                     {plan.exercises?.length || 0}
                   </Text>
-                  <Text className="text-[10px] uppercase text-on-surface-variant tracking-wider font-bold">Exercises</Text>
+                  <Text style={{ fontSize: 9, textTransform: 'uppercase', color: colors.textMuted, marginTop: 2, fontWeight: '700', letterSpacing: 0.5 }}>Exercises</Text>
                 </View>
-                <View className="flex-1 bg-surface-container/50 rounded-lg p-3 border border-white/5 items-center">
-                  <Text className="text-numeric-data font-numeric-data text-on-surface font-bold">
+                <View style={{ flex: 1, backgroundColor: colors.surfaceContainerHigh, borderRadius: 8, padding: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center' }}>
+                  <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>
                     {plan.estimatedDuration || 45}
                   </Text>
-                  <Text className="text-[10px] uppercase text-on-surface-variant tracking-wider font-bold">Minutes</Text>
+                  <Text style={{ fontSize: 9, textTransform: 'uppercase', color: colors.textMuted, marginTop: 2, fontWeight: '700', letterSpacing: 0.5 }}>Minutes</Text>
                 </View>
-                <View className="flex-1 bg-surface-container/50 rounded-lg p-3 border border-white/5 items-center">
-                  <Text className="text-numeric-data font-numeric-data text-on-surface font-bold">
+                <View style={{ flex: 1, backgroundColor: colors.surfaceContainerHigh, borderRadius: 8, padding: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center' }}>
+                  <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>
                     {plan.difficulty || 'Med'}
                   </Text>
-                  <Text className="text-[10px] uppercase text-on-surface-variant tracking-wider font-bold">Intensity</Text>
+                  <Text style={{ fontSize: 9, textTransform: 'uppercase', color: colors.textMuted, marginTop: 2, fontWeight: '700', letterSpacing: 0.5 }}>Intensity</Text>
                 </View>
               </View>
 
-              <View className="flex-row gap-2 mt-3 w-full">
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, width: '100%' }}>
                 {/* Start Workout */}
                 <TouchableOpacity 
-                  className="flex-[1.6] h-11 bg-primary rounded-xl flex-row items-center justify-center gap-1.5"
+                  style={{ flex: 1.6, height: 44, backgroundColor: colors.primary, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                   onPress={() => {
                     navigation.navigate('WorkoutLogger', { planId: plan.id });
                   }}
                 >
-                  <MaterialIcons name="play-arrow" size={20} color="#3c0091" />
-                  <Text className="text-[14px] font-bold text-on-primary">
+                  <MaterialIcons name="play-arrow" size={20} color={colors.onPrimary} />
+                  <Text style={{ fontSize: 14, fontWeight: '700', color: colors.onPrimary }}>
                     Start
                   </Text>
                 </TouchableOpacity>
 
                 {/* View Details */}
                 <TouchableOpacity 
-                  className="w-11 h-11 rounded-xl bg-surface-container-high items-center justify-center border border-white/10"
+                  style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.surfaceContainerHigh, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}
                   onPress={() => {
                     (navigation as any).navigate('WorkoutDetails', { planId: plan.id });
                   }}
                 >
-                  <MaterialIcons name="info" size={20} color="#cbc3d7" />
+                  <MaterialIcons name="info" size={20} color={colors.text} />
                 </TouchableOpacity>
 
                 {/* Edit Plan */}
                 <TouchableOpacity 
-                  className="w-11 h-11 rounded-xl bg-surface-container-high items-center justify-center border border-white/10"
+                  style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.surfaceContainerHigh, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}
                   onPress={() => {
                     (navigation as any).navigate('WorkoutBuilder', { planId: plan.id });
                   }}
                 >
-                  <MaterialIcons name="edit" size={20} color="#cbc3d7" />
+                  <MaterialIcons name="edit" size={20} color={colors.text} />
                 </TouchableOpacity>
 
                 {/* Delete Plan */}
                 <TouchableOpacity 
-                  className="w-11 h-11 rounded-xl bg-surface-container-high items-center justify-center border border-white/10"
+                  style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.surfaceContainerHigh, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border }}
                   onPress={() => confirmDelete(plan.id)}
                 >
                   <MaterialIcons name="delete" size={20} color="#ffb4ab" />
@@ -298,22 +291,22 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
             </View>
           ))
         ) : (
-          <View className="bg-surface-container/20 border border-white/5 rounded-xl p-6 flex-col items-center justify-center min-h-[220px] relative overflow-hidden">
-            <View className="absolute top-0 right-0 w-48 h-48 bg-tertiary/10 rounded-full blur-2xl -mr-16 -mt-16" />
-            <View className="w-12 h-12 rounded-full bg-surface-container-high border border-white/10 items-center justify-center mb-4">
-              <MaterialIcons name="spa" size={24} color="#cbc3d7" />
+          <View style={{ backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 24, alignItems: 'center', justifyContent: 'center', minHeight: 220, position: 'relative', overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', top: 0, right: 0, width: 192, height: 192, backgroundColor: '#ffb869', opacity: 0.05, borderRadius: 96 }} />
+            <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
+              <MaterialIcons name="spa" size={24} color={colors.textMuted} />
             </View>
-            <Text className="text-[18px] font-bold text-on-surface text-center mb-1">Rest Day</Text>
-            <Text className="text-on-surface-variant text-sm text-center mb-6 max-w-[280px]">
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text, textAlign: 'center', marginBottom: 4 }}>Rest Day</Text>
+            <Text style={{ color: colors.textMuted, fontSize: 14, textAlign: 'center', marginBottom: 24, maxWidth: 280 }}>
               No workouts scheduled for today. Rest and recover to let your muscles grow!
             </Text>
             <TouchableOpacity 
-              className="px-6 h-10 bg-white/10 border border-white/15 rounded-full items-center justify-center"
+              style={{ paddingHorizontal: 24, height: 40, backgroundColor: colors.surfaceContainerHigh, borderWidth: 1, borderColor: colors.border, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}
               onPress={() => {
                 navigation.navigate('WorkoutBuilder', { defaultDate: selectedDate.toISOString() });
               }}
             >
-              <Text className="text-white font-bold text-sm">Plan a Session</Text>
+              <Text style={{ color: colors.text, fontWeight: '700', fontSize: 14 }}>Plan a Session</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -328,7 +321,7 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
           width: 56,
           height: 56,
           borderRadius: 28,
-          backgroundColor: '#d0bcff',
+          backgroundColor: colors.primary,
           alignItems: 'center',
           justifyContent: 'center',
           elevation: 5,
@@ -342,7 +335,7 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
           navigation.navigate('WorkoutBuilder', { defaultDate: selectedDate.toISOString() });
         }}
       >
-        <MaterialIcons name="add" size={32} color="#3c0091" />
+        <MaterialIcons name="add" size={32} color={colors.onPrimary} />
       </TouchableOpacity>
 
       {/* Dropdown Modal overlay for Month & Year Selection */}
@@ -354,7 +347,7 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(10, 8, 16, 0.9)',
+            backgroundColor: isDark ? 'rgba(9, 20, 33, 0.9)' : 'rgba(244, 245, 247, 0.9)',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 9999
@@ -363,29 +356,29 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
           <View 
             style={{
               width: '90%',
-              backgroundColor: '#1b1525',
-              borderColor: 'rgba(255, 255, 255, 0.1)',
+              backgroundColor: colors.surfaceContainer,
+              borderColor: colors.border,
               borderWidth: 1,
               borderRadius: 24,
               padding: 24,
               shadowColor: '#000',
               shadowOffset: { width: 0, height: 10 },
-              shadowOpacity: 0.5,
+              shadowOpacity: 0.25,
               shadowRadius: 15,
               elevation: 10
             }}
           >
             {/* Header */}
-            <View className="flex-row justify-between items-center mb-6">
-              <Text className="text-on-surface text-lg font-bold">Select Month & Year</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+              <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>Select Month & Year</Text>
               <TouchableOpacity onPress={() => setIsPickerVisible(false)}>
-                <MaterialIcons name="close" size={24} color="#cbc3d7" />
+                <MaterialIcons name="close" size={24} color={colors.text} />
               </TouchableOpacity>
             </View>
 
             {/* Year Selector */}
-            <Text className="text-on-surface-variant text-[11px] font-bold uppercase tracking-wider mb-2 px-1">Year</Text>
-            <View className="flex-row gap-3 mb-6">
+            <Text style={{ color: colors.textMuted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, paddingHorizontal: 4 }}>Year</Text>
+            <View style={{ flexDirection: 'row', gap: 12, marginBottom: 24 }}>
               {[2025, 2026].map((y) => (
                 <TouchableOpacity
                   key={y}
@@ -398,9 +391,17 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
                       setTempMonth(5);
                     }
                   }}
-                  className={`flex-1 py-2.5 rounded-xl border items-center ${tempYear === y ? 'bg-primary border-primary/50' : 'bg-surface-container border-white/5'}`}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 10,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    alignItems: 'center',
+                    backgroundColor: tempYear === y ? colors.primary : colors.surfaceContainerHigh,
+                    borderColor: tempYear === y ? colors.primary : colors.border
+                  }}
                 >
-                  <Text className={`font-bold text-sm ${tempYear === y ? 'text-on-primary' : 'text-on-surface'}`}>
+                  <Text style={{ fontWeight: '700', fontSize: 14, color: tempYear === y ? colors.onPrimary : colors.text }}>
                     {y}
                   </Text>
                 </TouchableOpacity>
@@ -408,8 +409,8 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
             </View>
 
             {/* Month Grid */}
-            <Text className="text-on-surface-variant text-[11px] font-bold uppercase tracking-wider mb-2 px-1">Month</Text>
-            <View className="flex-row flex-wrap gap-2 justify-between">
+            <Text style={{ color: colors.textMuted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8, paddingHorizontal: 4 }}>Month</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' }}>
               {MONTH_NAMES.map((name, index) => {
                 const isMonthValid = (tempYear === 2025 && index >= 4) || (tempYear === 2026 && index <= 5);
                 const isSelected = tempMonth === index;
@@ -425,16 +426,19 @@ export default function WorkoutCalendarScreen({ navigation }: Props) {
                       setSelectedDate(new Date(tempYear, index, 1));
                       setIsPickerVisible(false);
                     }}
-                    style={{ width: '31%', marginBottom: 8 }}
-                    className={`py-3 rounded-xl items-center border ${
-                      isSelected 
-                        ? 'bg-primary/20 border-primary/60' 
-                        : isMonthValid 
-                          ? 'bg-surface-container border-white/5' 
-                          : 'opacity-20 bg-surface-container border-transparent'
-                    }`}
+                    style={{ 
+                      width: '31%', 
+                      marginBottom: 8,
+                      paddingVertical: 12,
+                      borderRadius: 12,
+                      alignItems: 'center',
+                      borderWidth: 1,
+                      backgroundColor: isSelected ? colors.primary + '20' : colors.surfaceContainerHigh,
+                      borderColor: isSelected ? colors.primary : colors.border,
+                      opacity: isMonthValid ? 1 : 0.2
+                    }}
                   >
-                    <Text className={`text-xs font-bold ${isSelected ? 'text-primary font-black' : isMonthValid ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: isSelected ? colors.primary : isMonthValid ? colors.text : colors.textMuted }}>
                       {name.substring(0, 3)}
                     </Text>
                   </TouchableOpacity>

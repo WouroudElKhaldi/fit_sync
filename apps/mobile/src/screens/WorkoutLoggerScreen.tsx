@@ -139,7 +139,7 @@ export default function WorkoutLoggerScreen({ navigation, route }: Props) {
               <View style={{ flexDirection: 'row', padding: 12, borderBottomWidth: 1, borderColor: colors.border, backgroundColor: colors.background + '22' }}>
                 <Text style={{ flex: 0.5, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted }}>Set</Text>
                 <Text style={{ flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted }}>Target</Text>
-                <Text style={{ flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted }}>Weight (kg)</Text>
+                <Text style={{ flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted }}>Weight ({user?.weightUnit === 'KG' ? 'kg' : 'lbs'})</Text>
                 <Text style={{ flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted }}>Reps</Text>
                 <Text style={{ flex: 0.5, textAlign: 'right', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', color: colors.textMuted }}>Log</Text>
               </View>
@@ -156,7 +156,7 @@ export default function WorkoutLoggerScreen({ navigation, route }: Props) {
                       {set.setIndex}
                     </Text>
                     <Text className="text-on-surface-variant flex-1 text-center text-xs">
-                      {set.expectedWeight}kg x {set.expectedReps}
+                      {set.expectedWeight}{user?.weightUnit === 'KG' ? 'kg' : 'lbs'} x {set.expectedReps}
                     </Text>
                     <View className="flex-1 px-2">
                       <TextInput 

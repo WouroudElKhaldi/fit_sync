@@ -8,14 +8,15 @@ export type RootStackParamList = {
   RoleSelection: undefined;
   MainTabs: undefined;
   WorkoutLogger: { planId: string };
-  WorkoutBuilder: { defaultDate?: string; addedExercises?: { id: string; name: string }[]; planId?: string } | undefined;
+  WorkoutBuilder: { defaultDate?: string; addedExercises?: any[]; planId?: string; clientId?: string } | undefined;
   WorkoutDetails: { planId: string };
-  ExerciseSelector: undefined;
+  ExerciseSelector: { initialExercises?: any[]; defaultWeight?: string } | undefined;
   PostWorkoutSummary: { sessionId?: string };
   ActiveChat: { conversationId?: string; isGroup?: boolean; title?: string };
   Settings: undefined;
   Notifications: undefined;
   TrainerProfile: { trainerId?: string };
+  ClientDetails: { clientId: string; clientName?: string };
 };
 
 export type MainTabParamList = {

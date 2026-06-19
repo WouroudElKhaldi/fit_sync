@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -6,6 +6,7 @@ import { RootStackParamList } from '../navigation/types';
 import { apiService } from '../services/api';
 import { useAppTheme } from '../context/ThemeContext';
 import { AppHeader } from '../components/ui/AppHeader';
+import { useFocusEffect } from '@react-navigation/native';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'MainTabs'>;
@@ -18,9 +19,11 @@ export default function TrainerMarketplaceScreen({ navigation }: Props) {
   const [selectedFilter, setSelectedFilter] = useState('All Trainers');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    loadTrainers();
-  }, [searchQuery]);
+  useFocusEffect(
+    useCallback(() => {
+      loadTrainers();
+    }, [searchQuery])
+  );
 
   async function loadTrainers() {
     try {
@@ -100,7 +103,9 @@ export default function TrainerMarketplaceScreen({ navigation }: Props) {
                   </View>
                 </View>
                 <View className="mt-2 flex-row justify-between items-center border-t border-white/10 pt-3">
-                  <Text className="text-on-surface font-semibold">Message for Pricing</Text>
+                  <Text className="text-on-surface font-semibold">
+                    {trainer.price !== undefined && trainer.price !== null ? `$${trainer.price} per ${trainer.priceUnit || 'session'}` : 'Message for Pricing'}
+                  </Text>
                   <View className="w-8 h-8 rounded-full bg-primary/20 items-center justify-center">
                     <MaterialIcons name="arrow-forward" size={16} color="#d0bcff" />
                   </View>

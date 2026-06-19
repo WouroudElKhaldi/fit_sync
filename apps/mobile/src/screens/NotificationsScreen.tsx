@@ -6,6 +6,7 @@ import { RootStackParamList } from '../navigation/types';
 import { apiService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../context/ThemeContext';
+import { AppHeader } from '../components/ui/AppHeader';
 
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, 'Notifications'>;
@@ -13,7 +14,7 @@ type Props = {
 
 export default function NotificationsScreen({ navigation }: Props) {
   const { user } = useAuth();
-  const { colors, isDark } = useAppTheme();
+  const { colors } = useAppTheme();
   const [notifications, setNotifications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -26,6 +27,7 @@ export default function NotificationsScreen({ navigation }: Props) {
 
         // Mark all as read when viewing
         await apiService.post(`/notifications/${user.id}/read-all`);
+        setNotifications(prev => (prev || []).map(n => ({ ...n, isRead: true })));
       } catch (error) {
         console.error('Failed to load notifications:', error);
       } finally {
@@ -36,28 +38,17 @@ export default function NotificationsScreen({ navigation }: Props) {
   }, [user]);
 
   return (
-    <View className="flex-1 bg-background pt-12">
-      {/* Header */}
-      <View className="flex-row items-center justify-between px-margin-mobile py-4 border-b border-white/10 bg-surface/80">
-        <View className="flex-row items-center gap-4">
-          <TouchableOpacity 
-            className="w-10 h-10 items-center justify-center rounded-full bg-surface-container border border-white/10"
-            onPress={() => navigation.goBack()}
-          >
-            <MaterialIcons name="arrow-back" size={24} color={colors.text} />
-          </TouchableOpacity>
-          <Text className="text-headline-sm font-headline-sm text-on-surface font-bold">Notifications</Text>
-        </View>
-      </View>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <AppHeader title="Notifications" showBack={true} />
 
-      <ScrollView className="flex-1 px-margin-mobile pt-4" contentContainerStyle={{ paddingBottom: 40, gap: 12 }}>
+      <ScrollView style={{ flex: 1, paddingHorizontal: 20 }} contentContainerStyle={{ paddingBottom: 40, gap: 12, paddingTop: 16 }}>
         {loading ? (
-          <ActivityIndicator size="large" color={colors.primary} className="mt-10" />
+          <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />
         ) : notifications.length === 0 ? (
-          <View className="bg-surface-container/20 border border-white/5 rounded-xl p-8 flex-col items-center justify-center mt-10">
-            <MaterialIcons name="notifications-off" size={48} color={colors.textMuted} className="mb-4" />
-            <Text className="text-[18px] font-bold text-on-surface text-center mb-2">You're all caught up!</Text>
-            <Text className="text-on-surface-variant text-sm text-center">
+          <View style={{ backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 32, alignItems: 'center', justifyContent: 'center', marginTop: 40 }}>
+            <MaterialIcons name="notifications-off" size={48} color={colors.textMuted} style={{ marginBottom: 16 }} />
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text, textAlign: 'center', marginBottom: 8 }}>You're all caught up!</Text>
+            <Text style={{ color: colors.textMuted, fontSize: 14, textAlign: 'center' }}>
               There are no new notifications at the moment.
             </Text>
           </View>
@@ -65,22 +56,22 @@ export default function NotificationsScreen({ navigation }: Props) {
           notifications.map((notif: any, index: number) => (
             <TouchableOpacity 
               key={notif.id || index}
-              className="bg-surface-container/40 border border-white/5 rounded-xl p-4 flex-row items-start gap-4"
+              style={{ backgroundColor: colors.surfaceContainer, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 16 }}
             >
-              <View className="w-10 h-10 rounded-full bg-primary/20 items-center justify-center">
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.primary + '20', alignItems: 'center', justifyContent: 'center' }}>
                 <MaterialIcons name="notifications" size={20} color={colors.primary} />
               </View>
-              <View className="flex-1">
-                <Text className="text-body-lg font-bold text-on-surface mb-1">{notif.title || 'Notification'}</Text>
-                <Text className="text-body-base text-on-surface-variant">{notif.message}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: 4 }}>{notif.title || 'Notification'}</Text>
+                <Text style={{ fontSize: 14, color: colors.textMuted }}>{notif.message}</Text>
                 {notif.createdAt && (
-                  <Text className="text-[10px] text-on-surface-variant/70 mt-2">
+                  <Text style={{ fontSize: 10, color: colors.textMuted, opacity: 0.7, marginTop: 8 }}>
                     {new Date(notif.createdAt).toLocaleDateString()} {new Date(notif.createdAt).toLocaleTimeString()}
                   </Text>
                 )}
               </View>
               {!notif.isRead && (
-                <View className="w-2 h-2 bg-primary rounded-full mt-2" />
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 8 }} />
               )}
             </TouchableOpacity>
           ))
@@ -89,3 +80,4 @@ export default function NotificationsScreen({ navigation }: Props) {
     </View>
   );
 }
+
