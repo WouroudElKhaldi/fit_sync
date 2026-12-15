@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run build -w @fitsync/database -w @fitsync/shared-types -w backend -w web
       - run: npx prisma migrate deploy --schema packages/database/prisma/schema.prisma
+      - run: npm test -w backend
       - run: npm run test:e2e -w backend -- --forceExit
       - run: npx tsc --noEmit
         working-directory: apps/mobile

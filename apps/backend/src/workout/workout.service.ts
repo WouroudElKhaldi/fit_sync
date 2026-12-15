@@ -14,6 +14,13 @@ export class WorkoutService {
   }
 
   async createPlan(createdById: string, data: CreateWorkoutPlanDto) {
+    if (data.id) {
+      // The phone did not hear our first answer and asks again.
+      const before = await prisma.workoutPlan.findFirst({
+        where: { id: data.id, createdById },
+      });
+      if (before) return { message: 'Workout plan saved', plan: before };
+    }
     const plan = await prisma.workoutPlan.create({
       data: {
         ...data,
@@ -50,7 +57,7 @@ export class WorkoutService {
         exercises: {
           include: {
             exercise: {
-              select: { name: true, equipment: true },
+              select: { name: true, equipment: true, move: true, measure: true },
             },
             sets: {
               orderBy: { setIndex: 'asc' },
@@ -72,6 +79,7 @@ export class WorkoutService {
         client: { select: { fullName: true } },
         exercises: {
           include: {
+            equipment: true,
             exercise: {
               include: {
                 equipment: true,
@@ -174,7 +182,7 @@ export class WorkoutService {
         exercises: {
           include: {
             exercise: {
-              select: { name: true, equipment: true },
+              select: { name: true, equipment: true, move: true, measure: true },
             },
             sets: {
               orderBy: { setIndex: 'asc' },

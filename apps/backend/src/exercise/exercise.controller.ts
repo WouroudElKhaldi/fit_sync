@@ -37,6 +37,16 @@ export class ExerciseController {
     );
   }
 
+  @Get('library/version')
+  async libraryVersion() {
+    return { version: await this.exerciseService.libraryVersion() };
+  }
+
+  @Get('library')
+  library() {
+    return this.exerciseService.library();
+  }
+
   @Get('muscles')
   async findAllMuscles() {
     return this.exerciseService.findAllMuscles();

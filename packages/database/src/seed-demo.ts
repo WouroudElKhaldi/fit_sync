@@ -16,10 +16,12 @@ const hash = (password: string) => {
 };
 
 const DAYS: { title: string; lifts: [string, number][] }[] = [
-  { title: 'Lower body', lifts: [['Back Squat', 80], ['Romanian Deadlift', 70], ['Leg Press', 140]] },
-  { title: 'Push', lifts: [['Barbell Bench Press', 55], ['Overhead Press', 35], ['Triceps Pushdown', 25]] },
-  { title: 'Pull', lifts: [['Barbell Row', 50], ['Lat Pulldown', 45], ['Biceps Curl', 12]] },
+  { title: 'Lower body', lifts: [['Barbell Squat', 80], ['Romanian Deadlift', 70], ['Leg Press', 140]] },
+  { title: 'Push', lifts: [['Barbell Bench Press - Medium Grip', 55], ['Barbell Shoulder Press', 35], ['Triceps Pushdown', 25]] },
+  { title: 'Pull', lifts: [['Bent Over Barbell Row', 50], ['Wide-Grip Lat Pulldown', 45], ['Dumbbell Bicep Curl', 12.5]] },
 ];
+// The names the first version of this script made up
+const OLD = ['Back Squat', 'Overhead Press', 'Barbell Row', 'Biceps Curl', 'Leg Press Demo'];
 
 const ATHLETES = [
   { name: 'Maya Haddad', strength: 0.7, weight: 61, perWeek: 3, note: 'Last set was slow but clean.' },
@@ -53,10 +55,12 @@ async function seed() {
     },
   });
 
+  await prisma.exercise.deleteMany({ where: { name: { in: OLD }, slug: null, workouts: { none: {} } } });
   const lifts = new Map<string, string>();
   for (const [name] of DAYS.flatMap((d) => d.lifts)) {
-    const found = await prisma.exercise.findFirst({ where: { name: { contains: name, mode: 'insensitive' } } });
-    lifts.set(name, (found ?? (await prisma.exercise.create({ data: { name, steps: [] } }))).id);
+    const found = await prisma.exercise.findUnique({ where: { name } });
+    if (!found) throw new Error(`"${name}" is missing. Start the API once (npm run dev): it loads the exercise library.`);
+    lifts.set(name, found.id);
   }
 
   const today = new Date();
@@ -94,14 +98,14 @@ async function seed() {
         const reviewed = week < -1;
         const session = await prisma.workoutSession.create({
           data: {
-            workoutPlanId: plan.id, startedAt: date, completedAt: new Date(date.getTime() + 55 * 60_000),
+            workoutPlanId: plan.id, startedAt: date, completedAt: new Date(date.getTime() + (46 + index * 4) * 60_000),
             totalVolume: sets.reduce((sum, s, i) => sum + s.expectedWeight * reps(i), 0), caloriesBurned: 320, clientNotes: person.note,
             trainerRating: reviewed ? 4 : null, trainerFeedback: reviewed ? 'Good pace. Add a little weight next time.' : null,
           },
         });
         await Promise.all(sets.map((s, i) => prisma.workoutSet.update({
           where: { id: s.id },
-          data: { workoutSessionId: session.id, actualReps: reps(i), actualWeight: s.expectedWeight, status: reps(i) === 8 ? 'COMPLETED' : 'MODIFIED' },
+          data: { workoutSessionId: session.id, actualReps: reps(i), actualWeight: s.expectedWeight, status: reps(i) === 8 ? 'COMPLETED' : 'MODIFIED', durationSec: 32 + ((i * 7 + index * 5) % 16), restSec: i ? 95 + ((i * 23) % 50) : null, doneAt: new Date(date.getTime() + (i + 1) * 4 * 60_000) },
         })));
       }
     }

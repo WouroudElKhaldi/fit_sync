@@ -2,6 +2,8 @@ import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { AccessService } from '../auth/access.service';
 import { CurrentUser, Roles } from '../auth/auth.decorators';
 import type { AuthUser } from '../auth/token.service';
+import { SyncSessionSchema } from '@fitsync/shared-types';
+import { parse } from '../common/validate';
 import { SessionService } from './session.service';
 
 @Controller('workouts/sessions')
@@ -19,6 +21,14 @@ export class SessionController {
     const planId = payload?.workoutPlanId ?? '';
     await this.access.trainPlan(caller, planId);
     return this.sessionService.startSession(planId);
+  }
+
+  /** The whole state of a workout, from a phone that may have been offline. Sending it twice changes nothing. */
+  @Post('sync')
+  async sync(@CurrentUser() caller: AuthUser, @Body() payload: unknown) {
+    const data = parse(SyncSessionSchema, payload);
+    await this.access.trainPlan(caller, data.planId);
+    return this.sessionService.sync(caller.id, data);
   }
 
   @Get('by-plan/:planId')

@@ -22,6 +22,11 @@ enum SetStatus {
   SKIPPED
 }
 
+enum Measure {
+  REPS
+  TIME
+}
+
 enum MuscleTargetType {
   PRIMARY
   SECONDARY
@@ -147,27 +152,59 @@ model TrainerProfile {
 
 model Equipment {
   id        String     @id @default(uuid())
+  slug      String?    @unique
   name      String     @unique // e.g., Barbell, Cable Machine
+  kind      String?    // Free weights, Machines, Small gear…
+  about     String?
+  weights   Float[]    // The usual steps in kilograms
+  image     Json?      // { url, small, author, license, source }
   exercises Exercise[]
+  usedIn    WorkoutExercise[]
 }
 
 model Muscle {
   id        String           @id @default(uuid())
-  name      String           @unique // e.g., Pectoralis Major
+  slug      String?          @unique
+  name      String           @unique // e.g., Chest
+  latin     String?
   category  String           // e.g., Chest, Back, Legs
+  does      String?          // What the muscle does, in one sentence
+  about     String?
+  map       String[]         // Its parts on the body picture
   exercises ExerciseMuscle[]
 }
 
 model Exercise {
   id          String            @id @default(uuid())
+  slug        String?           @unique // Set for exercises of the open library
   name        String            @unique
+  family      String?           // The same exercise with other equipment has the same family
+  category    String            @default("Strength")
+  level       String?
+  force       String?           // push, pull, static
+  mechanic    String?           // compound, isolation
+  measure     Measure           @default(REPS)
+  needs       String[]          // What else you need: a bench, a rack
+  move        String?           // The movement of the animated figure
+  image       Json?             // { url, small, author, license, source }
+  video       Json?
+  credit      Json?             // When the text itself needs one
   description String?
   steps       String[]          // Sequential instructions
   equipmentId String?
-  equipment   Equipment?        @relation(fields: [equipmentId], references: [id])
+  equipment   Equipment?        @relation(fields: [equipmentId], references: [id], onDelete: SetNull)
+  updatedAt   DateTime          @default(now()) @updatedAt
   muscles         ExerciseMuscle[]
   workouts        WorkoutExercise[]
   personalRecords PersonalRecord[]
+
+  @@index([family])
+}
+
+/// Which version of packages/database/library/exercises.json is loaded
+model LibraryState {
+  id      Int    @id @default(1)
+  version String
 }
 
 model ExerciseMuscle {
@@ -214,6 +251,10 @@ model WorkoutExercise {
   exerciseId    String
   exercise      Exercise     @relation(fields: [exerciseId], references: [id])
   
+  /// Only when it is done with something else than the exercise says
+  equipmentId   String?
+  equipment     Equipment?   @relation(fields: [equipmentId], references: [id], onDelete: SetNull)
+
   orderIndex    Int          // Sequence: 1, 2, 3...
   restTimeSec   Int?         // Added per requirement (Break time)
   notes         String?
@@ -231,11 +272,15 @@ model WorkoutSet {
 
   // The Plan (Targets)
   expectedReps       Int
-  expectedWeight     Float           
+  expectedWeight     Float
+  expectedSeconds    Int?            // For exercises done by time
   
   // The Execution (Actuals)
   actualReps         Int?
   actualWeight       Float?
+  durationSec        Int?            // From the stopwatch
+  restSec            Int?            // The pause before this set
+  doneAt             DateTime?
   status             SetStatus       @default(PENDING)
   
   // Link to specific session execution

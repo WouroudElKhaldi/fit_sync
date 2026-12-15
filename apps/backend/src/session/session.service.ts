@@ -4,9 +4,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { prisma, Prisma } from '@fitsync/database';
-import { FeedbackSchema, LogSetSchema } from '@fitsync/shared-types';
+import {
+  FeedbackSchema,
+  LogSetSchema,
+  SyncSessionDto,
+} from '@fitsync/shared-types';
 import { parse } from '../common/validate';
+import { findRecords } from './records';
 import { trainingTotals } from './training-totals';
+
+const MONTH = 30 * 86_400_000;
 
 const PERSON = { select: { id: true, fullName: true, email: true } } as const;
 const ORDERED_SETS = { orderBy: { setIndex: 'asc' } } as const;
@@ -51,6 +58,72 @@ export class SessionService {
     });
   }
 
+  async sync(userId: string, data: SyncSessionDto) {
+    // A phone clock can be wrong: nothing happens in the future, and nothing is older than a month.
+    const now = Date.now();
+    const moment = (value: string, after: number) =>
+      new Date(Math.min(now, Math.max(after, new Date(value).getTime())));
+    const startedAt = moment(data.startedAt, now - MONTH);
+
+    await prisma.$transaction(
+      async (tx) => {
+        const before = await tx.workoutSession.findUnique({
+          where: { workoutPlanId: data.planId },
+        });
+        if (before?.completedAt) return; // Already finished, for example from another device.
+        const session =
+          before ??
+          (await tx.workoutSession.create({
+            data: { workoutPlanId: data.planId, startedAt },
+          }));
+        if (!before) {
+          await tx.workoutSet.updateMany({
+            where: { workoutExercise: { workoutPlanId: data.planId } },
+            data: { workoutSessionId: session.id },
+          });
+        }
+        for (const { id, doneAt, ...result } of data.sets) {
+          await tx.workoutSet.updateMany({
+            where: { id, workoutSessionId: session.id },
+            data: { ...result, doneAt: doneAt && moment(doneAt, startedAt.getTime()) },
+          });
+        }
+        if (!data.completedAt) return;
+        const sets = await tx.workoutSet.findMany({
+          where: { workoutSessionId: session.id },
+          include: { workoutExercise: { select: { exerciseId: true } } },
+        });
+        const completedAt = moment(data.completedAt, session.startedAt.getTime());
+        await tx.workoutSession.update({
+          where: { id: session.id },
+          data: {
+            completedAt,
+            clientNotes: data.clientNotes,
+            ...trainingTotals(sets, session.startedAt, completedAt),
+          },
+        });
+        await findRecords(tx, userId, sets, completedAt);
+      },
+      { timeout: 20_000 },
+    );
+    return this.summary(userId, data.planId);
+  }
+
+  /** The finished workout, with the records it broke. */
+  private async summary(userId: string, workoutPlanId: string) {
+    const session = await prisma.workoutSession.findUniqueOrThrow({
+      where: { workoutPlanId },
+      include: { loggedSets: ORDERED_SETS },
+    });
+    const records = session.completedAt
+      ? await prisma.personalRecord.findMany({
+          where: { userId, achievedAt: session.completedAt },
+          include: { exercise: { select: { name: true } } },
+        })
+      : [];
+    return { ...session, records };
+  }
+
   async updateSetExecution(userId: string, setId: string, payload: unknown) {
     const { count } = await prisma.workoutSet.updateMany({
       where: {
@@ -84,6 +157,11 @@ export class SessionService {
       },
     });
     if (!count) throw new ConflictException('This workout is already finished');
+    const sets = await prisma.workoutSet.findMany({
+      where: { workoutSessionId: sessionId },
+      include: { workoutExercise: { select: { exerciseId: true } } },
+    });
+    await findRecords(prisma, userId, sets, completedAt);
     return prisma.workoutSession.findUnique({
       where: { id: sessionId },
       include: { loggedSets: ORDERED_SETS },

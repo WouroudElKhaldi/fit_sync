@@ -4,6 +4,7 @@ interface LoggedSet {
   expectedWeight: number;
   actualReps: number | null;
   actualWeight: number | null;
+  expectedSeconds?: number | null;
 }
 
 const KCAL_PER_HOUR = 350; // Rough average for lifting, resting included.
@@ -14,7 +15,8 @@ export function trainingTotals(sets: LoggedSet[], start: Date, end: Date) {
   const done = sets.filter(
     (s) => s.status === 'COMPLETED' || s.status === 'MODIFIED',
   );
-  const totalVolume = done.reduce(
+  const lifted = done.filter((s) => !s.expectedSeconds); // A plank has no tonnes.
+  const totalVolume = lifted.reduce(
     (sum, s) =>
       sum +
       (s.actualWeight ?? s.expectedWeight) * (s.actualReps ?? s.expectedReps),

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { prisma, Prisma } from '@fitsync/database';
+import { createHash } from 'crypto';
 
 @Injectable()
 export class ExerciseService {
@@ -32,6 +33,43 @@ export class ExerciseService {
       }),
     ]);
     return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
+  /** Changes whenever an exercise, muscle or piece of equipment does. The apps keep their copy until then. */
+  async libraryVersion(): Promise<string> {
+    const [state, exercises, muscles, equipment] = await Promise.all([
+      prisma.libraryState.findUnique({ where: { id: 1 } }),
+      prisma.exercise.aggregate({ _count: true, _max: { updatedAt: true } }),
+      prisma.muscle.count(),
+      prisma.equipment.findMany({ select: { name: true }, orderBy: { name: 'asc' } }),
+    ]);
+    return createHash('sha256')
+      .update(JSON.stringify([state?.version, exercises, muscles, equipment]))
+      .digest('hex')
+      .slice(0, 16);
+  }
+
+  /** Everything at once, so searching works on the device, also without internet. */
+  async library() {
+    const [version, muscles, equipment, exercises] = await Promise.all([
+      this.libraryVersion(),
+      prisma.muscle.findMany({ orderBy: [{ category: 'asc' }, { name: 'asc' }] }),
+      prisma.equipment.findMany({ orderBy: { name: 'asc' } }),
+      prisma.exercise.findMany({
+        include: { muscles: { select: { muscleId: true, targetType: true } } },
+        orderBy: { name: 'asc' },
+      }),
+    ]);
+    return {
+      version,
+      muscles,
+      equipment,
+      exercises: exercises.map(({ muscles: targets, updatedAt: _updatedAt, ...exercise }) => ({
+        ...exercise,
+        primary: targets.filter((t) => t.targetType === 'PRIMARY').map((t) => t.muscleId),
+        secondary: targets.filter((t) => t.targetType === 'SECONDARY').map((t) => t.muscleId),
+      })),
+    };
   }
 
   async findAllMuscles() {

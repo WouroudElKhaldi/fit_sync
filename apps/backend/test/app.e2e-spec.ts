@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { prisma, Role } from '@fitsync/database';
-import { scryptSync } from 'crypto';
+import { randomUUID, scryptSync } from 'crypto';
 import type { AddressInfo, Server } from 'net';
 import { io, Socket } from 'socket.io-client';
 import request from 'supertest';
@@ -68,6 +68,7 @@ describe('FitSync API', () => {
   beforeAll(async () => {
     await prisma.user.deleteMany();
     await prisma.exercise.deleteMany();
+    await prisma.libraryState.deleteMany();
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(Mailer)
       .useValue({ send: (m: { to: string; text: string }) => Promise.resolve(Boolean(mails.push(m))) })
@@ -221,6 +222,65 @@ describe('FitSync API', () => {
       await call('get', `/workouts/plans/${body.plan.id}`, athlete).expect(200);
     });
   });
+
+  describe('a phone without internet', () => {
+    it('sends a whole workout afterwards, twice, and it counts once', async () => {
+      const id = randomUUID();
+      const body = { ...plan(athlete.id), id, title: 'Offline legs' };
+      await call('post', '/workouts/plans', athlete, body).expect(201);
+      await call('post', '/workouts/plans', athlete, body).expect(201);
+      const { body: saved } = await call('get', `/workouts/plans/${id}`, athlete).expect(200);
+      const [one, two] = saved.exercises[0].sets;
+      const startedAt = new Date(Date.now() - 50 * 60_000).toISOString();
+      const first = { id: one.id, status: 'COMPLETED', actualReps: 5, actualWeight: 120, durationSec: 41, restSec: null };
+      const workout = { planId: id, startedAt, sets: [first] };
+
+      await call('post', '/workouts/sessions/sync', stranger, workout).expect(403);
+      await call('post', '/workouts/sessions/sync', athlete, workout).expect(201);
+      const finished = { ...workout, completedAt: new Date(Date.now() + 9e9).toISOString(), sets: [first, { id: two.id, status: 'MODIFIED', actualReps: 3, actualWeight: 125, durationSec: 38, restSec: 120 }] };
+      const { body: done } = await call('post', '/workouts/sessions/sync', athlete, finished).expect(201);
+      expect(done.totalVolume).toBe(975);
+      expect(new Date(done.completedAt).getTime()).toBeLessThanOrEqual(Date.now()); // a wrong phone clock
+      expect(done.records).toMatchObject([{ weight: 125, reps: 3 }]);
+      expect(done.loggedSets[1]).toMatchObject({ durationSec: 38, restSec: 120 });
+
+      const again = await call('post', '/workouts/sessions/sync', athlete, { ...finished, sets: [{ ...first, actualReps: 99 }] }).expect(201);
+      expect(again.body.totalVolume).toBe(975);
+      expect(again.body.loggedSets[0].actualReps).toBe(5);
+    });
+
+    it('cannot write into the sets of somebody else', async () => {
+      const mine = (await call('post', '/workouts/plans', athlete, plan(athlete.id)).expect(201)).body.plan;
+      const theirs = (await call('post', '/workouts/plans', stranger, plan(stranger.id)).expect(201)).body.plan;
+      const set = theirs.exercises[0].sets[0];
+      await call('post', '/workouts/sessions/sync', athlete, { planId: mine.id, startedAt: new Date().toISOString(), sets: [{ id: set.id, status: 'COMPLETED', actualReps: 1, actualWeight: 1 }] }).expect(201);
+      const { body } = await call('get', `/workouts/plans/${theirs.id}`, stranger).expect(200);
+      expect(body.exercises[0].sets[0].status).toBe('PENDING');
+    });
+
+    it('shows the analysis to the athlete and the trainer only', async () => {
+      const { body } = await call('get', `/analysis/${athlete.id}`, coach).expect(200);
+      expect(body.weeks).toHaveLength(12);
+      expect(body.time.set).toBeGreaterThan(0);
+      await call('get', `/analysis/${athlete.id}`, rival).expect(403);
+    });
+  });
+
+  it('loads the exercise library once, and keeps what was there', async () => {
+    const seeder = new SeederService();
+    await seeder.loadLibrary();
+    const count = await prisma.exercise.count();
+    expect(count).toBeGreaterThan(1000);
+    expect((await prisma.exercise.findUniqueOrThrow({ where: { id: exerciseId } })).name).toBe('Squat');
+    const before = (await call('get', '/exercises/library/version', athlete).expect(200)).body.version;
+    await seeder.loadLibrary();
+    expect(await prisma.exercise.count()).toBe(count);
+    const { body } = await call('get', '/exercises/library', athlete).expect(200);
+    expect(body.version).toBe(before);
+    expect(body.exercises).toHaveLength(count);
+    const bench = body.exercises.filter((e: { family: string }) => e.family === 'bench-press');
+    expect(new Set(bench.map((e: { equipmentId: string }) => e.equipmentId)).size).toBeGreaterThan(3);
+  }, 120_000);
 
   describe('live chat', () => {
     const open: Socket[] = [];

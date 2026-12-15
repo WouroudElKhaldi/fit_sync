@@ -1,4 +1,7 @@
 import { z } from 'zod';
+export * from './movement';
+export * from './body';
+export * from './library';
 
 export enum Role {
   USER = 'USER',
@@ -66,6 +69,30 @@ export const UpdateUserSchema = z.object({
   trainerProfile: UpdateTrainerProfileSchema.optional(),
 });
 
+const moment = z.string().datetime({ offset: true });
+
+/** A whole workout as the phone knows it. Sent again and again while training, and once the internet is back. */
+export const SyncSessionSchema = z.object({
+  planId: z.string().uuid(),
+  startedAt: moment,
+  completedAt: moment.optional(),
+  clientNotes: text(5000).optional(),
+  sets: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        status: z.enum([SetStatus.COMPLETED, SetStatus.MODIFIED, SetStatus.SKIPPED]),
+        actualReps: z.number().int().min(0).max(10000),
+        actualWeight: z.number().min(0).max(10000),
+        durationSec: z.number().int().min(0).max(21600).nullish(),
+        restSec: z.number().int().min(0).max(21600).nullish(),
+        doneAt: moment.optional(),
+      }),
+    )
+    .max(2000),
+});
+export type SyncSessionDto = z.infer<typeof SyncSessionSchema>;
+
 export const LogSetSchema = z.object({
   actualReps: z.number().int().min(0).max(10000).optional(),
   actualWeight: z.number().min(0).max(10000).optional(),
@@ -92,13 +119,19 @@ export const PersonalRecordSchema = z.object({
 export type RegisterUserDto = z.infer<typeof RegisterUserSchema>;
 
 export const PlanSetSchema = z.object({
+  /** Chosen by the phone, so it can train a plan it made without internet */
+  id: z.string().uuid().optional(),
   setIndex: z.number().int().min(0).max(100),
+  /** For a plank, a stretch or cardio: how long instead of how many */
+  expectedSeconds: z.number().int().min(1).max(21600).nullish(),
   expectedReps: z.number().int().positive().max(1000),
   expectedWeight: z.number().nonnegative().max(10000),
 });
 
 export const PlanExerciseSchema = z.object({
   exerciseId: z.string().uuid(),
+  /** Only when you do it with something else than the exercise says */
+  equipmentId: z.string().uuid().nullish(),
   orderIndex: z.number().int().min(0).max(1000),
   restTimeSec: z.number().int().min(0).max(3600).optional(),
   notes: text(2000).optional(),
@@ -106,6 +139,8 @@ export const PlanExerciseSchema = z.object({
 });
 
 export const CreateWorkoutPlanSchema = z.object({
+  /** Chosen by the phone when it is offline, so sending the plan twice makes one plan */
+  id: z.string().uuid().optional(),
   title: text(120).min(1),
   description: text(2000).optional(),
   scheduledDate: z.string().datetime({ offset: true }).optional(),
@@ -115,7 +150,7 @@ export const CreateWorkoutPlanSchema = z.object({
   exercises: z.array(PlanExerciseSchema).max(100),
 });
 
-export const UpdateWorkoutPlanSchema = CreateWorkoutPlanSchema.partial();
+export const UpdateWorkoutPlanSchema = CreateWorkoutPlanSchema.omit({ id: true }).partial();
 export type UpdateWorkoutPlanDto = z.infer<typeof UpdateWorkoutPlanSchema>;
 
 export type CreateWorkoutPlanDto = z.infer<typeof CreateWorkoutPlanSchema>;

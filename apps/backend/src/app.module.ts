@@ -42,6 +42,10 @@ import { SessionService } from './session/session.service';
 import { TrainerController } from './trainer/trainer.controller';
 import { TrainerService } from './trainer/trainer.service';
 
+// Analysis
+import { AnalysisController } from './analysis/analysis.controller';
+import { AnalysisService } from './analysis/analysis.service';
+
 // Biometrics
 import { BiometricController } from './biometric/biometric.controller';
 import { BiometricService } from './biometric/biometric.service';
@@ -67,6 +71,7 @@ import { SupportModule } from './support/support.module';
     WorkoutController,
     SessionController,
     TrainerController,
+    AnalysisController,
     BiometricController,
     MessageController,
   ],
@@ -82,6 +87,7 @@ import { SupportModule } from './support/support.module';
     WorkoutPlanAdminService,
     SessionService,
     TrainerService,
+    AnalysisService,
     BiometricService,
     MessageService,
     ChatGateway,
