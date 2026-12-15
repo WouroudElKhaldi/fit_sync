@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import type { ApiError } from '../lib/api';
-
-const PLATES = ['h-[78%]', 'h-[62%]', 'h-[46%]', 'h-[30%]'];
+import AuthPreview from './AuthPreview';
 
 interface AuthPageProps {
   title: string;
@@ -32,7 +31,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ title, note, button, onSubmit, onPr
   };
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[minmax(26rem,2fr)_3fr]">
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(26rem,5fr)_6fr]">
       <div className="flex flex-col px-6 py-8 sm:px-12">
         <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight"><span className="brand-mark" aria-hidden><i /><i /><i /></span>FitSync</p>
         <div className="m-auto w-full max-w-sm py-12">
@@ -46,12 +45,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ title, note, button, onSubmit, onPr
           {footer && <div className="mt-6 text-on-surface-variant">{footer}</div>}
         </div>
       </div>
-      <div className="relative hidden items-center overflow-hidden bg-primary-container lg:flex" aria-hidden>
-        <div className="absolute inset-x-0 h-6 bg-outline/40" />
-        <div className="relative ml-[18%] flex h-full items-center gap-4">
-          {PLATES.map((height, i) => <span key={height} className={`w-20 rounded-xl ${height} ${i === 3 ? 'bg-tertiary' : 'bg-primary'}`} style={{ opacity: i === 3 ? 1 : 1 - i * 0.22 }} />)}
-        </div>
-      </div>
+      <AuthPreview />
     </main>
   );
 };
