@@ -8,6 +8,7 @@ import {
   Body,
   BadRequestException,
 } from '@nestjs/common';
+import { Roles } from '../auth/auth.decorators';
 import { EquipmentService } from './equipment.service';
 
 @Controller('equipment')
@@ -25,6 +26,7 @@ export class EquipmentController {
   }
 
   // Admin: add new equipment to the dictionary
+  @Roles('ADMIN')
   @Post()
   async create(@Body() payload: { name?: string }) {
     if (!payload.name) throw new BadRequestException('name is required');
@@ -32,6 +34,7 @@ export class EquipmentController {
   }
 
   // Admin: rename existing equipment
+  @Roles('ADMIN')
   @Patch(':equipmentId')
   async update(
     @Param('equipmentId') equipmentId: string,
@@ -42,6 +45,7 @@ export class EquipmentController {
   }
 
   // Admin: remove equipment from dictionary
+  @Roles('ADMIN')
   @Delete(':equipmentId')
   async remove(@Param('equipmentId') equipmentId: string) {
     return this.equipmentService.remove(equipmentId);

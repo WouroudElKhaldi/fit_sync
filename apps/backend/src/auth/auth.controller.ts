@@ -1,49 +1,59 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { CurrentUser, Public } from './auth.decorators';
 import { AuthService } from './auth.service';
+import type { AuthUser } from './token.service';
 
+// Guessing passwords and codes has to be slow.
+@Throttle({ default: { ttl: 60_000, limit: 10 } })
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Public()
   @Post('register')
-  async register(@Body() payload: unknown) {
+  register(@Body() payload: unknown) {
     return this.authService.register(payload);
   }
 
+  @Public()
+  @HttpCode(200)
   @Post('login')
-  async login(@Body() payload: { email?: string; password?: string }) {
+  login(@Body() payload: unknown) {
     return this.authService.login(payload);
   }
 
+  @HttpCode(200)
   @Post('logout')
-  logout(@Body() payload?: { userId?: string }) {
-    return this.authService.logout(payload?.userId);
+  logout(@CurrentUser() user: AuthUser) {
+    return this.authService.logout(user.id);
   }
 
+  @Public()
+  @HttpCode(200)
   @Post('send-verification')
-  async sendVerificationEmail(@Body() payload: { email?: string }) {
-    return this.authService.sendVerificationEmail(payload?.email || '');
+  sendVerification(@Body() payload: unknown) {
+    return this.authService.sendVerification(payload);
   }
 
+  @Public()
+  @HttpCode(200)
   @Post('verify')
-  async verifyAccount(@Body() payload: { email?: string; code?: string }) {
-    return this.authService.verifyAccount(payload);
+  verify(@Body() payload: unknown) {
+    return this.authService.verify(payload);
   }
 
+  @Public()
+  @HttpCode(200)
   @Post('forgot-password')
-  async forgotPassword(@Body() payload: { email?: string }) {
+  forgotPassword(@Body() payload: unknown) {
     return this.authService.forgotPassword(payload);
   }
 
+  @Public()
+  @HttpCode(200)
   @Post('reset-password')
-  async resetPassword(
-    @Body()
-    payload: {
-      email?: string;
-      code?: string;
-      newPassword?: string;
-    },
-  ) {
+  resetPassword(@Body() payload: unknown) {
     return this.authService.resetPassword(payload);
   }
 }

@@ -1,25 +1,41 @@
-import { Controller, Get, Post, Param, Body } from '@nestjs/common';
+import { Controller, Get, Param, Post } from '@nestjs/common';
+import { AccessService } from '../auth/access.service';
+import { CurrentUser } from '../auth/auth.decorators';
+import type { AuthUser } from '../auth/token.service';
 import { NotificationService } from './notification.service';
 
 @Controller('notifications')
 export class NotificationController {
-  constructor(private readonly notificationService: NotificationService) {}
+  constructor(
+    private readonly notificationService: NotificationService,
+    private readonly access: AccessService,
+  ) {}
 
   @Get(':userId')
-  async getUserNotifications(@Param('userId') userId: string) {
+  getUserNotifications(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
     return this.notificationService.getUserNotifications(userId);
   }
 
   @Post(':userId/read-all')
-  async markAllAsRead(@Param('userId') userId: string) {
+  markAllAsRead(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
     return this.notificationService.markAllAsRead(userId);
   }
 
   @Post(':userId/read/:notificationId')
-  async markAsRead(
+  markAsRead(
+    @CurrentUser() caller: AuthUser,
     @Param('userId') userId: string,
     @Param('notificationId') notificationId: string,
   ) {
+    this.access.self(caller, userId);
     return this.notificationService.markAsRead(notificationId, userId);
   }
 }

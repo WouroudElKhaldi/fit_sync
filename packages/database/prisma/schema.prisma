@@ -62,19 +62,28 @@ model User {
 
   // Authentication Lifecycle & Verification
   isVerified              Boolean         @default(false)
+  // Codes are stored hashed, expire, and stop working after a few wrong tries
   verificationCode        String?
+  verificationExpiresAt   DateTime?
+  verificationAttempts    Int             @default(0)
   resetPasswordCode       String?
+  resetPasswordExpiresAt  DateTime?
+  resetPasswordAttempts   Int             @default(0)
+  // Going up signs the account out on every device
+  tokenVersion            Int             @default(0)
 
   createdAt               DateTime        @default(now())
   updatedAt               DateTime        @updatedAt
 
   // Trainer/Client Relationship (Self-reference)
   trainerId               String?
-  trainer                 User?           @relation("TrainerClients", fields: [trainerId], references: [id])
+  trainer                 User?           @relation("TrainerClients", fields: [trainerId], references: [id], onDelete: SetNull)
   clients                 User[]          @relation("TrainerClients")
 
   // App Modules
   trainerProfile          TrainerProfile?
+  ratingsReceived         TrainerRating[] @relation("RatingsReceived")
+  ratingsGiven            TrainerRating[] @relation("RatingsGiven")
   biometrics              BiometricLog[]
   personalRecords         PersonalRecord[]
   workoutPlans            WorkoutPlan[]   @relation("ClientWorkouts")
@@ -103,6 +112,20 @@ model User {
 
   // System Notifications
   notifications           Notification[]  @relation("UserNotifications")
+
+  @@index([trainerId])
+}
+
+model TrainerRating {
+  id        String   @id @default(uuid())
+  trainerId String
+  trainer   User     @relation("RatingsReceived", fields: [trainerId], references: [id], onDelete: Cascade)
+  clientId  String
+  client    User     @relation("RatingsGiven", fields: [clientId], references: [id], onDelete: Cascade)
+  rating    Int
+  createdAt DateTime @default(now())
+
+  @@unique([trainerId, clientId])
 }
 
 model TrainerProfile {
@@ -179,6 +202,9 @@ model WorkoutPlan {
 
   // Linked Messages
   linkedMessages Message[]         @relation("LinkedMessages")
+
+  @@index([clientId, scheduledDate])
+  @@index([createdById, createdAt])
 }
 
 model WorkoutExercise {
@@ -193,6 +219,8 @@ model WorkoutExercise {
   notes         String?
   
   sets          WorkoutSet[]
+
+  @@index([workoutPlanId])
 }
 
 model WorkoutSet {
@@ -213,6 +241,9 @@ model WorkoutSet {
   // Link to specific session execution
   workoutSessionId   String?
   workoutSession     WorkoutSession? @relation(fields: [workoutSessionId], references: [id], onDelete: Cascade)
+
+  @@index([workoutExerciseId])
+  @@index([workoutSessionId])
 }
 
 model WorkoutSession {
@@ -243,6 +274,8 @@ model BiometricLog {
   bodyFat  Float?
   leanMass Float?
   loggedAt DateTime @default(now())
+
+  @@index([userId, loggedAt])
 }
 
 model PersonalRecord {
@@ -301,6 +334,10 @@ model Message {
   workoutPlanId String?
   workoutPlan   WorkoutPlan? @relation("LinkedMessages", fields: [workoutPlanId], references: [id], onDelete: SetNull)
   createdAt     DateTime     @default(now())
+
+  @@index([senderId, createdAt])
+  @@index([receiverId, isRead, createdAt])
+  @@index([groupId, createdAt])
 }
 
 enum ConnectionStatus {
@@ -360,4 +397,6 @@ model Notification {
   type      String   // e.g., "CONNECTION_REQUEST", "GROUP_INVITATION", "NEW_MESSAGE", "TRAINER_REQUEST", "REMINDER"
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

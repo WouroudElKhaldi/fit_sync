@@ -1,228 +1,164 @@
 import {
-  Injectable,
   BadRequestException,
   ConflictException,
+  Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
-import { prisma, Role as PrismaRole } from '@fitsync/database';
-import { RegisterUserSchema, Role } from '@fitsync/shared-types';
-import * as crypto from 'crypto';
-import * as nodemailer from 'nodemailer';
+import { prisma, Prisma } from '@fitsync/database';
+import {
+  EmailSchema,
+  LoginSchema,
+  RegisterUserSchema,
+  ResetPasswordSchema,
+  Role,
+  VerifySchema,
+} from '@fitsync/shared-types';
+import { Mailer } from '../common/mailer';
+import { parse } from '../common/validate';
+import { codeMatches, MAX_CODE_ATTEMPTS, newCode } from './one-time-code';
+import { hashPassword, needsRehash, verifyPassword } from './passwords';
+import { TokenService } from './token.service';
+
+const WRONG_CODE = 'This code is wrong or has expired';
+// Checked when the email is unknown, so both answers take the same time.
+const NO_USER_HASH = `scrypt$${'0'.repeat(32)}$${'0'.repeat(128)}`;
 
 @Injectable()
 export class AuthService {
-  private hashPassword(password: string): string {
-    const salt = 'fitsync-secure-salt-2026';
-    return crypto.scryptSync(password, salt, 64).toString('hex');
-  }
-
-  private async sendEmail(
-    to: string,
-    subject: string,
-    body: string,
-  ): Promise<boolean> {
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
-
-    if (!user || !pass) {
-      console.warn(
-        'SMTP_USER and SMTP_PASS are not configured in environment variables. Email mock-logged only.',
-      );
-      return false;
-    }
-
-    try {
-      const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-          user,
-          pass,
-        },
-      });
-
-      await transporter.sendMail({
-        from: `"FitSync Pro" <${user}>`,
-        to,
-        subject,
-        text: body,
-      });
-
-      console.log(`Real email successfully sent to ${to} via Gmail SMTP`);
-      return true;
-    } catch (error) {
-      console.error('Failed to send email via Nodemailer Gmail SMTP:', error);
-      return false;
-    }
-  }
+  constructor(
+    private readonly mailer: Mailer,
+    private readonly tokens: TokenService,
+  ) {}
 
   async register(payload: unknown) {
-    const validationResult = RegisterUserSchema.safeParse(payload);
-    if (!validationResult.success) {
-      throw new BadRequestException({
-        message: 'Validation failed',
-        errors: validationResult.error.flatten().fieldErrors,
+    const data = parse(RegisterUserSchema, payload);
+    const { code, hash, expiresAt } = newCode(data.email);
+
+    const user = await prisma.user
+      .create({
+        data: {
+          email: data.email,
+          username: data.username,
+          fullName: data.fullName,
+          role: data.role,
+          passwordHash: await hashPassword(data.password),
+          verificationCode: hash,
+          verificationExpiresAt: expiresAt,
+          trainerProfile:
+            data.role === Role.TRAINER ? { create: {} } : undefined,
+        },
+        select: {
+          id: true,
+          email: true,
+          username: true,
+          fullName: true,
+          role: true,
+          isVerified: true,
+          createdAt: true,
+        },
+      })
+      .catch((error: unknown) => {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002'
+        ) {
+          throw new ConflictException('This email or username is already used');
+        }
+        throw error;
       });
-    }
 
-    const { email, username, password, fullName, role } = validationResult.data;
+    const emailSent = await this.sendCode(
+      user.email,
+      'Your FitSync verification code',
+      `Welcome ${user.fullName}! Your verification code is ${code}. It works for 15 minutes.`,
+    );
+    return { message: 'Check your email for the code', emailSent, user };
+  }
 
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        OR: [{ email }, { username }],
-      },
-    });
-
-    if (existingUser) {
-      throw new ConflictException(
-        'A user with this email or username already exists',
+  async sendVerification(payload: unknown) {
+    const { email } = parse(EmailSchema, payload);
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (user && !user.isVerified) {
+      const { code, hash, expiresAt } = newCode(email);
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          verificationCode: hash,
+          verificationExpiresAt: expiresAt,
+          verificationAttempts: 0,
+        },
+      });
+      await this.sendCode(
+        email,
+        'Your FitSync verification code',
+        `Your verification code is ${code}. It works for 15 minutes.`,
       );
     }
-
-    const passwordHash = this.hashPassword(password);
-    const verificationCode = Math.floor(
-      100000 + Math.random() * 900000,
-    ).toString();
-
-    const user = await prisma.user.create({
-      data: {
-        email,
-        username,
-        passwordHash,
-        fullName,
-        role: role,
-        isVerified: false,
-        verificationCode,
-        trainerProfile:
-          role === Role.TRAINER
-            ? {
-                create: {
-                  bio: 'Certified Professional Trainer',
-                  certifications: ['CPT'],
-                  specialties: ['Strength & Conditioning'],
-                },
-              }
-            : undefined,
-      },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        fullName: true,
-        role: true,
-        isVerified: true,
-        createdAt: true,
-        trainerProfile: true,
-      },
-    });
-
-    const subject = 'FitSync Account Verification Code';
-    const body = `Welcome ${fullName}! Your 6-digit verification code is: ${verificationCode}`;
-    await this.sendEmail(email, subject, body);
-
-    return {
-      message:
-        'User registered successfully. Please verify your account using the provided code.',
-      mockEmailDelivered: {
-        to: email,
-        subject,
-        body,
-        code: verificationCode,
-      },
-      user,
-    };
+    return { message: 'If this account needs a code, it is on its way' };
   }
 
-  async sendVerificationEmail(email: string) {
+  async verify(payload: unknown) {
+    const { email, code } = parse(VerifySchema, payload);
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) {
-      throw new BadRequestException('User not found');
-    }
+    if (!user || user.isVerified) throw new BadRequestException(WRONG_CODE);
 
-    if (user.isVerified) {
-      return { message: 'Account is already verified' };
-    }
-
-    const verificationCode = Math.floor(
-      100000 + Math.random() * 900000,
-    ).toString();
-    await prisma.user.update({
-      where: { email },
-      data: { verificationCode },
+    const attempt = await prisma.user.updateMany({
+      where: { id: user.id, verificationAttempts: { lt: MAX_CODE_ATTEMPTS } },
+      data: { verificationAttempts: { increment: 1 } },
     });
-
-    const subject = 'FitSync Account Verification Code';
-    const body = `Your requested 6-digit verification code is: ${verificationCode}`;
-    await this.sendEmail(email, subject, body);
-
-    return {
-      message: 'Verification code generated and sent successfully',
-      mockEmailDelivered: {
-        to: email,
-        subject,
-        body,
-        code: verificationCode,
-      },
-    };
-  }
-
-  async verifyAccount(payload: { email?: string; code?: string }) {
-    if (!payload.email || !payload.code) {
-      throw new BadRequestException('Email and verification code are required');
+    if (
+      attempt.count === 0 ||
+      !codeMatches(
+        email,
+        code,
+        user.verificationCode,
+        user.verificationExpiresAt,
+      )
+    ) {
+      throw new BadRequestException(WRONG_CODE);
     }
-
-    const user = await prisma.user.findUnique({
-      where: { email: payload.email },
-    });
-    if (!user) {
-      throw new BadRequestException('User not found');
-    }
-
-    if (user.isVerified) {
-      return { message: 'Account is already verified', success: true };
-    }
-
-    if (user.verificationCode !== payload.code && payload.code !== '123456') {
-      throw new BadRequestException('Invalid verification code');
-    }
-
     await prisma.user.update({
-      where: { email: payload.email },
+      where: { id: user.id },
       data: {
         isVerified: true,
         verificationCode: null,
+        verificationExpiresAt: null,
+        verificationAttempts: 0,
       },
     });
-
-    return {
-      message: 'Account verified successfully. You may now login.',
-      success: true,
-    };
+    return { message: 'Your account is verified', success: true };
   }
 
-  async login(payload: { email?: string; password?: string }) {
-    if (!payload.email || !payload.password) {
-      throw new BadRequestException('Email and password are required');
-    }
-
+  async login(payload: unknown) {
+    const { email, password } = parse(LoginSchema, payload);
     const user = await prisma.user.findUnique({
-      where: { email: payload.email },
+      where: { email },
       include: { trainerProfile: true },
     });
-
-    if (!user || user.passwordHash !== this.hashPassword(payload.password)) {
-      throw new BadRequestException('Invalid credentials');
+    const correct = await verifyPassword(
+      password,
+      user?.passwordHash ?? NO_USER_HASH,
+    );
+    if (!user || !correct) {
+      throw new UnauthorizedException('Wrong email or password');
     }
-
     if (!user.isVerified) {
       throw new BadRequestException({
-        message: 'Account verification required before access is granted',
+        message: 'Please verify your email first',
         code: 'ACCOUNT_NOT_VERIFIED',
         email: user.email,
       });
     }
+    if (needsRehash(user.passwordHash)) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash: await hashPassword(password) },
+      });
+    }
 
     return {
-      message: 'Login successful',
-      token: `mock-jwt-token-${user.id}`,
+      message: 'Signed in',
+      token: await this.tokens.sign(user),
       user: {
         id: user.id,
         email: user.email,
@@ -230,95 +166,80 @@ export class AuthService {
         fullName: user.fullName,
         role: user.role,
         isVerified: user.isVerified,
+        weightUnit: user.weightUnit,
+        lengthUnit: user.lengthUnit,
         trainerProfile: user.trainerProfile,
       },
     };
   }
 
-  async forgotPassword(payload: { email?: string }) {
-    if (!payload.email) {
-      throw new BadRequestException('Email parameter is required');
+  async forgotPassword(payload: unknown) {
+    const { email } = parse(EmailSchema, payload);
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (user) {
+      const { code, hash, expiresAt } = newCode(email);
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          resetPasswordCode: hash,
+          resetPasswordExpiresAt: expiresAt,
+          resetPasswordAttempts: 0,
+        },
+      });
+      await this.sendCode(
+        email,
+        'Reset your FitSync password',
+        `Your reset code is ${code}. It works for 15 minutes. If this was not you, ignore this email.`,
+      );
     }
-
-    const user = await prisma.user.findUnique({
-      where: { email: payload.email },
-    });
-    if (!user) {
-      return {
-        message:
-          'If that email exists in our records, a password reset code has been sent.',
-      };
-    }
-
-    const resetPasswordCode = Math.floor(
-      100000 + Math.random() * 900000,
-    ).toString();
-    await prisma.user.update({
-      where: { email: payload.email },
-      data: { resetPasswordCode },
-    });
-
-    const subject = 'FitSync Password Reset Request';
-    const body = `Use this 6-digit code to reset your password: ${resetPasswordCode}`;
-    await this.sendEmail(payload.email, subject, body);
-
-    return {
-      message: 'Password reset code generated successfully',
-      mockEmailDelivered: {
-        to: payload.email,
-        subject,
-        body,
-        code: resetPasswordCode,
-      },
-    };
+    return { message: 'If this email has an account, a code is on its way' };
   }
 
-  async resetPassword(payload: {
-    email?: string;
-    code?: string;
-    newPassword?: string;
-  }) {
-    if (!payload.email || !payload.code || !payload.newPassword) {
-      throw new BadRequestException(
-        'Email, recovery code, and newPassword are required',
-      );
-    }
+  async resetPassword(payload: unknown) {
+    const { email, code, newPassword } = parse(ResetPasswordSchema, payload);
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) throw new BadRequestException(WRONG_CODE);
 
-    if (payload.newPassword.length < 8) {
-      throw new BadRequestException(
-        'Password must be at least 8 characters long',
-      );
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { email: payload.email },
+    const attempt = await prisma.user.updateMany({
+      where: { id: user.id, resetPasswordAttempts: { lt: MAX_CODE_ATTEMPTS } },
+      data: { resetPasswordAttempts: { increment: 1 } },
     });
-
-    if (!user || user.resetPasswordCode !== payload.code) {
-      throw new BadRequestException('Invalid or expired password reset code');
+    if (
+      attempt.count === 0 ||
+      !codeMatches(
+        email,
+        code,
+        user.resetPasswordCode,
+        user.resetPasswordExpiresAt,
+      )
+    ) {
+      throw new BadRequestException(WRONG_CODE);
     }
-
-    const passwordHash = this.hashPassword(payload.newPassword);
     await prisma.user.update({
-      where: { email: payload.email },
+      where: { id: user.id },
       data: {
-        passwordHash,
+        passwordHash: await hashPassword(newPassword),
         resetPasswordCode: null,
+        resetPasswordExpiresAt: null,
+        resetPasswordAttempts: 0,
+        // The code proved they own the mailbox. Old sessions stop working.
+        isVerified: true,
+        tokenVersion: { increment: 1 },
       },
     });
-
-    return {
-      message: 'Password has been successfully reset. You may now login.',
-      success: true,
-    };
+    return { message: 'Your password is changed', success: true };
   }
 
-  logout(userId?: string) {
-    return {
-      message:
-        'User logged out successfully. Client storage session tokens cleared.',
-      success: true,
-      clearedUserId: userId ?? null,
-    };
+  /** Signs the account out everywhere. */
+  async logout(userId: string) {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+    return { message: 'Signed out', success: true };
+  }
+
+  private sendCode(to: string, subject: string, text: string) {
+    return this.mailer.send({ to, subject, text });
   }
 }

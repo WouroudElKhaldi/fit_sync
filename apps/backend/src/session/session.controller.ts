@@ -1,87 +1,96 @@
-import { Controller, Post, Get, Patch, Body, Param, Headers } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { AccessService } from '../auth/access.service';
+import { CurrentUser, Roles } from '../auth/auth.decorators';
+import type { AuthUser } from '../auth/token.service';
 import { SessionService } from './session.service';
-import { SetStatus } from '@fitsync/shared-types';
-import { prisma } from '@fitsync/database';
 
 @Controller('workouts/sessions')
 export class SessionController {
-  constructor(private readonly sessionService: SessionService) {}
+  constructor(
+    private readonly sessionService: SessionService,
+    private readonly access: AccessService,
+  ) {}
 
-  // User: start a live execution session from a plan
   @Post('start')
-  async startSession(@Body() payload: { workoutPlanId: string }) {
-    return this.sessionService.startSession(payload.workoutPlanId);
+  async startSession(
+    @CurrentUser() caller: AuthUser,
+    @Body() payload: { workoutPlanId?: string },
+  ) {
+    const planId = payload?.workoutPlanId ?? '';
+    await this.access.trainPlan(caller, planId);
+    return this.sessionService.startSession(planId);
   }
 
-  // User: get a session by its ID
-  @Get(':sessionId')
-  getSession(@Param('sessionId') sessionId: string) {
-    return this.sessionService.getSession(sessionId);
-  }
-
-  // User: get a session linked to a specific plan
   @Get('by-plan/:planId')
-  getSessionByPlan(@Param('planId') planId: string) {
+  async getSessionByPlan(
+    @CurrentUser() caller: AuthUser,
+    @Param('planId') planId: string,
+  ) {
+    await this.access.readPlan(caller, planId);
     return this.sessionService.getSessionByPlan(planId);
   }
 
-  // User: get their full session history
   @Get('history/:clientId')
-  getSessionHistory(@Param('clientId') clientId: string) {
+  async getSessionHistory(
+    @CurrentUser() caller: AuthUser,
+    @Param('clientId') clientId: string,
+  ) {
+    await this.access.user(caller, clientId);
     return this.sessionService.getSessionHistory(clientId);
   }
 
-  // User: log actual reps/weight for a set during execution
-  @Patch('set/:setId')
-  async updateSetExecution(
-    @Param('setId') setId: string,
-    @Body()
-    payload: {
-      actualReps?: number;
-      actualWeight?: number;
-      status?: SetStatus;
-    },
+  @Roles('TRAINER', 'ADMIN')
+  @Get('trainer/:trainerId')
+  getTrainerClientsSessions(
+    @CurrentUser() caller: AuthUser,
+    @Param('trainerId') trainerId: string,
   ) {
-    return this.sessionService.updateSetExecution(setId, payload);
+    this.access.selfOrAdmin(caller, trainerId);
+    const everyone = caller.role === 'ADMIN' && caller.id === trainerId;
+    return this.sessionService.getTrainerClientsSessions(trainerId, everyone);
   }
 
-  // User: mark the session as completed and compute total volume
+  @Get(':sessionId')
+  async getSession(
+    @CurrentUser() caller: AuthUser,
+    @Param('sessionId') sessionId: string,
+  ) {
+    const session = await this.sessionService.getSession(sessionId);
+    await this.access.user(caller, session.workoutPlan.clientId);
+    return session;
+  }
+
+  @Patch('set/:setId')
+  updateSetExecution(
+    @CurrentUser() caller: AuthUser,
+    @Param('setId') setId: string,
+    @Body() payload: unknown,
+  ) {
+    return this.sessionService.updateSetExecution(caller.id, setId, payload);
+  }
+
   @Post(':sessionId/complete')
-  async completeSession(
+  completeSession(
+    @CurrentUser() caller: AuthUser,
     @Param('sessionId') sessionId: string,
     @Body() payload: { clientNotes?: string },
   ) {
-    return this.sessionService.completeSession(sessionId, payload);
+    return this.sessionService.completeSession(
+      caller.id,
+      sessionId,
+      payload?.clientNotes,
+    );
   }
 
-  // Trainer: submit feedback and rating for a client session
+  @Roles('TRAINER', 'ADMIN')
   @Patch(':sessionId/feedback')
-  submitTrainerFeedback(
+  async submitTrainerFeedback(
+    @CurrentUser() caller: AuthUser,
     @Param('sessionId') sessionId: string,
-    @Body() payload: { trainerFeedback?: string; trainerRating?: number },
+    @Body() payload: unknown,
   ) {
+    const session = await this.sessionService.getSession(sessionId);
+    await this.access.writePlan(caller, session.workoutPlan.id);
     return this.sessionService.submitTrainerFeedback(sessionId, payload);
-  }
-
-  @Get('trainer/:trainerId')
-  async getTrainerClientsSessions(
-    @Param('trainerId') trainerId: string,
-    @Headers('authorization') authHeader?: string,
-  ) {
-    let isAdmin = false;
-    if (authHeader) {
-      const parts = authHeader.split(' ');
-      if (parts.length === 2 && parts[0].toLowerCase() === 'bearer') {
-        const token = parts[1];
-        if (token.startsWith('mock-jwt-token-')) {
-          const callerId = token.replace('mock-jwt-token-', '');
-          const caller = await prisma.user.findUnique({ where: { id: callerId } });
-          if (caller?.role === 'ADMIN') {
-            isAdmin = true;
-          }
-        }
-      }
-    }
-    return this.sessionService.getTrainerClientsSessions(trainerId, isAdmin);
   }
 }

@@ -1,58 +1,25 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { prisma } from '@fitsync/database';
-import { CreateWorkoutPlanSchema } from '@fitsync/shared-types';
+import {
+  CreateWorkoutPlanDto,
+  CreateWorkoutPlanSchema,
+} from '@fitsync/shared-types';
+import { parse } from '../common/validate';
+import { exerciseRows } from './plan-rows';
 
 @Injectable()
 export class WorkoutService {
-  async createPlan(trainerId: string, payload: unknown) {
-    const validationResult = CreateWorkoutPlanSchema.safeParse(payload);
-    if (!validationResult.success) {
-      throw new BadRequestException({
-        message: 'Invalid workout plan payload schema',
-        errors: validationResult.error.flatten().fieldErrors,
-      });
-    }
+  parsePlan(payload: unknown): CreateWorkoutPlanDto {
+    return parse(CreateWorkoutPlanSchema, payload);
+  }
 
-    const data = validationResult.data;
-
-    const client = await prisma.user.findUnique({
-      where: { id: data.clientId },
-    });
-
-    if (!client) {
-      throw new NotFoundException('Assigned client profile not found');
-    }
-
+  async createPlan(createdById: string, data: CreateWorkoutPlanDto) {
     const plan = await prisma.workoutPlan.create({
       data: {
-        title: data.title,
-        description: data.description,
-        scheduledDate: data.scheduledDate
-          ? new Date(data.scheduledDate)
-          : undefined,
-        isRecurring: data.isRecurring ?? false,
-        recurrenceRule: data.recurrenceRule,
-        createdById: trainerId,
-        clientId: data.clientId,
-        exercises: {
-          create: data.exercises.map((ex) => ({
-            exerciseId: ex.exerciseId,
-            orderIndex: ex.orderIndex,
-            restTimeSec: ex.restTimeSec,
-            notes: ex.notes,
-            sets: {
-              create: ex.sets.map((s) => ({
-                setIndex: s.setIndex,
-                expectedReps: s.expectedReps,
-                expectedWeight: s.expectedWeight,
-              })),
-            },
-          })),
-        },
+        ...data,
+        createdById,
+        scheduledDate: data.scheduledDate && new Date(data.scheduledDate),
+        exercises: { create: exerciseRows(data.exercises) },
       },
       include: {
         exercises: {
@@ -68,7 +35,7 @@ export class WorkoutService {
     });
 
     return {
-      message: 'Workout plan template constructed successfully',
+      message: 'Workout plan saved',
       plan,
     };
   }
@@ -160,9 +127,7 @@ export class WorkoutService {
       orderBy: { completedAt: 'asc' },
     });
 
-    // Calculate weekly metrics
-    // A proper implementation would filter by the current week. 
-    // For now, we'll aggregate recent sessions (e.g., last 7 days).
+    // The last 7 days
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
@@ -199,16 +164,9 @@ export class WorkoutService {
     };
   }
 
-  async getTrainerPlans(trainerId: string) {
-    const user = await prisma.user.findUnique({
-      where: { id: trainerId },
-    });
-
-    const whereClause =
-      user && user.role === 'ADMIN' ? undefined : { createdById: trainerId };
-
+  async getTrainerPlans(trainerId: string, everyone: boolean) {
     return prisma.workoutPlan.findMany({
-      where: whereClause,
+      where: everyone ? {} : { createdById: trainerId },
       include: {
         client: {
           select: { id: true, fullName: true, email: true },

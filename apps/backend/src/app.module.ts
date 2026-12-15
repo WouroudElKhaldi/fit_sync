@@ -1,13 +1,12 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 
 // Seeder
 import { SeederService } from './seeder/seeder.service';
 
-// Auth
-import { AuthController } from './auth/auth.controller';
-import { AuthService } from './auth/auth.service';
+// Auth, shared tools
+import { AuthModule } from './auth/auth.module';
+import { CommonModule } from './common/common.module';
 
 // User
 import { UserController } from './user/user.controller';
@@ -57,10 +56,9 @@ import { NotificationModule } from './notification/notification.module';
 import { SupportModule } from './support/support.module';
 
 @Module({
-  imports: [NotificationModule, SupportModule],
+  imports: [CommonModule, AuthModule, NotificationModule, SupportModule],
   controllers: [
     AppController,
-    AuthController,
     UserController,
     TrainerProfileController,
     ExerciseController,
@@ -73,9 +71,7 @@ import { SupportModule } from './support/support.module';
     MessageController,
   ],
   providers: [
-    AppService,
     SeederService,
-    AuthService,
     UserService,
     TrainerProfileService,
     ExerciseService,

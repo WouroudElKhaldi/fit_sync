@@ -38,17 +38,8 @@ export class TrainerService {
   }
 
   async getClientProgress(trainerId: string, clientId: string) {
-    // Check if the requesting user is an Admin
-    const requestingUser = await prisma.user.findUnique({
-      where: { id: trainerId },
-    });
-    const isTrainerAdmin = requestingUser?.role === 'ADMIN';
-
-    // Ensure this client actually maps to the request professional coach (unless admin)
-    const client = await prisma.user.findFirst({
-      where: isTrainerAdmin
-        ? { id: clientId }
-        : { id: clientId, trainerId },
+    const client = await prisma.user.findUnique({
+      where: { id: clientId },
       include: {
         biometrics: {
           orderBy: { loggedAt: 'asc' }, // Order chronologically to draw trendlines
@@ -71,7 +62,7 @@ export class TrainerService {
 
     if (!client) {
       throw new NotFoundException(
-        'Client profile not found or not assigned to this professional trainer',
+        'Client not found',
       );
     }
 

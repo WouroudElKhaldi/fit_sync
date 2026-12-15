@@ -1,45 +1,43 @@
-import {
-  Controller,
-  Get,
-  Param,
-  Patch,
-  Body,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import { AccessService } from '../auth/access.service';
+import { CurrentUser } from '../auth/auth.decorators';
+import type { AuthUser } from '../auth/token.service';
 import { TrainerProfileService } from './trainer-profile.service';
 
 @Controller('trainer-profiles')
 export class TrainerProfileController {
-  constructor(private readonly service: TrainerProfileService) {}
+  constructor(
+    private readonly service: TrainerProfileService,
+    private readonly access: AccessService,
+  ) {}
 
-  // Public: browse active trainer marketplace
   @Get()
-  async listActiveTrainers(@Query('search') search?: string) {
+  listActiveTrainers(@Query('search') search?: string) {
     return this.service.listActiveTrainers(search);
   }
 
-  // Trainer: view their profile
   @Get(':userId')
-  async getProfile(@Param('userId') userId: string) {
+  getProfile(@Param('userId') userId: string) {
     return this.service.getProfile(userId);
   }
 
-  // Trainer: update their coaching profile (bio, certs, specialties)
   @Patch(':userId')
-  async updateProfile(
+  updateProfile(
+    @CurrentUser() caller: AuthUser,
     @Param('userId') userId: string,
-    @Body() payload: Record<string, unknown>,
+    @Body() payload: unknown,
   ) {
+    this.access.selfOrAdmin(caller, userId);
     return this.service.updateProfile(userId, payload);
   }
 
-  // Admin/System: submit a session rating for a trainer
+  /** One rating per athlete, and only for their own trainer. Rating again replaces the first. */
   @Post(':userId/rate')
-  async rateTrainer(
+  rateTrainer(
+    @CurrentUser() caller: AuthUser,
     @Param('userId') userId: string,
-    @Body() payload: { rating: number },
+    @Body() payload: unknown,
   ) {
-    return this.service.updateRating(userId, payload.rating);
+    return this.service.rate(caller, userId, payload);
   }
 }

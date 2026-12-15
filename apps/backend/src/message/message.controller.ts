@@ -1,274 +1,321 @@
 import {
-  Controller,
-  Post,
-  Get,
-  Patch,
-  Delete,
-  Param,
-  Body,
-  Query,
   BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
 } from '@nestjs/common';
-import { MessageService } from './message.service';
+import { SendMessageSchema } from '@fitsync/shared-types';
+import { AccessService } from '../auth/access.service';
+import { CurrentUser } from '../auth/auth.decorators';
+import type { AuthUser } from '../auth/token.service';
+import { parse } from '../common/validate';
 import { ChatGateway } from './chat.gateway';
+import { MessageService } from './message.service';
 
+const required = (value: string | undefined, name: string): string => {
+  if (!value || typeof value !== 'string') {
+    throw new BadRequestException(`${name} is required`);
+  }
+  return value;
+};
+
+const answer = (status: unknown): 'ACCEPTED' | 'REJECTED' => {
+  if (status !== 'ACCEPTED' && status !== 'REJECTED') {
+    throw new BadRequestException('status must be ACCEPTED or REJECTED');
+  }
+  return status;
+};
+
+/** The person acting is always the signed-in user. Ids in the address must match it. */
 @Controller('messages')
 export class MessageController {
   constructor(
-    private readonly messageService: MessageService,
-    private readonly chatGateway: ChatGateway,
+    private readonly messages: MessageService,
+    private readonly chat: ChatGateway,
+    private readonly access: AccessService,
   ) {}
 
-  // User/Trainer: send a message (1-to-1 or group, with optional workout plan link)
+  // ─── Messages ───────────────────────────────────────────
+
   @Post('send/:senderId')
   async sendMessage(
+    @CurrentUser() caller: AuthUser,
     @Param('senderId') senderId: string,
-    @Body() payload: { receiverId?: string; groupId?: string; content?: string; workoutPlanId?: string },
+    @Body() payload: unknown,
   ) {
-    const message = await this.messageService.sendMessage(senderId, payload);
-    await this.chatGateway.broadcastNewMessage(message);
+    this.access.self(caller, senderId);
+    const data = parse(SendMessageSchema, payload);
+    if (data.workoutPlanId) {
+      await this.access.readPlan(caller, data.workoutPlanId);
+    }
+    const message = await this.messages.sendMessage(caller.id, data);
+    await this.chat.announceMessage(message);
     return message;
   }
 
-  // Create group chat
-  @Post('groups')
-  async createGroup(
-    @Body() payload: { name: string; creatorId: string },
-  ) {
-    if (!payload.name || !payload.creatorId) {
-      throw new BadRequestException('name and creatorId are required');
-    }
-    return this.messageService.createGroup(payload.name, payload.creatorId);
-  }
-
-  // Invite member to group chat
-  @Post('groups/:groupId/invite')
-  async inviteToGroup(
-    @Param('groupId') groupId: string,
-    @Body() payload: { inviteeId: string; inviterId: string },
-  ) {
-    if (!payload.inviteeId || !payload.inviterId) {
-      throw new BadRequestException('inviteeId and inviterId are required');
-    }
-    return this.messageService.inviteToGroup(groupId, payload.inviteeId, payload.inviterId);
-  }
-
-  // Rename a group chat
-  @Patch('groups/:groupId')
-  async renameGroup(
-    @Param('groupId') groupId: string,
-    @Body() payload: { name: string; requesterId: string },
-  ) {
-    if (!payload.name || !payload.requesterId) {
-      throw new BadRequestException('name and requesterId are required');
-    }
-    return this.messageService.renameGroup(groupId, payload.name, payload.requesterId);
-  }
-
-  // Delete a group chat completely
-  @Delete('groups/:groupId')
-  async deleteGroup(
-    @Param('groupId') groupId: string,
-    @Body() payload: { requesterId: string },
-  ) {
-    if (!payload.requesterId) {
-      throw new BadRequestException('requesterId is required');
-    }
-    return this.messageService.deleteGroup(groupId, payload.requesterId);
-  }
-
-  // Remove a member from a group chat
-  @Delete('groups/:groupId/members/:memberId')
-  async removeMemberFromGroup(
-    @Param('groupId') groupId: string,
-    @Param('memberId') memberId: string,
-    @Body() payload: { requesterId: string },
-  ) {
-    if (!payload.requesterId) {
-      throw new BadRequestException('requesterId is required');
-    }
-    return this.messageService.removeMemberFromGroup(groupId, memberId, payload.requesterId);
-  }
-
-  // Get pending invitations for a user
-  @Get('invitations/:userId')
-  async getPendingInvitations(@Param('userId') userId: string) {
-    return this.messageService.getPendingInvitations(userId);
-  }
-
-  // Accept or reject a group invitation
-  @Patch('invitations/:membershipId/respond')
-  async respondToInvitation(
-    @Param('membershipId') membershipId: string,
-    @Body() payload: { userId: string; status: 'ACCEPTED' | 'REJECTED' },
-  ) {
-    if (!payload.userId || !payload.status) {
-      throw new BadRequestException('userId and status are required');
-    }
-    return this.messageService.respondToInvitation(membershipId, payload.userId, payload.status);
-  }
-
-  // Get chat candidates for trainer/admin
-  @Get('candidates/:userId')
-  async getChatCandidates(@Param('userId') userId: string) {
-    return this.messageService.getChatCandidates(userId);
-  }
-
-  // Get unified list of conversations
   @Get('conversations/:userId')
-  async getRecentConversations(@Param('userId') userId: string) {
-    return this.messageService.getRecentConversations(userId);
+  getRecentConversations(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
+    return this.messages.getRecentConversations(userId);
   }
 
-  // Get group conversation history
   @Get('conversation/:userId/group/:groupId')
-  async getGroupConversation(
+  getGroupConversation(
+    @CurrentUser() caller: AuthUser,
     @Param('userId') userId: string,
     @Param('groupId') groupId: string,
   ) {
-    return this.messageService.getGroupConversation(groupId, userId);
+    this.access.self(caller, userId);
+    return this.messages.getGroupConversation(groupId, userId);
   }
 
-  // User: view full conversation thread with another user (private 1-to-1)
   @Get('conversation/:userId')
-  async getConversation(
+  getConversation(
+    @CurrentUser() caller: AuthUser,
     @Param('userId') userId: string,
-    @Query('with') otherUserId: string,
+    @Query('with') otherUserId?: string,
   ) {
-    if (!otherUserId) {
-      throw new BadRequestException(
-        'Query parameter ?with=<userId> is required',
-      );
-    }
-    return this.messageService.getConversation(userId, otherUserId);
+    this.access.self(caller, userId);
+    return this.messages.getConversation(userId, required(otherUserId, 'with'));
   }
 
-  // User: view inbox (received messages)
   @Get('inbox/:userId')
-  async getInbox(@Param('userId') userId: string) {
-    return this.messageService.getInbox(userId);
+  getInbox(@CurrentUser() caller: AuthUser, @Param('userId') userId: string) {
+    this.access.self(caller, userId);
+    return this.messages.getInbox(userId);
   }
 
-  // User: view sent message history
   @Get('sent/:userId')
-  async getSentMessages(@Param('userId') userId: string) {
-    return this.messageService.getSentMessages(userId);
-  }
-
-  // User: count their unread inbox messages
-  @Get('unread/:userId')
-  async getUnreadCount(@Param('userId') userId: string) {
-    return this.messageService.getUnreadCount(userId);
-  }
-
-  // User: mark a specific message as read
-  @Patch(':messageId/read')
-  async markAsRead(
-    @Param('messageId') messageId: string,
-    @Body() payload: { userId?: string },
+  getSentMessages(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
   ) {
-    if (!payload.userId) {
-      throw new BadRequestException('userId is required in the request body');
-    }
-    return this.messageService.markAsRead(messageId, payload.userId);
+    this.access.self(caller, userId);
+    return this.messages.getSentMessages(userId);
   }
 
-  // User: mark all messages from a sender as read in bulk
+  @Get('unread/:userId')
+  getUnreadCount(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
+    return this.messages.getUnreadCount(userId);
+  }
+
   @Patch('read-all/:receiverId')
-  async markAllAsRead(
+  markAllAsRead(
+    @CurrentUser() caller: AuthUser,
     @Param('receiverId') receiverId: string,
     @Body() payload: { senderId?: string },
   ) {
-    if (!payload.senderId) {
-      throw new BadRequestException('senderId is required in the request body');
-    }
-    return this.messageService.markAllAsRead(receiverId, payload.senderId);
+    this.access.self(caller, receiverId);
+    return this.messages.markAllAsRead(
+      receiverId,
+      required(payload?.senderId, 'senderId'),
+    );
   }
 
-  // User/Admin: delete a message
-  @Delete(':messageId')
-  async deleteMessage(@Param('messageId') messageId: string) {
-    return this.messageService.deleteMessage(messageId);
+  @Patch(':messageId/read')
+  markAsRead(
+    @CurrentUser() caller: AuthUser,
+    @Param('messageId') messageId: string,
+  ) {
+    return this.messages.markAsRead(messageId, caller.id);
   }
 
-  // Send connection request
+  @Post('clear')
+  clearChat(
+    @CurrentUser() caller: AuthUser,
+    @Body() payload: { otherUserId?: string; groupId?: string },
+  ) {
+    required(payload?.otherUserId ?? payload?.groupId, 'otherUserId or groupId');
+    return this.messages.clearChat(
+      caller.id,
+      payload.otherUserId,
+      payload.groupId,
+    );
+  }
+
+  // ─── Groups ─────────────────────────────────────────────
+
+  @Post('groups')
+  async createGroup(
+    @CurrentUser() caller: AuthUser,
+    @Body() payload: { name?: string },
+  ) {
+    const name = required(payload?.name, 'name').slice(0, 80);
+    const group = await this.messages.createGroup(name, caller.id);
+    this.chat.joinGroup(caller.id, group.id);
+    return group;
+  }
+
+  @Post('groups/:groupId/invite')
+  async inviteToGroup(
+    @CurrentUser() caller: AuthUser,
+    @Param('groupId') groupId: string,
+    @Body() payload: { inviteeId?: string },
+  ) {
+    const inviteeId = required(payload?.inviteeId, 'inviteeId');
+    const invite = await this.messages.inviteToGroup(
+      groupId,
+      inviteeId,
+      caller.id,
+    );
+    await this.chat.announceGroupInvite(caller, inviteeId, groupId);
+    return invite;
+  }
+
+  @Patch('groups/:groupId')
+  renameGroup(
+    @CurrentUser() caller: AuthUser,
+    @Param('groupId') groupId: string,
+    @Body() payload: { name?: string },
+  ) {
+    const name = required(payload?.name, 'name').slice(0, 80);
+    return this.messages.renameGroup(groupId, name, caller.id);
+  }
+
+  @Delete('groups/:groupId')
+  deleteGroup(
+    @CurrentUser() caller: AuthUser,
+    @Param('groupId') groupId: string,
+  ) {
+    return this.messages.deleteGroup(groupId, caller.id);
+  }
+
+  @Delete('groups/:groupId/members/:memberId')
+  async removeMemberFromGroup(
+    @CurrentUser() caller: AuthUser,
+    @Param('groupId') groupId: string,
+    @Param('memberId') memberId: string,
+  ) {
+    const result = await this.messages.removeMemberFromGroup(
+      groupId,
+      memberId,
+      caller.id,
+    );
+    this.chat.leaveGroup(memberId, groupId);
+    return result;
+  }
+
+  @Get('invitations/:userId')
+  getPendingInvitations(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
+    return this.messages.getPendingInvitations(userId);
+  }
+
+  @Patch('invitations/:membershipId/respond')
+  async respondToInvitation(
+    @CurrentUser() caller: AuthUser,
+    @Param('membershipId') membershipId: string,
+    @Body() payload: { status?: string },
+  ) {
+    const status = answer(payload?.status);
+    const member = await this.messages.respondToInvitation(
+      membershipId,
+      caller.id,
+      status,
+    );
+    if (status === 'ACCEPTED') this.chat.joinGroup(caller.id, member.groupId);
+    return member;
+  }
+
+  // ─── Connections ────────────────────────────────────────
+
+  @Get('candidates/:userId')
+  getChatCandidates(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
+    return this.messages.getChatCandidates(userId);
+  }
+
   @Post('connections/request')
   async sendConnectionRequest(
-    @Body() payload: { requesterId: string; addresseeId: string },
+    @CurrentUser() caller: AuthUser,
+    @Body() payload: { addresseeId?: string },
   ) {
-    if (!payload.requesterId || !payload.addresseeId) {
-      throw new BadRequestException('requesterId and addresseeId are required');
-    }
-    return this.messageService.sendConnectionRequest(payload.requesterId, payload.addresseeId);
+    const addresseeId = required(payload?.addresseeId, 'addresseeId');
+    const connection = await this.messages.sendConnectionRequest(
+      caller.id,
+      addresseeId,
+    );
+    await this.chat.announceConnectionRequest(caller, addresseeId);
+    return connection;
   }
 
-  // Accept or reject connection request
   @Patch('connections/:connectionId/respond')
-  async respondToConnectionRequest(
+  respondToConnectionRequest(
+    @CurrentUser() caller: AuthUser,
     @Param('connectionId') connectionId: string,
-    @Body() payload: { userId: string; status: 'ACCEPTED' | 'REJECTED' },
+    @Body() payload: { status?: string },
   ) {
-    if (!payload.userId || !payload.status) {
-      throw new BadRequestException('userId and status are required');
-    }
-    return this.messageService.respondToConnectionRequest(connectionId, payload.userId, payload.status);
+    return this.messages.respondToConnectionRequest(
+      connectionId,
+      caller.id,
+      answer(payload?.status),
+    );
   }
 
-  // Get pending connection requests for user
   @Get('connections/pending/:userId')
-  async getPendingConnections(@Param('userId') userId: string) {
-    return this.messageService.getPendingConnections(userId);
+  getPendingConnections(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
+    return this.messages.getPendingConnections(userId);
   }
 
-  // Get accepted active connections for user
   @Get('connections/active/:userId')
-  async getConnections(@Param('userId') userId: string) {
-    return this.messageService.getConnections(userId);
+  getConnections(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
+    return this.messages.getConnections(userId);
   }
 
-  // Get list of other trainers/admins to connect with
   @Get('connections/discovery/:userId')
-  async getDiscoveryUsers(
+  getDiscoveryUsers(
+    @CurrentUser() caller: AuthUser,
     @Param('userId') userId: string,
     @Query('search') search?: string,
   ) {
-    return this.messageService.getDiscoveryUsers(userId, search);
+    this.access.self(caller, userId);
+    return this.messages.getDiscoveryUsers(userId, search);
   }
 
-  // Clear chat history for a specific user with a group or other user
-  @Post('clear')
-  async clearChat(
-    @Body() payload: { userId: string; otherUserId?: string; groupId?: string },
-  ) {
-    if (!payload.userId || (!payload.otherUserId && !payload.groupId)) {
-      throw new BadRequestException('userId and either otherUserId or groupId are required');
-    }
-    return this.messageService.clearChat(payload.userId, payload.otherUserId, payload.groupId);
-  }
-
-  // Block a user
   @Post('block/:userId')
-  async blockUser(
-    @Param('userId') blockedId: string,
-    @Body() payload: { blockerId: string },
-  ) {
-    if (!payload.blockerId) {
-      throw new BadRequestException('blockerId is required');
-    }
-    return this.messageService.blockUser(payload.blockerId, blockedId);
+  blockUser(@CurrentUser() caller: AuthUser, @Param('userId') userId: string) {
+    return this.messages.blockUser(caller.id, userId);
   }
 
-  // Unblock a user
   @Delete('block/:userId')
-  async unblockUser(
-    @Param('userId') blockedId: string,
-    @Body() payload: { blockerId: string },
+  unblockUser(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
   ) {
-    if (!payload.blockerId) {
-      throw new BadRequestException('blockerId is required');
-    }
-    return this.messageService.unblockUser(payload.blockerId, blockedId);
+    return this.messages.unblockUser(caller.id, userId);
+  }
+
+  @Delete(':messageId')
+  deleteMessage(
+    @CurrentUser() caller: AuthUser,
+    @Param('messageId') messageId: string,
+  ) {
+    return this.messages.deleteMessage(caller, messageId);
   }
 }
-
-

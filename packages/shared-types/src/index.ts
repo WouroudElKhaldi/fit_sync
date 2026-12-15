@@ -13,38 +13,123 @@ export enum SetStatus {
   SKIPPED = 'SKIPPED',
 }
 
+const email = z.string().trim().toLowerCase().email().max(254);
+const password = z.string().min(8).max(200);
+const code = z.string().regex(/^\d{6}$/, 'must be 6 digits');
+const text = (max: number) => z.string().trim().max(max);
+
 export const RegisterUserSchema = z.object({
-  email: z.string().email(),
-  username: z.string().min(3),
-  password: z.string().min(8),
-  fullName: z.string().min(2),
+  email,
+  username: text(40).min(3),
+  password,
+  fullName: text(100).min(2),
+  // Admin accounts are only made by another admin.
+  role: z.enum([Role.USER, Role.TRAINER]).default(Role.USER),
+});
+
+export const LoginSchema = z.object({ email, password: z.string().min(1).max(200) });
+export const EmailSchema = z.object({ email });
+export const VerifySchema = z.object({ email, code });
+export const ResetPasswordSchema = z.object({ email, code, newPassword: password });
+
+export const AdminCreateUserSchema = z.object({
+  email,
+  username: text(40).min(3),
+  fullName: text(100).min(2),
   role: z.nativeEnum(Role).default(Role.USER),
+});
+
+export const UpdateTrainerProfileSchema = z.object({
+  bio: text(2000).nullish(),
+  education: text(500).nullish(),
+  certifications: z.array(text(120)).max(30).optional(),
+  specialties: z.array(text(120)).max(30).optional(),
+  marketplaceActive: z.boolean().optional(),
+  price: z.coerce.number().nonnegative().max(100000).nullish(),
+  priceUnit: text(30).nullish(),
+});
+
+export const UpdateUserSchema = z.object({
+  fullName: text(100).min(2).optional(),
+  email: email.optional(),
+  username: text(40).min(3).optional(),
+  bio: text(2000).nullish(),
+  // The mobile app used to send LBS, which the database does not know.
+  weightUnit: z.preprocess((v) => (v === 'LBS' ? 'LB' : v), z.enum(['KG', 'LB']).optional()),
+  lengthUnit: z.enum(['CM', 'IN']).optional(),
+  notificationLeadMinutes: z.coerce.number().int().min(0).max(10080).optional(),
+  weeklyGoalDays: z.coerce.number().int().min(0).max(7).optional(),
+  weeklyGoalHours: z.coerce.number().min(0).max(168).optional(),
+  weeklyGoalCalories: z.coerce.number().min(0).max(100000).optional(),
+  role: z.nativeEnum(Role).optional(),
+  password: password.optional(),
+  trainerProfile: UpdateTrainerProfileSchema.optional(),
+});
+
+export const LogSetSchema = z.object({
+  actualReps: z.number().int().min(0).max(10000).optional(),
+  actualWeight: z.number().min(0).max(10000).optional(),
+  status: z.nativeEnum(SetStatus).optional(),
+});
+
+export const FeedbackSchema = z.object({
+  trainerFeedback: text(5000).optional(),
+  trainerRating: z.number().int().min(1).max(5).optional(),
+});
+
+export const BiometricSchema = z.object({
+  weight: z.coerce.number().positive().max(1000),
+  height: z.coerce.number().positive().max(300).optional(),
+  bodyFat: z.coerce.number().min(0).max(100).optional(),
+  leanMass: z.coerce.number().min(0).max(1000).optional(),
+});
+
+export const PersonalRecordSchema = z.object({
+  weight: z.coerce.number().min(0).max(10000),
+  reps: z.coerce.number().int().min(1).max(10000).optional(),
 });
 
 export type RegisterUserDto = z.infer<typeof RegisterUserSchema>;
 
-export const CreateWorkoutPlanSchema = z.object({
-  title: z.string().min(1),
-  description: z.string().optional(),
-  scheduledDate: z.string().datetime().optional(),
-  isRecurring: z.boolean().optional(),
-  recurrenceRule: z.string().optional(),
-  clientId: z.string().uuid(),
-  exercises: z.array(
-    z.object({
-      exerciseId: z.string().uuid(),
-      orderIndex: z.number().int(),
-      restTimeSec: z.number().int().optional(),
-      notes: z.string().optional(),
-      sets: z.array(
-        z.object({
-          setIndex: z.number().int(),
-          expectedReps: z.number().int().positive(),
-          expectedWeight: z.number().nonnegative(),
-        })
-      ),
-    })
-  ),
+export const PlanSetSchema = z.object({
+  setIndex: z.number().int().min(0).max(100),
+  expectedReps: z.number().int().positive().max(1000),
+  expectedWeight: z.number().nonnegative().max(10000),
 });
 
+export const PlanExerciseSchema = z.object({
+  exerciseId: z.string().uuid(),
+  orderIndex: z.number().int().min(0).max(1000),
+  restTimeSec: z.number().int().min(0).max(3600).optional(),
+  notes: text(2000).optional(),
+  sets: z.array(PlanSetSchema).max(50),
+});
+
+export const CreateWorkoutPlanSchema = z.object({
+  title: text(120).min(1),
+  description: text(2000).optional(),
+  scheduledDate: z.string().datetime({ offset: true }).optional(),
+  isRecurring: z.boolean().optional(),
+  recurrenceRule: text(200).optional(),
+  clientId: z.string().uuid(),
+  exercises: z.array(PlanExerciseSchema).max(100),
+});
+
+export const UpdateWorkoutPlanSchema = CreateWorkoutPlanSchema.partial();
+export type UpdateWorkoutPlanDto = z.infer<typeof UpdateWorkoutPlanSchema>;
+
 export type CreateWorkoutPlanDto = z.infer<typeof CreateWorkoutPlanSchema>;
+
+export const RateTrainerSchema = z.object({ rating: z.number().int().min(1).max(5) });
+export const ComplaintSchema = z.object({ complaint: text(5000).min(1) });
+
+export const SendMessageSchema = z
+  .object({
+    receiverId: z.string().uuid().nullish(),
+    groupId: z.string().uuid().nullish(),
+    content: text(5000).min(1),
+    workoutPlanId: z.string().uuid().nullish(),
+  })
+  .refine((m) => Boolean(m.receiverId) !== Boolean(m.groupId), 'choose one person or one group');
+
+export type SendMessageDto = z.infer<typeof SendMessageSchema>;

@@ -1,140 +1,84 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { prisma } from '@fitsync/database';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { prisma, Prisma } from '@fitsync/database';
+import {
+  RateTrainerSchema,
+  UpdateTrainerProfileSchema,
+} from '@fitsync/shared-types';
+import type { AuthUser } from '../auth/token.service';
+import { parse } from '../common/validate';
+
+const WITH_NAME = {
+  user: { select: { id: true, fullName: true } },
+} satisfies Prisma.TrainerProfileInclude;
 
 @Injectable()
 export class TrainerProfileService {
-  // Trainer: get their own public-facing coaching profile
   async getProfile(userId: string) {
-    let profile = await prisma.trainerProfile.findUnique({
+    const profile = await prisma.trainerProfile.findUnique({
       where: { userId },
-      include: {
-        user: {
-          select: { id: true, fullName: true, email: true },
-        },
-      },
+      include: WITH_NAME,
     });
-
-    if (!profile) {
-      // Self-heal: check if user is a trainer and create profile if missing
-      const user = await prisma.user.findUnique({ where: { id: userId } });
-      if (user && user.role === 'TRAINER') {
-        profile = await prisma.trainerProfile.create({
-          data: {
-            userId: user.id,
-            bio: user.bio || 'Certified Professional Trainer',
-            certifications: ['CPT'],
-            specialties: ['Strength & Conditioning'],
-            marketplaceActive: true,
-          },
-          include: {
-            user: {
-              select: { id: true, fullName: true, email: true },
-            },
-          },
-        });
-      } else {
-        throw new NotFoundException('Trainer profile not found');
-      }
-    }
+    if (!profile) throw new NotFoundException('Trainer profile not found');
     return profile;
   }
 
-  // Trainer: update certifications, specialties, bio, education
-  async updateProfile(
-    userId: string,
-    payload: {
-      bio?: string;
-      education?: string;
-      certifications?: string[];
-      specialties?: string[];
-      marketplaceActive?: boolean;
-      price?: number;
-      priceUnit?: string;
-    },
-  ) {
-    const profile = await prisma.trainerProfile.findUnique({
-      where: { userId },
-    });
-    if (!profile) throw new NotFoundException('Trainer profile not found');
-
+  async updateProfile(userId: string, payload: unknown) {
+    await this.getProfile(userId);
     return prisma.trainerProfile.update({
       where: { userId },
-      data: {
-        bio: payload.bio,
-        education: payload.education,
-        certifications: payload.certifications,
-        specialties: payload.specialties,
-        marketplaceActive: payload.marketplaceActive,
-        price: payload.price,
-        priceUnit: payload.priceUnit,
-      },
+      data: parse(UpdateTrainerProfileSchema, payload),
     });
   }
 
-  // Admin/System: update trainer rating after a session review
-  async updateRating(userId: string, newRating: number) {
-    const profile = await prisma.trainerProfile.findUnique({
-      where: { userId },
-    });
-    if (!profile) throw new NotFoundException('Trainer profile not found');
-
-    const totalScore = profile.rating * profile.reviewCount + newRating;
-    const newReviewCount = profile.reviewCount + 1;
-    const averageRating = totalScore / newReviewCount;
-
-    return prisma.trainerProfile.update({
-      where: { userId },
-      data: {
-        rating: Math.round(averageRating * 10) / 10,
-        reviewCount: newReviewCount,
-      },
-    });
-  }
-
-  // Public: list all active trainers available in the marketplace
-  async listActiveTrainers(search?: string) {
-    // Self-heal: find all users with role 'TRAINER' who lack a TrainerProfile
-    const trainersWithoutProfile = await prisma.user.findMany({
-      where: {
-        role: 'TRAINER',
-        trainerProfile: null,
-      },
-    });
-
-    if (trainersWithoutProfile.length > 0) {
-      await Promise.all(
-        trainersWithoutProfile.map((t) =>
-          prisma.trainerProfile.create({
-            data: {
-              userId: t.id,
-              bio: t.bio || 'Certified Professional Trainer',
-              certifications: ['CPT'],
-              specialties: ['Strength & Conditioning'],
-              marketplaceActive: true,
-            },
-          }),
-        ),
-      );
+  async rate(caller: AuthUser, trainerId: string, payload: unknown) {
+    const { rating } = parse(RateTrainerSchema, payload);
+    if (caller.trainerId !== trainerId) {
+      throw new ForbiddenException('You can only rate your own trainer');
     }
+    await this.getProfile(trainerId);
+    return prisma.$transaction(async (tx) => {
+      await tx.trainerRating.upsert({
+        where: { trainerId_clientId: { trainerId, clientId: caller.id } },
+        update: { rating },
+        create: { trainerId, clientId: caller.id, rating },
+      });
+      const { _avg, _count } = await tx.trainerRating.aggregate({
+        where: { trainerId },
+        _avg: { rating: true },
+        _count: true,
+      });
+      return tx.trainerProfile.update({
+        where: { userId: trainerId },
+        data: {
+          rating: Math.round((_avg.rating ?? 0) * 10) / 10,
+          reviewCount: _count,
+        },
+      });
+    });
+  }
 
+  listActiveTrainers(search?: string) {
+    const text = search?.trim();
+    const contains = { contains: text, mode: 'insensitive' } as const;
     return prisma.trainerProfile.findMany({
       where: {
         marketplaceActive: true,
-        user: {
-          role: 'TRAINER',
-        },
-        OR: search
+        user: { role: 'TRAINER', isVerified: true },
+        OR: text
           ? [
-              { user: { fullName: { contains: search, mode: 'insensitive' } } },
-              { specialties: { hasSome: [search] } },
-              { bio: { contains: search, mode: 'insensitive' } },
+              { user: { fullName: contains } },
+              { specialties: { hasSome: [text] } },
+              { bio: contains },
             ]
           : undefined,
       },
-      include: {
-        user: { select: { id: true, fullName: true, email: true } },
-      },
-      orderBy: { rating: 'desc' },
+      include: WITH_NAME,
+      orderBy: [{ rating: 'desc' }, { reviewCount: 'desc' }],
+      take: 100,
     });
   }
 }

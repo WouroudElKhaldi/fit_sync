@@ -1,42 +1,51 @@
-import {
-  Controller,
-  Get,
-  Param,
-  Query,
-  BadRequestException,
-} from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { AccessService } from '../auth/access.service';
+import { CurrentUser, Roles } from '../auth/auth.decorators';
+import type { AuthUser } from '../auth/token.service';
 import { TrainerService } from './trainer.service';
 
+@Roles('TRAINER', 'ADMIN')
 @Controller('trainers')
 export class TrainerController {
-  constructor(private readonly trainerService: TrainerService) {}
+  constructor(
+    private readonly trainerService: TrainerService,
+    private readonly access: AccessService,
+  ) {}
 
+  /** Your own clients. An admin can ask for another trainer's with ?trainerId= */
   @Get('clients')
-  async getClients(@Query('trainerId') trainerId: string) {
-    if (!trainerId) {
-      throw new BadRequestException('trainerId query parameter is required');
-    }
+  getClients(
+    @CurrentUser() caller: AuthUser,
+    @Query('trainerId') trainerId = caller.id,
+  ) {
+    this.access.selfOrAdmin(caller, trainerId);
     return this.trainerService.getClients(trainerId);
   }
 
   @Get('clients/:clientId/progress')
   async getClientProgress(
-    @Query('trainerId') trainerId: string,
+    @CurrentUser() caller: AuthUser,
     @Param('clientId') clientId: string,
   ) {
-    if (!trainerId) {
-      throw new BadRequestException('trainerId query parameter is required');
-    }
-    return this.trainerService.getClientProgress(trainerId, clientId);
+    await this.access.user(caller, clientId);
+    return this.trainerService.getClientProgress(caller.id, clientId);
   }
 
   @Get(':trainerId/dashboard-stats')
-  async getDashboardStats(@Param('trainerId') trainerId: string) {
+  getDashboardStats(
+    @CurrentUser() caller: AuthUser,
+    @Param('trainerId') trainerId: string,
+  ) {
+    this.access.selfOrAdmin(caller, trainerId);
     return this.trainerService.getDashboardStats(trainerId);
   }
 
   @Get(':trainerId/analytics')
-  async getTrainerAnalytics(@Param('trainerId') trainerId: string) {
+  getTrainerAnalytics(
+    @CurrentUser() caller: AuthUser,
+    @Param('trainerId') trainerId: string,
+  ) {
+    this.access.selfOrAdmin(caller, trainerId);
     return this.trainerService.getTrainerAnalytics(trainerId);
   }
 }

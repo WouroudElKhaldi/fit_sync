@@ -1,190 +1,116 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { prisma } from '@fitsync/database';
+import {
+  PlanExerciseSchema,
+  PlanSetSchema,
+  UpdateWorkoutPlanDto,
+  UpdateWorkoutPlanSchema,
+} from '@fitsync/shared-types';
+import { parse } from '../common/validate';
+import { exerciseRows } from './plan-rows';
 
+/** Changes inside a plan. The controller has already checked that the caller may change it. */
 @Injectable()
 export class WorkoutPlanAdminService {
-  // ─── Plan CRUD additions ─────────────────────────────────────────────────
+  parseChanges(payload: unknown): UpdateWorkoutPlanDto {
+    return parse(UpdateWorkoutPlanSchema, payload);
+  }
 
-  async updatePlan(planId: string, payload: Record<string, unknown>) {
-    const plan = await prisma.workoutPlan.findUnique({ where: { id: planId } });
-    if (!plan) throw new NotFoundException('Workout plan not found');
-
-    if (payload.exercises && Array.isArray(payload.exercises)) {
-      // Cascade delete previous exercises and sets
-      await prisma.workoutExercise.deleteMany({
-        where: { workoutPlanId: planId },
-      });
-
-      // Insert new exercises & sets
-      const exercisesPayload = payload.exercises as any[];
-      for (const ex of exercisesPayload) {
-        await prisma.workoutExercise.create({
-          data: {
-            workoutPlanId: planId,
-            exerciseId: ex.exerciseId,
-            orderIndex: ex.orderIndex,
-            restTimeSec: ex.restTimeSec,
-            notes: ex.notes,
-            sets: {
-              create: ex.sets.map((s: any) => ({
-                setIndex: s.setIndex,
-                expectedReps: s.expectedReps,
-                expectedWeight: s.expectedWeight,
-              })),
-            },
-          },
+  async updatePlan(planId: string, changes: UpdateWorkoutPlanDto) {
+    const { exercises, scheduledDate, ...fields } = changes;
+    return prisma.$transaction(async (tx) => {
+      if (exercises) {
+        await this.refuseIfStarted(planId);
+        await tx.workoutExercise.deleteMany({
+          where: { workoutPlanId: planId },
         });
       }
-    }
-
-    return prisma.workoutPlan.update({
-      where: { id: planId },
-      data: {
-        title: payload.title as string | undefined,
-        description: payload.description as string | undefined,
-        scheduledDate: payload.scheduledDate
-          ? new Date(payload.scheduledDate as string)
-          : undefined,
-        isRecurring: payload.isRecurring as boolean | undefined,
-        recurrenceRule: payload.recurrenceRule as string | undefined,
-        clientId: payload.clientId as string | undefined,
-      },
-      include: { exercises: { include: { sets: true, exercise: true } } },
+      return tx.workoutPlan.update({
+        where: { id: planId },
+        data: {
+          ...fields,
+          scheduledDate: scheduledDate && new Date(scheduledDate),
+          exercises: exercises && { create: exerciseRows(exercises) },
+        },
+        include: { exercises: { include: { sets: true, exercise: true } } },
+      });
     });
   }
 
   async deletePlan(planId: string) {
-    const plan = await prisma.workoutPlan.findUnique({ where: { id: planId } });
-    if (!plan) throw new NotFoundException('Workout plan not found');
     await prisma.workoutPlan.delete({ where: { id: planId } });
     return { message: 'Workout plan deleted', success: true };
   }
 
-  // ─── WorkoutExercise (add/remove/reorder exercises within a plan) ─────────
-
-  async addExerciseToPlan(
-    planId: string,
-    payload: {
-      exerciseId?: string;
-      orderIndex?: number;
-      restTimeSec?: number;
-      notes?: string;
-    },
-  ) {
-    if (!payload.exerciseId || payload.orderIndex === undefined) {
-      throw new BadRequestException('exerciseId and orderIndex are required');
-    }
-    const plan = await prisma.workoutPlan.findUnique({ where: { id: planId } });
-    if (!plan) throw new NotFoundException('Workout plan not found');
-    const exercise = await prisma.exercise.findUnique({
-      where: { id: payload.exerciseId },
-    });
-    if (!exercise) throw new NotFoundException('Exercise not found');
-
+  async addExerciseToPlan(workoutPlanId: string, payload: unknown) {
+    await this.refuseIfStarted(workoutPlanId);
+    const { sets: _sets, ...data } = parse(
+      PlanExerciseSchema.partial({ sets: true }),
+      payload,
+    );
     return prisma.workoutExercise.create({
-      data: {
-        workoutPlanId: planId,
-        exerciseId: payload.exerciseId,
-        orderIndex: payload.orderIndex,
-        restTimeSec: payload.restTimeSec,
-        notes: payload.notes,
-      },
+      data: { workoutPlanId, ...data },
       include: { exercise: true, sets: true },
     });
   }
 
-  async updateWorkoutExercise(
-    workoutExerciseId: string,
-    payload: { orderIndex?: number; restTimeSec?: number; notes?: string },
-  ) {
-    const entry = await prisma.workoutExercise.findUnique({
-      where: { id: workoutExerciseId },
-    });
-    if (!entry) throw new NotFoundException('Workout exercise entry not found');
-
+  updateWorkoutExercise(id: string, payload: unknown) {
     return prisma.workoutExercise.update({
-      where: { id: workoutExerciseId },
-      data: {
-        orderIndex: payload.orderIndex,
-        restTimeSec: payload.restTimeSec,
-        notes: payload.notes,
-      },
+      where: { id },
+      data: parse(
+        PlanExerciseSchema.omit({ sets: true, exerciseId: true }).partial(),
+        payload,
+      ),
       include: { exercise: true, sets: true },
     });
   }
 
-  async removeExerciseFromPlan(workoutExerciseId: string) {
-    const entry = await prisma.workoutExercise.findUnique({
-      where: { id: workoutExerciseId },
+  async removeExerciseFromPlan(id: string) {
+    const { workoutPlanId } = await prisma.workoutExercise.findUniqueOrThrow({
+      where: { id },
     });
-    if (!entry) throw new NotFoundException('Workout exercise entry not found');
-    await prisma.workoutExercise.delete({ where: { id: workoutExerciseId } });
-    return { message: 'Exercise removed from workout plan', success: true };
+    await this.refuseIfStarted(workoutPlanId);
+    await prisma.workoutExercise.delete({ where: { id } });
+    return { message: 'Exercise removed', success: true };
   }
 
-  // ─── WorkoutSet (add/update/delete sets within a workout exercise) ────────
+  async addSetToExercise(workoutExerciseId: string, payload: unknown) {
+    const { workoutPlanId } = await prisma.workoutExercise.findUniqueOrThrow({
+      where: { id: workoutExerciseId },
+    });
+    await this.refuseIfStarted(workoutPlanId);
+    return prisma.workoutSet.create({
+      data: { workoutExerciseId, ...parse(PlanSetSchema, payload) },
+    });
+  }
 
-  async addSetToExercise(
-    workoutExerciseId: string,
-    payload: {
-      setIndex?: number;
-      expectedReps?: number;
-      expectedWeight?: number;
-    },
-  ) {
-    if (
-      payload.setIndex === undefined ||
-      payload.expectedReps === undefined ||
-      payload.expectedWeight === undefined
-    ) {
-      throw new BadRequestException(
-        'setIndex, expectedReps, and expectedWeight are required',
+  updateSet(id: string, payload: unknown) {
+    return prisma.workoutSet.update({
+      where: { id },
+      data: parse(PlanSetSchema.partial(), payload),
+    });
+  }
+
+  async deleteSet(id: string) {
+    const set = await prisma.workoutSet.findUniqueOrThrow({
+      where: { id },
+      include: { workoutExercise: { select: { workoutPlanId: true } } },
+    });
+    await this.refuseIfStarted(set.workoutExercise.workoutPlanId);
+    await prisma.workoutSet.delete({ where: { id } });
+    return { message: 'Set deleted', success: true };
+  }
+
+  /** The logged sets belong to these exercises: replacing them would erase what the athlete did. */
+  private async refuseIfStarted(workoutPlanId: string) {
+    const session = await prisma.workoutSession.findUnique({
+      where: { workoutPlanId },
+      select: { id: true },
+    });
+    if (session) {
+      throw new ConflictException(
+        'This workout was already started, so its exercises cannot change. Make a new plan instead.',
       );
     }
-    const entry = await prisma.workoutExercise.findUnique({
-      where: { id: workoutExerciseId },
-    });
-    if (!entry) throw new NotFoundException('Workout exercise entry not found');
-
-    return prisma.workoutSet.create({
-      data: {
-        workoutExerciseId,
-        setIndex: payload.setIndex,
-        expectedReps: payload.expectedReps,
-        expectedWeight: payload.expectedWeight,
-      },
-    });
-  }
-
-  async updateSet(
-    setId: string,
-    payload: {
-      expectedReps?: number;
-      expectedWeight?: number;
-      setIndex?: number;
-    },
-  ) {
-    const set = await prisma.workoutSet.findUnique({ where: { id: setId } });
-    if (!set) throw new NotFoundException('Workout set not found');
-
-    return prisma.workoutSet.update({
-      where: { id: setId },
-      data: {
-        expectedReps: payload.expectedReps,
-        expectedWeight: payload.expectedWeight,
-        setIndex: payload.setIndex,
-      },
-    });
-  }
-
-  async deleteSet(setId: string) {
-    const set = await prisma.workoutSet.findUnique({ where: { id: setId } });
-    if (!set) throw new NotFoundException('Workout set not found');
-    await prisma.workoutSet.delete({ where: { id: setId } });
-    return { message: 'Workout set deleted', success: true };
   }
 }

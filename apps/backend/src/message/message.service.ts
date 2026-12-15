@@ -1,80 +1,22 @@
 import {
+  BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { prisma } from '@fitsync/database';
+import type { SendMessageDto } from '@fitsync/shared-types';
+import type { AuthUser } from '../auth/token.service';
 
 @Injectable()
 export class MessageService {
-  // User/Trainer: send a message to another user or group
-  async sendMessage(
-    senderId: string,
-    payload: { receiverId?: string; groupId?: string; content?: string; workoutPlanId?: string },
-  ) {
-    if (!payload.content) {
-      throw new BadRequestException('content is required');
-    }
-
-    if (!payload.receiverId && !payload.groupId) {
-      throw new BadRequestException('Either receiverId or groupId must be provided');
-    }
-
-    const sender = await prisma.user.findUnique({ where: { id: senderId } });
-    if (!sender) throw new NotFoundException('Sender not found');
-
+  async sendMessage(senderId: string, payload: SendMessageDto) {
     if (payload.groupId) {
-      const membership = await prisma.chatGroupMember.findUnique({
-        where: {
-          groupId_userId: {
-            groupId: payload.groupId,
-            userId: senderId,
-          },
-        },
-      });
-      if (!membership || membership.status !== 'ACCEPTED') {
-        throw new BadRequestException('You are not an authorized member of this group');
+      if (!(await this.isGroupMember(payload.groupId, senderId))) {
+        throw new ForbiddenException('You are not in this group');
       }
     } else if (payload.receiverId) {
-      const receiver = await prisma.user.findUnique({ where: { id: payload.receiverId } });
-      if (!receiver) throw new NotFoundException('Receiver not found');
-      if (senderId === payload.receiverId) {
-        throw new BadRequestException('Cannot send a message to yourself');
-      }
-
-      // Verify connection exists and is ACCEPTED (or one is the assigned trainer of the other)
-      const sender = await prisma.user.findUnique({ where: { id: senderId } });
-      const isTrainerClientRelation = 
-        (receiver.trainerId === senderId) || 
-        (sender?.trainerId === receiver.id);
-
-      if (!isTrainerClientRelation) {
-        const connection = await prisma.connection.findFirst({
-          where: {
-            status: 'ACCEPTED',
-            OR: [
-              { requesterId: senderId, addresseeId: payload.receiverId },
-              { requesterId: payload.receiverId, addresseeId: senderId },
-            ],
-          },
-        });
-        if (!connection) {
-          throw new BadRequestException('You must be connected with this user to send a message');
-        }
-      }
-
-      // Check blocks
-      const block = await prisma.block.findFirst({
-        where: {
-          OR: [
-            { blockerId: senderId, blockedId: payload.receiverId },
-            { blockerId: payload.receiverId, blockedId: senderId },
-          ]
-        }
-      });
-      if (block) {
-        throw new BadRequestException('Cannot send message. A block exists between you and this user.');
-      }
+      await this.assertCanMessage(senderId, payload.receiverId);
     }
 
     return prisma.message.create({
@@ -92,6 +34,47 @@ export class MessageService {
         workoutPlan: { select: { id: true, title: true } },
       },
     });
+  }
+
+  async isGroupMember(groupId: string, userId: string): Promise<boolean> {
+    const member = await prisma.chatGroupMember.findUnique({
+      where: { groupId_userId: { groupId, userId } },
+      select: { status: true },
+    });
+    return member?.status === 'ACCEPTED';
+  }
+
+  /** Two people can talk when they are connected, or trainer and client, and nobody blocked the other. */
+  private async assertCanMessage(senderId: string, receiverId: string) {
+    if (senderId === receiverId) {
+      throw new BadRequestException('You cannot send a message to yourself');
+    }
+    const eitherWay = <A extends string, B extends string>(a: A, b: B) =>
+      [
+        { [a]: senderId, [b]: receiverId },
+        { [a]: receiverId, [b]: senderId },
+      ] as Record<A | B, string>[];
+
+    const [coaching, connection, block] = await Promise.all([
+      prisma.user.findFirst({
+        where: { OR: eitherWay('id', 'trainerId') },
+        select: { id: true },
+      }),
+      prisma.connection.findFirst({
+        where: {
+          status: 'ACCEPTED',
+          OR: eitherWay('requesterId', 'addresseeId'),
+        },
+        select: { id: true },
+      }),
+      prisma.block.findFirst({
+        where: { OR: eitherWay('blockerId', 'blockedId') },
+        select: { id: true },
+      }),
+    ]);
+    if (block || (!coaching && !connection)) {
+      throw new ForbiddenException('You cannot message this person');
+    }
   }
 
   // Get unified list of active private chats and accepted group channels
@@ -284,6 +267,8 @@ export class MessageService {
     if (!membership || membership.status !== 'ACCEPTED') {
       throw new BadRequestException('You are not authorized to invite members to this group');
     }
+
+    await this.assertCanMessage(inviterId, inviteeId);
 
     const existingMember = await prisma.chatGroupMember.findUnique({
       where: { groupId_userId: { groupId, userId: inviteeId } },
@@ -550,13 +535,15 @@ export class MessageService {
     });
   }
 
-  // User/Admin: delete a specific message
-  async deleteMessage(messageId: string) {
-    const message = await prisma.message.findUnique({
-      where: { id: messageId },
+  /** You can delete what you wrote. An admin can delete anything. */
+  async deleteMessage(caller: AuthUser, messageId: string) {
+    const { count } = await prisma.message.deleteMany({
+      where: {
+        id: messageId,
+        ...(caller.role !== 'ADMIN' && { senderId: caller.id }),
+      },
     });
-    if (!message) throw new NotFoundException('Message not found');
-    await prisma.message.delete({ where: { id: messageId } });
+    if (!count) throw new NotFoundException('Message not found');
     return { message: 'Message deleted', success: true };
   }
 
@@ -593,10 +580,11 @@ export class MessageService {
           throw new BadRequestException('Connection request already pending');
         } else {
           // If the other person had already requested us, auto-accept it!
-          return prisma.connection.update({
-            where: { id: existing.id },
-            data: { status: 'ACCEPTED' },
-          });
+          return this.respondToConnectionRequest(
+            existing.id,
+            requesterId,
+            'ACCEPTED',
+          );
         }
       }
       if (existing.status === 'REJECTED') {
@@ -626,8 +614,8 @@ export class MessageService {
     const conn = await prisma.connection.findUnique({
       where: { id: connectionId },
       include: {
-        requester: true,
-        addressee: true,
+        requester: { select: { role: true } },
+        addressee: { select: { role: true } },
       },
     });
 
@@ -642,6 +630,7 @@ export class MessageService {
       return { success: true, message: 'Connection request declined' };
     }
 
+    if (conn.status === 'ACCEPTED') return conn;
     const updated = await prisma.connection.update({
       where: { id: connectionId },
       data: { status: 'ACCEPTED' },

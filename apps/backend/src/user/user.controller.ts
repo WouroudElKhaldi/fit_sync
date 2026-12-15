@@ -1,93 +1,96 @@
 import {
+  Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
-  Body,
-  Delete,
-  Query,
   Post,
+  Query,
 } from '@nestjs/common';
+import { AccessService } from '../auth/access.service';
+import { CurrentUser, Roles } from '../auth/auth.decorators';
+import type { AuthUser } from '../auth/token.service';
 import { UserService } from './user.service';
 
 @Controller('users')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly access: AccessService,
+  ) {}
 
-  // Admin: list all users (optionally filter by role=USER|TRAINER)
+  @Roles('ADMIN')
   @Get()
-  async listAllUsers(@Query('role') role?: string) {
+  listAllUsers(@Query('role') role?: string) {
     return this.userService.listAllUsers(role);
   }
 
-  // Any user: search clients/workout plans
   @Get('search')
-  async search(
-    @Query('q') query: string,
-    @Query('callerId') callerId: string,
-  ) {
-    return this.userService.search(query, callerId);
+  search(@CurrentUser() caller: AuthUser, @Query('q') query?: string) {
+    return this.userService.search(caller, query);
   }
 
-  // Any user: get real dynamic notifications list
   @Get(':userId/notifications')
-  async getNotifications(@Param('userId') userId: string) {
+  getNotifications(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    this.access.self(caller, userId);
     return this.userService.getNotifications(userId);
   }
 
-  // Any user: get their own profile (or admin lookup)
   @Get(':userId')
-  async getUserProfile(@Param('userId') userId: string) {
+  async getUserProfile(
+    @CurrentUser() caller: AuthUser,
+    @Param('userId') userId: string,
+  ) {
+    await this.access.user(caller, userId);
     return this.userService.getUserProfile(userId);
   }
 
-  // Admin: create a new user/client
+  @Roles('ADMIN')
   @Post('admin-create')
-  async adminCreateUser(
-    @Query('adminId') adminId: string,
-    @Body()
-    payload: {
-      email: string;
-      username: string;
-      fullName: string;
-      role: string;
-      password?: string;
-    },
-  ) {
-    return this.userService.adminCreateUser(adminId, payload as any);
+  adminCreateUser(@Body() payload: unknown) {
+    return this.userService.adminCreateUser(payload);
   }
 
-  // Any user: update their own profile fields (or admin updates another user)
   @Patch(':userId')
-  async updateUserProfile(
+  updateUserProfile(
+    @CurrentUser() caller: AuthUser,
     @Param('userId') userId: string,
-    @Body() payload: Record<string, unknown>,
-    @Query('callerId') callerId?: string,
+    @Body() payload: unknown,
   ) {
-    return this.userService.updateUserProfile(userId, payload, callerId);
+    this.access.selfOrAdmin(caller, userId);
+    return this.userService.updateUserProfile(caller, userId, payload);
   }
 
-  // Any user: permanently delete their own account (or admin deletes another user)
   @Delete(':userId')
-  async deleteAccount(
+  deleteAccount(
+    @CurrentUser() caller: AuthUser,
     @Param('userId') userId: string,
-    @Query('callerId') callerId?: string,
   ) {
-    return this.userService.deleteAccount(userId, callerId);
+    this.access.selfOrAdmin(caller, userId);
+    return this.userService.deleteAccount(userId);
   }
 
-  // User: assign themselves to a trainer
+  /** An athlete picks a trainer by request (see connections). Only an admin can assign one directly. */
+  @Roles('ADMIN')
   @Post(':clientId/assign-trainer')
-  async assignTrainer(
+  assignTrainer(
     @Param('clientId') clientId: string,
-    @Body() payload: { trainerId: string },
+    @Body() payload: { trainerId?: string },
   ) {
-    return this.userService.assignTrainer(clientId, payload.trainerId);
+    return this.userService.assignTrainer(clientId, payload?.trainerId);
   }
 
-  // User: remove their trainer assignment
+  /** The athlete or their trainer can end the relationship. */
   @Delete(':clientId/trainer')
-  async removeTrainer(@Param('clientId') clientId: string) {
+  async removeTrainer(
+    @CurrentUser() caller: AuthUser,
+    @Param('clientId') clientId: string,
+  ) {
+    await this.access.user(caller, clientId);
     return this.userService.removeTrainer(clientId);
   }
 }

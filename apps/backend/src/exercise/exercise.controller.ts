@@ -9,6 +9,7 @@ import {
   Query,
   BadRequestException,
 } from '@nestjs/common';
+import { Roles } from '../auth/auth.decorators';
 import { ExerciseService } from './exercise.service';
 import { ExerciseAdminService } from './exercise-admin.service';
 
@@ -58,11 +59,13 @@ export class ExerciseController {
 
   // ─── Admin: Exercise CRUD ─────────────────────────────────────────────────
 
+  @Roles('ADMIN')
   @Post()
   async createExercise(@Body() payload: Record<string, unknown>) {
     return this.exerciseAdminService.createExercise(payload);
   }
 
+  @Roles('ADMIN')
   @Patch(':exerciseId')
   async updateExercise(
     @Param('exerciseId') exerciseId: string,
@@ -71,6 +74,7 @@ export class ExerciseController {
     return this.exerciseAdminService.updateExercise(exerciseId, payload);
   }
 
+  @Roles('ADMIN')
   @Delete(':exerciseId')
   async deleteExercise(@Param('exerciseId') exerciseId: string) {
     return this.exerciseAdminService.deleteExercise(exerciseId);
@@ -78,6 +82,7 @@ export class ExerciseController {
 
   // ─── Admin: Muscle Target Mappings ────────────────────────────────────────
 
+  @Roles('ADMIN')
   @Post(':exerciseId/muscles')
   async addMuscleTarget(
     @Param('exerciseId') exerciseId: string,
@@ -94,6 +99,7 @@ export class ExerciseController {
     );
   }
 
+  @Roles('ADMIN')
   @Patch(':exerciseId/muscles/:muscleId')
   async updateMuscleTargetType(
     @Param('exerciseId') exerciseId: string,
@@ -110,6 +116,7 @@ export class ExerciseController {
     );
   }
 
+  @Roles('ADMIN')
   @Delete(':exerciseId/muscles/:muscleId')
   async removeMuscleTarget(
     @Param('exerciseId') exerciseId: string,

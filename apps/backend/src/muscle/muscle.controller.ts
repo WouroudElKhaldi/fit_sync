@@ -9,6 +9,7 @@ import {
   Query,
   BadRequestException,
 } from '@nestjs/common';
+import { Roles } from '../auth/auth.decorators';
 import { MuscleService } from './muscle.service';
 
 @Controller('muscles')
@@ -27,6 +28,7 @@ export class MuscleController {
   }
 
   // Admin: create a new muscle entry
+  @Roles('ADMIN')
   @Post()
   async create(@Body() payload: { name?: string; category?: string }) {
     if (!payload.name || !payload.category) {
@@ -36,6 +38,7 @@ export class MuscleController {
   }
 
   // Admin: update muscle name or category
+  @Roles('ADMIN')
   @Patch(':muscleId')
   async update(
     @Param('muscleId') muscleId: string,
@@ -45,6 +48,7 @@ export class MuscleController {
   }
 
   // Admin: remove muscle from dictionary
+  @Roles('ADMIN')
   @Delete(':muscleId')
   async remove(@Param('muscleId') muscleId: string) {
     return this.muscleService.remove(muscleId);

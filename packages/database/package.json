@@ -5,10 +5,13 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "dev": "tsc -w",
-    "db:generate": "dotenv -e ../../.env -- prisma generate",
-    "studio": "dotenv -e ../../.env -- prisma studio"
+    "generate": "prisma generate",
+    "migrate:dev": "dotenv -e ../../.env -- prisma migrate dev",
+    "migrate:deploy": "dotenv -e ../../.env -- prisma migrate deploy",
+    "studio": "dotenv -e ../../.env -- prisma studio",
+    "seed:demo": "dotenv -e ../../.env -- node dist/seed-mock.js"
   },
   "dependencies": {
     "@prisma/client": "5.13.0"

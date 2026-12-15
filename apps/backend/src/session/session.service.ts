@@ -1,54 +1,40 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
-  BadRequestException,
-  ConflictException,
 } from '@nestjs/common';
-import { prisma } from '@fitsync/database';
-import { SetStatus } from '@fitsync/shared-types';
+import { prisma, Prisma } from '@fitsync/database';
+import { FeedbackSchema, LogSetSchema } from '@fitsync/shared-types';
+import { parse } from '../common/validate';
+import { trainingTotals } from './training-totals';
+
+const PERSON = { select: { id: true, fullName: true, email: true } } as const;
+const ORDERED_SETS = { orderBy: { setIndex: 'asc' } } as const;
 
 @Injectable()
 export class SessionService {
   async startSession(workoutPlanId: string) {
-    const plan = await prisma.workoutPlan.findUnique({
-      where: { id: workoutPlanId },
-      include: {
-        session: true,
-        exercises: {
-          include: { sets: true },
-        },
-      },
-    });
-
-    if (!plan) {
-      throw new NotFoundException('Workout plan template not found');
-    }
-
-    if (plan.session) {
-      throw new ConflictException(
-        'An active training session already maps to this planned schedule',
-      );
-    }
-
-    const session = await prisma.workoutSession.create({
-      data: {
-        workoutPlanId,
-      },
-    });
-
-    const setIds: string[] = [];
-    for (const ex of plan.exercises) {
-      for (const s of ex.sets) {
-        setIds.push(s.id);
-      }
-    }
-
-    if (setIds.length > 0) {
-      await prisma.workoutSet.updateMany({
-        where: { id: { in: setIds } },
-        data: { workoutSessionId: session.id },
+    const session = await prisma
+      .$transaction(async (tx) => {
+        const created = await tx.workoutSession.create({
+          data: { workoutPlanId },
+        });
+        await tx.workoutSet.updateMany({
+          where: { workoutExercise: { workoutPlanId } },
+          data: { workoutSessionId: created.id },
+        });
+        return created;
+      })
+      .catch((error: unknown) => {
+        // Tapping Start twice: the plan already has its session.
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002'
+        ) {
+          throw new ConflictException('This workout was already started');
+        }
+        throw error;
       });
-    }
 
     return prisma.workoutSession.findUnique({
       where: { id: session.id },
@@ -56,10 +42,7 @@ export class SessionService {
         workoutPlan: {
           include: {
             exercises: {
-              include: {
-                exercise: true,
-                sets: { orderBy: { setIndex: 'asc' } },
-              },
+              include: { exercise: true, sets: ORDERED_SETS },
               orderBy: { orderIndex: 'asc' },
             },
           },
@@ -68,86 +51,42 @@ export class SessionService {
     });
   }
 
-  async updateSetExecution(
-    setId: string,
-    payload: {
-      actualReps?: number;
-      actualWeight?: number;
-      status?: SetStatus;
-    },
-  ) {
-    const targetSet = await prisma.workoutSet.findUnique({
-      where: { id: setId },
-    });
-
-    if (!targetSet) {
-      throw new NotFoundException('Target workout set not found');
-    }
-
-    return prisma.workoutSet.update({
-      where: { id: setId },
-      data: {
-        actualReps: payload.actualReps,
-        actualWeight: payload.actualWeight,
-        status: payload.status || undefined,
+  async updateSetExecution(userId: string, setId: string, payload: unknown) {
+    const { count } = await prisma.workoutSet.updateMany({
+      where: {
+        id: setId,
+        workoutSession: { completedAt: null, workoutPlan: { clientId: userId } },
       },
+      data: parse(LogSetSchema, payload),
     });
+    if (!count) throw new NotFoundException('This set is not being trained now');
+    return prisma.workoutSet.findUnique({ where: { id: setId } });
   }
 
-  async completeSession(sessionId: string, payload: { clientNotes?: string }) {
-    const session = await prisma.workoutSession.findUnique({
-      where: { id: sessionId },
-      include: {
-        loggedSets: true,
-        workoutPlan: {
-          include: {
-            client: {
-              select: { weightUnit: true },
-            },
-          },
-        },
-      },
+  async completeSession(
+    userId: string,
+    sessionId: string,
+    clientNotes?: string,
+  ) {
+    const session = await prisma.workoutSession.findFirst({
+      where: { id: sessionId, workoutPlan: { clientId: userId } },
+      include: { loggedSets: true },
     });
-
-    if (!session) {
-      throw new NotFoundException('Active workout session instance not found');
-    }
-
-    if (session.completedAt) {
-      throw new BadRequestException(
-        'Workout session is already marked complete',
-      );
-    }
-
-    let totalVolume = 0;
-    for (const s of session.loggedSets) {
-      if (s.status === 'SKIPPED') continue;
-
-      const weight = s.actualWeight ?? s.expectedWeight;
-      const reps = s.actualReps ?? s.expectedReps;
-      totalVolume += weight * reps;
-    }
+    if (!session) throw new NotFoundException('Workout session not found');
 
     const completedAt = new Date();
-    // Calculate duration in hours
-    const durationMs = completedAt.getTime() - session.startedAt.getTime();
-    const durationHours = durationMs / (1000 * 60 * 60);
-    // Rough estimate: 500 kcal per hour of lifting
-    const caloriesBurned = durationHours * 500;
-
-    return prisma.workoutSession.update({
-      where: { id: sessionId },
+    const { count } = await prisma.workoutSession.updateMany({
+      where: { id: sessionId, completedAt: null },
       data: {
         completedAt,
-        totalVolume,
-        caloriesBurned,
-        clientNotes: payload.clientNotes,
+        ...trainingTotals(session.loggedSets, session.startedAt, completedAt),
+        clientNotes: clientNotes?.toString().slice(0, 5000),
       },
-      include: {
-        loggedSets: {
-          orderBy: { setIndex: 'asc' },
-        },
-      },
+    });
+    if (!count) throw new ConflictException('This workout is already finished');
+    return prisma.workoutSession.findUnique({
+      where: { id: sessionId },
+      include: { loggedSets: ORDERED_SETS },
     });
   }
 
@@ -156,86 +95,51 @@ export class SessionService {
       where: { id: sessionId },
       include: {
         workoutPlan: { select: { id: true, title: true, clientId: true } },
-        loggedSets: { orderBy: { setIndex: 'asc' } },
+        loggedSets: ORDERED_SETS,
       },
     });
-    if (!session) throw new NotFoundException('Session not found');
+    if (!session) throw new NotFoundException('Workout session not found');
     return session;
   }
 
-  async getSessionByPlan(planId: string) {
+  async getSessionByPlan(workoutPlanId: string) {
     const session = await prisma.workoutSession.findUnique({
-      where: { workoutPlanId: planId },
-      include: {
-        loggedSets: { orderBy: { setIndex: 'asc' } },
-      },
+      where: { workoutPlanId },
+      include: { loggedSets: ORDERED_SETS },
     });
-    if (!session) throw new NotFoundException('No session found for this plan');
+    if (!session) throw new NotFoundException('This workout has not started');
     return session;
   }
 
-  async getSessionHistory(clientId: string) {
+  getSessionHistory(clientId: string) {
     return prisma.workoutSession.findMany({
-      where: {
-        workoutPlan: { clientId },
-      },
-      include: {
-        workoutPlan: { select: { id: true, title: true } },
-      },
+      where: { workoutPlan: { clientId } },
+      include: { workoutPlan: { select: { id: true, title: true } } },
       orderBy: { startedAt: 'desc' },
     });
   }
 
-  async submitTrainerFeedback(
-    sessionId: string,
-    payload: { trainerFeedback?: string; trainerRating?: number },
-  ) {
-    const session = await prisma.workoutSession.findUnique({
-      where: { id: sessionId },
-    });
-    if (!session) throw new NotFoundException('Session not found');
-
-    if (payload.trainerRating !== undefined) {
-      if (payload.trainerRating < 1 || payload.trainerRating > 5) {
-        throw new BadRequestException('trainerRating must be between 1 and 5');
-      }
-    }
-
+  submitTrainerFeedback(sessionId: string, payload: unknown) {
     return prisma.workoutSession.update({
       where: { id: sessionId },
-      data: {
-        trainerFeedback: payload.trainerFeedback,
-        trainerRating: payload.trainerRating,
-      },
+      data: parse(FeedbackSchema, payload),
     });
   }
 
-  async getTrainerClientsSessions(trainerId: string, isAdmin?: boolean) {
+  getTrainerClientsSessions(trainerId: string, everyone: boolean) {
     return prisma.workoutSession.findMany({
-      where: isAdmin ? {} : {
-        workoutPlan: {
-          client: { trainerId },
-        },
-      },
+      where: everyone ? {} : { workoutPlan: { client: { trainerId } } },
       include: {
         workoutPlan: {
-          select: {
-            id: true,
-            title: true,
-            client: { select: { id: true, fullName: true, email: true } },
-            createdBy: { select: { id: true, fullName: true, email: true } },
-          },
+          select: { id: true, title: true, client: PERSON, createdBy: PERSON },
         },
         loggedSets: {
-          include: {
-            workoutExercise: {
-              include: { exercise: true },
-            },
-          },
-          orderBy: { setIndex: 'asc' },
+          include: { workoutExercise: { include: { exercise: true } } },
+          ...ORDERED_SETS,
         },
       },
-      orderBy: { completedAt: 'desc' },
+      orderBy: { completedAt: { sort: 'desc', nulls: 'first' } },
+      take: 200,
     });
   }
 }
