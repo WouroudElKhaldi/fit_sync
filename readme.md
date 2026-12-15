@@ -7,10 +7,15 @@ Training plans for coaches and the people they train. Coaches plan workouts, fol
 | `apps/backend` API and live chat | NestJS 11, Prisma, PostgreSQL, Socket.IO |
 | `apps/web` dashboard for coaches and admins | React 19, Vite, Tailwind CSS 4 |
 | `apps/mobile` app for athletes and coaches | React Native 0.88, Expo SDK 58 |
-| `packages/shared-types` | Zod rules: every request is checked with them |
-| `packages/database` | Prisma schema, migrations, demo data |
+| `packages/shared-types` | Zod rules: every request is checked with them. Also the search, the figure and the body map both apps use |
+| `packages/database` | Prisma schema, migrations, demo data, and the exercise library ([sources and licenses](packages/database/library/CREDITS.md)) |
 
 ## What it does
+- **A library of 1059 exercises.** Search by name, muscle, equipment, kind or level. Each one has its steps, its muscles on a body map, and most have an animated figure, a photo or a video.
+- **Any equipment.** The same exercise with a barbell, dumbbells or a cable is one tap away, and the weight buttons follow what is on the rack.
+- **A stopwatch for every set.** The phone times the set, the rest and the whole workout, also when you close the app in between.
+- **Training without internet.** Plan and train offline. The phone sends it later, and sending twice never counts twice.
+- **Analysis.** Sets per muscle each week, strength over time, set and rest times, push against pull, and what stands out.
 - **Plans and results side by side.** A set keeps what was planned and what was really lifted, so a coach sees where it went differently.
 - **Session review.** A finished workout waits for the coach's rating and feedback.
 - **Planner.** A week at a glance. Drag a workout to another day.
@@ -40,7 +45,9 @@ For the database below, use `DATABASE_URL="postgresql://fitsync@127.0.0.1:5599/f
 | `npm run dev` | the API on :3000 and the dashboard on http://localhost:5173 |
 | `npm run phone` | the mobile app: scan the code with Expo Go (SDK 58), phone and computer on the same network |
 
-`npm run db:demo` adds a coach, four athletes and six weeks of training. Without an email account in `.env`, the verification codes are printed in the terminal.
+The API loads the exercise library the first time it starts. After that, `npm run db:demo` adds a coach, four athletes and six weeks of training. Without an email account in `.env`, the verification codes are printed in the terminal.
+
+**Offline on a real phone:** Expo Go itself needs the computer to open the app. Once it is open you can lose the internet and go on training. To also open it anywhere, install it as a real app: `npx eas-cli build -p android --profile preview` in `apps/mobile`, with `EXPO_PUBLIC_API_URL` set to where your API runs (it needs https).
 
 **Your database is from before the migrations?** Mark the first one as done, then run the rest:
 
