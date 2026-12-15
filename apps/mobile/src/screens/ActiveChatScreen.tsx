@@ -19,7 +19,7 @@ export default function ActiveChatScreen({ navigation, route }: Props) {
   const [messages, setMessages] = useState<any[]>([]);
   const { user } = useAuth();
   const { colors, isDark } = useAppTheme();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   // Options & Modals States
   const [isMenuVisible, setIsMenuVisible] = useState(false);

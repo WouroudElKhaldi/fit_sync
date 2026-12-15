@@ -12,7 +12,7 @@ export interface UserProfile {
   createdAt?: string;
   updatedAt?: string;
   bio?: string;
-  weightUnit?: 'LBS' | 'KG';
+  weightUnit?: 'LB' | 'KG';
   lengthUnit?: 'IN' | 'CM';
   notificationLeadMinutes?: number;
   weeklyGoalDays?: number;

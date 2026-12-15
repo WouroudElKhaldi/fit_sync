@@ -354,7 +354,7 @@ export default function ExerciseSelectorScreen({ navigation, route }: Props) {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingBottom: selectedExercises.length > 0 ? 110 : 40 }}
         ListEmptyComponent={ListEmptyComponent}
-        ListFooterComponent={ListFooterComponent}
+        ListFooterComponent={ListFooterComponent ?? undefined}
       />
 
       {/* Floating Add Bar */}

@@ -443,7 +443,7 @@ export default function SettingsScreen({ navigation }: Props) {
                   setIsMetric(val);
                   try {
                     await updateProfile({
-                      weightUnit: val ? 'KG' : 'LBS',
+                      weightUnit: val ? 'KG' : 'LB',
                       lengthUnit: val ? 'CM' : 'IN'
                     });
                   } catch (err) {
