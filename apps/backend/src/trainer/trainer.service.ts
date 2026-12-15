@@ -19,6 +19,8 @@ export class TrainerService {
               take: 1, // Preview latest weight measurement
             },
             workoutPlans: {
+              // Finished ones only: future plans would push the last session out of the list
+              where: { session: { completedAt: { not: null } } },
               include: {
                 session: { select: { totalVolume: true, completedAt: true } },
               },

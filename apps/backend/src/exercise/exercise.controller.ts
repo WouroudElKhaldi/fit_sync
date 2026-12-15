@@ -31,8 +31,8 @@ export class ExerciseController {
   ) {
     return this.exerciseService.findAllExercises(
       search,
-      page ? parseInt(page, 10) : 1,
-      limit ? parseInt(limit, 10) : 20,
+      page,
+      limit,
       muscleCategory,
     );
   }
@@ -61,7 +61,7 @@ export class ExerciseController {
 
   @Roles('ADMIN')
   @Post()
-  async createExercise(@Body() payload: Record<string, unknown>) {
+  async createExercise(@Body() payload: unknown) {
     return this.exerciseAdminService.createExercise(payload);
   }
 
@@ -69,7 +69,7 @@ export class ExerciseController {
   @Patch(':exerciseId')
   async updateExercise(
     @Param('exerciseId') exerciseId: string,
-    @Body() payload: Record<string, unknown>,
+    @Body() payload: unknown,
   ) {
     return this.exerciseAdminService.updateExercise(exerciseId, payload);
   }

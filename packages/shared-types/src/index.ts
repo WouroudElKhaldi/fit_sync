@@ -133,3 +133,10 @@ export const SendMessageSchema = z
   .refine((m) => Boolean(m.receiverId) !== Boolean(m.groupId), 'choose one person or one group');
 
 export type SendMessageDto = z.infer<typeof SendMessageSchema>;
+
+export const ExerciseSchema = z.object({
+  name: text(120).min(1),
+  description: text(2000).nullish(),
+  steps: z.array(text(1000)).max(50).default([]),
+  equipmentId: z.string().uuid().nullish(),
+});

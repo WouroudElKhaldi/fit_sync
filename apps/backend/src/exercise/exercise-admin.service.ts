@@ -1,63 +1,55 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Injectable,
   NotFoundException,
   ConflictException,
-  BadRequestException,
 } from '@nestjs/common';
-import { prisma } from '@fitsync/database';
+import { prisma, Prisma } from '@fitsync/database';
+import { ExerciseSchema } from '@fitsync/shared-types';
+import { parse } from '../common/validate';
+
+const WITH_DETAILS = {
+  equipment: true,
+  muscles: { include: { muscle: true } },
+} satisfies Prisma.ExerciseInclude;
+
+/** Database refusals, said in a way the admin can act on. */
+const explain = (error: unknown): never => {
+  const code =
+    error instanceof Prisma.PrismaClientKnownRequestError ? error.code : '';
+  if (code === 'P2002') {
+    throw new ConflictException('An exercise with this name already exists');
+  }
+  if (code === 'P2025') throw new NotFoundException('Exercise not found');
+  throw error;
+};
 
 @Injectable()
 export class ExerciseAdminService {
-  // ─── Exercise CRUD ────────────────────────────────────────────────────────
-
-  async createExercise(payload: Record<string, any>) {
-    if (!payload.name) {
-      throw new BadRequestException('Exercise name is required');
-    }
-    const existing = await prisma.exercise.findUnique({
-      where: { name: payload.name },
-    });
-    if (existing) {
-      throw new ConflictException('An exercise with this name already exists');
-    }
-
-    return prisma.exercise.create({
-      data: {
-        name: payload.name,
-        description: payload.description,
-        steps: payload.steps || [],
-        equipmentId: payload.equipmentId || null,
-      },
-      include: { equipment: true, muscles: { include: { muscle: true } } },
-    });
+  async createExercise(payload: unknown) {
+    const data = parse(ExerciseSchema, payload);
+    return prisma.exercise
+      .create({ data, include: WITH_DETAILS })
+      .catch(explain);
   }
 
-  async updateExercise(exerciseId: string, payload: Record<string, any>) {
-    const exercise = await prisma.exercise.findUnique({
-      where: { id: exerciseId },
-    });
-    if (!exercise) throw new NotFoundException('Exercise not found');
-
-    return prisma.exercise.update({
-      where: { id: exerciseId },
-      data: {
-        name: payload.name,
-        description: payload.description,
-        steps: payload.steps,
-        equipmentId: payload.equipmentId,
-      },
-      include: { equipment: true, muscles: { include: { muscle: true } } },
-    });
+  async updateExercise(id: string, payload: unknown) {
+    const data = parse(ExerciseSchema.partial(), payload);
+    return prisma.exercise
+      .update({ where: { id }, data, include: WITH_DETAILS })
+      .catch(explain);
   }
 
-  async deleteExercise(exerciseId: string) {
-    const exercise = await prisma.exercise.findUnique({
-      where: { id: exerciseId },
+  async deleteExercise(id: string) {
+    const used = await prisma.workoutExercise.count({
+      where: { exerciseId: id },
     });
-    if (!exercise) throw new NotFoundException('Exercise not found');
-    await prisma.exercise.delete({ where: { id: exerciseId } });
-    return { message: 'Exercise deleted from dictionary', success: true };
+    if (used) {
+      throw new ConflictException(
+        'This exercise is part of a workout, so it cannot be deleted',
+      );
+    }
+    await prisma.exercise.delete({ where: { id } }).catch(explain);
+    return { message: 'Exercise deleted', success: true };
   }
 
   // ─── Muscle Target Mappings ───────────────────────────────────────────────

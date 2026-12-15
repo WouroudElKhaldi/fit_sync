@@ -11,7 +11,7 @@
     "migrate:dev": "dotenv -e ../../.env -- prisma migrate dev",
     "migrate:deploy": "dotenv -e ../../.env -- prisma migrate deploy",
     "studio": "dotenv -e ../../.env -- prisma studio",
-    "seed:demo": "dotenv -e ../../.env -- node dist/seed-mock.js"
+    "seed:demo": "tsc && dotenv -e ../../.env -- node dist/seed-demo.js"
   },
   "dependencies": {
     "@prisma/client": "5.13.0"
