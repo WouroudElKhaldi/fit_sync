@@ -1,84 +1,56 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import './global.css';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular';
+import { Archivo_500Medium } from '@expo-google-fonts/archivo/500Medium';
+import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
+import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import AppNavigator from './src/navigation/AppNavigator';
-import { ThemeProvider, useAppTheme } from './src/context/ThemeContext';
-import { AuthProvider } from './src/context/AuthContext';
+import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider, useAuth } from './src/lib/auth';
+import { Navigation } from './src/navigation';
+import { LILAC, onFloor, ThemeProvider } from './src/theme';
+import { Button, Text } from './src/ui';
 
-interface Props {
-  children?: ReactNode;
-}
-
-interface State {
-  hasError: boolean;
-  error: Error | null;
-  errorInfo: ErrorInfo | null;
-}
-
-class ErrorBoundary extends Component<Props, State> {
-  public state: State = {
-    hasError: false,
-    error: null,
-    errorInfo: null
-  };
-
-  public static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error, errorInfo: null };
+/** The last safety net: a broken screen shows this, not a white page. */
+class Catch extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
-
-  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("Uncaught error:", error, errorInfo);
-    this.setState({ error, errorInfo });
+  componentDidCatch(error: Error) {
+    console.error(error);
   }
-
-  public render() {
-    if (this.state.hasError) {
-      return (
-        <View style={{ flex: 1, backgroundColor: '#091421', padding: 24, justifyContent: 'center', alignItems: 'center' }}>
-          <Text style={{ color: '#ffb4ab', fontSize: 20, fontWeight: 'bold', marginBottom: 16 }}>Something went wrong.</Text>
-          <ScrollView style={{ maxHeight: 300, width: '100%', backgroundColor: '#16202e', borderRadius: 8, padding: 12, marginBottom: 16 }}>
-            <Text style={{ color: '#d9e3f6', fontFamily: 'monospace', fontSize: 12 }}>
-              {this.state.error?.toString()}
-            </Text>
-            <Text style={{ color: '#cbc3d7', fontFamily: 'monospace', fontSize: 10, marginTop: 8 }}>
-              {this.state.errorInfo?.componentStack}
-            </Text>
-          </ScrollView>
-          <TouchableOpacity 
-            onPress={() => this.setState({ hasError: false, error: null, errorInfo: null })}
-            style={{ backgroundColor: '#d0bcff', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 }}
-          >
-            <Text style={{ color: '#3c0091', fontWeight: 'bold' }}>Try Again</Text>
-          </TouchableOpacity>
-        </View>
-      );
-    }
-
-    return this.props.children;
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', padding: 28, gap: 16, backgroundColor: onFloor.background }}>
+        <Text kind="wall" color={onFloor.text}>That broke</Text>
+        <Text color={onFloor.quiet}>Something went wrong on this screen. Your workouts are safe.</Text>
+        <Button label="Start again" onPress={() => this.setState({ failed: false })} />
+      </View>
+    );
   }
 }
 
-function MainAppContent() {
-  const { isDark } = useAppTheme();
-  return (
-    <>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      <ErrorBoundary>
-        <AppNavigator />
-      </ErrorBoundary>
-    </>
-  );
-}
+const Start = () => {
+  const { ready } = useAuth();
+  const [loaded, failed] = useFonts({ Archivo_400Regular, Archivo_500Medium, Archivo_700Bold, BarlowCondensed_800ExtraBold });
+  if (!ready || (!loaded && !failed)) return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: onFloor.background }}><ActivityIndicator size="large" color={LILAC} /></View>;
+  return <Navigation />;
+};
 
 export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AuthProvider>
-          <MainAppContent />
-        </AuthProvider>
+        <Catch>
+          <AuthProvider>
+            {/* The top of every screen is dark: the floor or a photo. */}
+            <StatusBar style="light" />
+            <Start />
+          </AuthProvider>
+        </Catch>
       </ThemeProvider>
     </SafeAreaProvider>
   );

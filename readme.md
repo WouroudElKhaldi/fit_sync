@@ -6,7 +6,7 @@ Training plans for coaches and the people they train. Coaches plan workouts, fol
 |---|---|
 | `apps/backend` API and live chat | NestJS 11, Prisma, PostgreSQL, Socket.IO |
 | `apps/web` dashboard for coaches and admins | React 19, Vite, Tailwind CSS 4 |
-| `apps/mobile` app for athletes and coaches | React Native 0.88, Expo SDK 58, NativeWind |
+| `apps/mobile` app for athletes and coaches | React Native 0.88, Expo SDK 58 |
 | `packages/shared-types` | Zod rules: every request is checked with them |
 | `packages/database` | Prisma schema, migrations, demo data |
 

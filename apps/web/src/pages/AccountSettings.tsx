@@ -44,14 +44,14 @@ const SettingsForm: React.FC<{ title: string; onSave: () => Promise<unknown>; ch
 const Settings: React.FC<{ account: UserDetails }> = ({ account }) => {
   const { user, updateUserLocal, logout } = useAuth();
   const [details, setDetails] = useState({ email: account.email, username: account.username });
-  const [choices, setChoices] = useState({ weightUnit: account.weightUnit, lengthUnit: account.lengthUnit, notificationLeadMinutes: account.notificationLeadMinutes });
+  const [choices, setChoices] = useState({ notificationLeadMinutes: account.notificationLeadMinutes });
   const [password, setPassword] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState('');
 
   const save = async (changes: object) => {
     const saved = await api<UserDetails>('PATCH', `/users/${account.id}`, changes);
-    if (user) updateUserLocal({ ...user, email: saved.email, username: saved.username, weightUnit: saved.weightUnit, lengthUnit: saved.lengthUnit });
+    if (user) updateUserLocal({ ...user, email: saved.email, username: saved.username });
   };
   const remove = async () => {
     setDeleting(false);
@@ -69,23 +69,7 @@ const Settings: React.FC<{ account: UserDetails }> = ({ account }) => {
         <label className="label">Email<input className="field" type="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} required /></label>
         <label className="label">Username<input className="field" minLength={3} value={details.username} onChange={(e) => setDetails({ ...details, username: e.target.value })} required /></label>
       </SettingsForm>
-      <SettingsForm title="Units and reminders" onSave={() => save(choices)}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="label">
-            Weight
-            <select className="field" value={choices.weightUnit} onChange={(e) => setChoices({ ...choices, weightUnit: e.target.value as 'KG' | 'LB' })}>
-              <option value="KG">Kilograms</option>
-              <option value="LB">Pounds</option>
-            </select>
-          </label>
-          <label className="label">
-            Length
-            <select className="field" value={choices.lengthUnit} onChange={(e) => setChoices({ ...choices, lengthUnit: e.target.value as 'CM' | 'IN' })}>
-              <option value="CM">Centimetres</option>
-              <option value="IN">Inches</option>
-            </select>
-          </label>
-        </div>
+      <SettingsForm title="Reminders" onSave={() => save(choices)}>
         <label className="label">
           Remind me before a workout
           <select className="field" value={choices.notificationLeadMinutes} onChange={(e) => setChoices({ ...choices, notificationLeadMinutes: Number(e.target.value) })}>
@@ -115,7 +99,7 @@ const AccountSettings: React.FC = () => {
   const { data, error, reload } = useApi<UserDetails>(`/users/${user?.id}`);
   return (
     <>
-      <PageHeader photo="squat" title="Settings" note="Your account, units and password" />
+      <PageHeader photo="squat" title="Settings" note="Your account, reminders and password" />
       {error ? <Problem message={error} onRetry={reload} /> : data ? <Settings account={data} /> : <Loading />}
     </>
   );

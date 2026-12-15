@@ -1,0 +1,84 @@
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { api } from '../lib/api';
+import { useUser } from '../lib/auth';
+import { day, minutesBetween, time, weight } from '../lib/format';
+import type { Plan, TrainingSet } from '../lib/types';
+import { useApi } from '../lib/useApi';
+import type { Props } from '../navigation';
+import { FONT, onFloor } from '../theme';
+import { Button, Card, confirm, IconButton, Line, Loading, Problem, Screen, Section, Stars, Text } from '../ui';
+
+/** Before training: the plan. After it: what was really lifted. */
+const SetLine: React.FC<{ set: TrainingSet; number: number; finished: boolean }> = ({ set, number, finished }) => {
+  const done = set.status === 'COMPLETED' || set.status === 'MODIFIED';
+  const reps = finished ? (set.actualReps ?? set.expectedReps) : set.expectedReps;
+  const kg = finished ? (set.actualWeight ?? set.expectedWeight) : set.expectedWeight;
+  const skipped = finished && !done;
+  return (
+    <View style={{ gap: 10 }}>
+      <Line />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text color="quiet">Set {number}</Text>
+        <Text color={skipped ? 'faint' : reps < set.expectedReps ? 'bronze' : 'text'} style={{ fontFamily: FONT.bold }}>{skipped ? 'Not done' : `${reps} × ${kg} kg`}</Text>
+      </View>
+    </View>
+  );
+};
+
+const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
+  const user = useUser();
+  const { planId } = route.params;
+  const { data: plan, error, reload } = useApi<Plan>(`/workouts/plans/${planId}`);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  if (!plan) return <Screen back title="Workout">{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</Screen>;
+  const { session } = plan;
+  const finished = !!session?.completedAt;
+  const mayEdit = plan.createdById === user.id;
+  const note = [plan.scheduledDate && `${day(plan.scheduledDate)}, ${time(plan.scheduledDate)}`, !mayEdit && plan.createdBy && `by ${plan.createdBy.fullName}`].filter(Boolean).join(' · ');
+
+  const remove = async () => {
+    if (!(await confirm(`Delete “${plan.title}”?`, finished ? 'Your results are deleted too.' : 'It disappears from your plan.', 'Delete'))) return;
+    try {
+      await api('DELETE', `/workouts/plans/${planId}`);
+      navigation.goBack();
+    } catch (e) {
+      setProblem((e as Error).message);
+    }
+  };
+  const actions = mayEdit && (
+    <>
+      {!session && <IconButton icon="edit" label="Edit" color={onFloor.text} onPress={() => navigation.navigate('Builder', { planId })} />}
+      <IconButton icon="delete-outline" label="Delete" color={onFloor.text} onPress={() => void remove()} />
+    </>
+  );
+  const start = plan.clientId === user.id && !finished && <Button big icon="play-arrow" label={session ? 'Continue training' : 'Start training'} onPress={() => navigation.navigate('Train', { planId })} />;
+
+  return (
+    <Screen back photo="squat" title={plan.title} note={note} actions={actions} footer={start}>
+      <Problem message={problem} />
+      {session?.completedAt && (
+        <Card style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
+          <View style={{ alignItems: 'center' }}><Text kind="figure">{weight(session.totalVolume)}</Text><Text kind="small" color="quiet">lifted</Text></View>
+          <View style={{ alignItems: 'center' }}><Text kind="figure">{minutesBetween(session.startedAt, session.completedAt)}</Text><Text kind="small" color="quiet">minutes</Text></View>
+        </Card>
+      )}
+      {session?.trainerFeedback && (
+        <Section title="Your coach says">
+          <Card style={{ gap: 8 }}><Stars value={session.trainerRating ?? 0} /><Text>“{session.trainerFeedback}”</Text></Card>
+        </Section>
+      )}
+      {!!plan.description && <Text color="quiet">{plan.description}</Text>}
+      {plan.exercises.map((exercise) => (
+        <Card key={exercise.id} style={{ gap: 10 }}>
+          <Text kind="heading">{exercise.exercise.name}</Text>
+          {!!exercise.notes && <Text kind="small" color="quiet">{exercise.notes}</Text>}
+          {exercise.sets.map((set, i) => <SetLine key={set.id} set={set} number={i + 1} finished={finished} />)}
+        </Card>
+      ))}
+    </Screen>
+  );
+};
+
+export default WorkoutScreen;
