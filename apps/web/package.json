@@ -11,8 +11,9 @@
   },
   "dependencies": {
     "@fitsync/shared-types": "*",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-router-dom": "^7.15.1",
     "socket.io-client": "^4.8.3"
   },

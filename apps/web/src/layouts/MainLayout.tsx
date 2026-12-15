@@ -1,38 +1,25 @@
 import React from 'react';
-import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
+import Sidebar from '../components/Sidebar';
 import { SidebarProvider, useSidebar } from '../context/SidebarContext';
 
-const LayoutInner: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isOpen } = useSidebar();
-
   return (
-    <div className="flex min-h-screen bg-background overflow-hidden">
+    <div className="min-h-dvh bg-background">
       <Sidebar />
-      <div
-        className={`flex-1 flex flex-col h-screen overflow-hidden transition-all duration-300 ${
-          isOpen ? 'ml-64' : 'ml-0'
-        }`}
-      >
+      <div className={`flex min-h-dvh flex-col transition-[padding] duration-200 ${isOpen ? 'lg:pl-64' : ''}`}>
         <Header />
-        <main className="flex-1 overflow-y-auto pt-20 px-8 pb-12 w-full max-w-[var(--max-width-content)] mx-auto scroll-smooth">
-          {children}
-        </main>
+        <main className="mx-auto w-full max-w-[var(--max-width-content)] flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );
 };
 
-interface MainLayoutProps {
-  children: React.ReactNode;
-}
-
-const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
-  return (
-    <SidebarProvider>
-      <LayoutInner>{children}</LayoutInner>
-    </SidebarProvider>
-  );
-};
+const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <SidebarProvider>
+    <Shell>{children}</Shell>
+  </SidebarProvider>
+);
 
 export default MainLayout;

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { api, SIGNED_OUT, TOKEN_KEY, USER_KEY } from '../lib/api';
 
 export interface UserProfile {
   id: string;
@@ -11,14 +12,13 @@ export interface UserProfile {
   updatedAt?: string;
   bio?: string;
   avatar?: string;
-  weightUnit?: 'KG' | 'LBS';
+  weightUnit?: 'KG' | 'LB';
   lengthUnit?: 'CM' | 'IN';
 }
 
 interface AuthContextType {
   user: UserProfile | null;
   token: string | null;
-  isLoading: boolean;
   login: (email: string, password: string) => Promise<any>;
   register: (payload: any) => Promise<any>;
   verifyEmail: (email: string, code: string) => Promise<any>;
@@ -31,94 +31,53 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const BASE_URL = 'http://localhost:3000';
+const savedUser = (): UserProfile | null => {
+  try {
+    return localStorage.getItem(TOKEN_KEY) ? JSON.parse(localStorage.getItem(USER_KEY) ?? 'null') : null;
+  } catch {
+    return null;
+  }
+};
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<UserProfile | null>(savedUser);
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
 
-  useEffect(() => {
-    const storedToken = localStorage.getItem('fitsync_token');
-    const storedUser = localStorage.getItem('fitsync_user');
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
-    }
-    setIsLoading(false);
-  }, []);
-
-  const apiRequest = async (path: string, body?: any) => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-
-    const storedToken = token || localStorage.getItem('fitsync_token');
-    if (storedToken) {
-      headers['Authorization'] = `Bearer ${storedToken}`;
-    }
-
-    const response = await fetch(`${BASE_URL}${path}`, {
-      method: 'POST',
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-
-    const data = await response.json().catch(() => null);
-
-    if (!response.ok) {
-      throw {
-        status: response.status,
-        message: data?.message || 'Request failed',
-        code: data?.code || null,
-        email: data?.email || null,
-      };
-    }
-
-    return data;
+  const forget = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    setToken(null);
+    setUser(null);
   };
 
+  useEffect(() => {
+    window.addEventListener(SIGNED_OUT, forget);
+    return () => window.removeEventListener(SIGNED_OUT, forget);
+  }, []);
+
   const login = async (email: string, password: string) => {
-    const data = await apiRequest('/auth/login', { email, password });
-    localStorage.setItem('fitsync_token', data.token);
-    localStorage.setItem('fitsync_user', JSON.stringify(data.user));
+    const data = await api<{ token: string; user: UserProfile }>('POST', '/auth/login', { email, password });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     setToken(data.token);
     setUser(data.user);
     return data;
   };
 
-  const register = async (payload: any) => {
-    return await apiRequest('/auth/register', payload);
-  };
-
-  const verifyEmail = async (email: string, code: string) => {
-    return await apiRequest('/auth/verify', { email, code });
-  };
-
-  const sendVerificationCode = async (email: string) => {
-    return await apiRequest('/auth/send-verification', { email });
-  };
-
-  const forgotPassword = async (email: string) => {
-    return await apiRequest('/auth/forgot-password', { email });
-  };
-
-  const resetPassword = async (payload: any) => {
-    return await apiRequest('/auth/reset-password', payload);
-  };
+  const register = (payload: unknown) => api('POST', '/auth/register', payload);
+  const verifyEmail = (email: string, code: string) => api('POST', '/auth/verify', { email, code });
+  const sendVerificationCode = (email: string) => api('POST', '/auth/send-verification', { email });
+  const forgotPassword = (email: string) => api('POST', '/auth/forgot-password', { email });
+  const resetPassword = (payload: unknown) => api('POST', '/auth/reset-password', payload);
 
   const logout = () => {
-    if (user) {
-      apiRequest('/auth/logout', { userId: user.id }).catch(() => null);
-    }
-    localStorage.removeItem('fitsync_token');
-    localStorage.removeItem('fitsync_user');
-    setToken(null);
-    setUser(null);
+    // Tell the server first: it needs the token we are about to delete.
+    void api('POST', '/auth/logout').catch(() => null);
+    forget();
   };
 
   const updateUserLocal = (updatedUser: UserProfile) => {
-    localStorage.setItem('fitsync_user', JSON.stringify(updatedUser));
+    localStorage.setItem(USER_KEY, JSON.stringify(updatedUser));
     setUser(updatedUser);
   };
 
@@ -127,7 +86,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         token,
-        isLoading,
         login,
         register,
         verifyEmail,
