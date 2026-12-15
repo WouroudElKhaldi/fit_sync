@@ -10,8 +10,11 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "turbo run build",
+    "db": "node scripts/db.mjs",
+    "db:demo": "npm run seed:demo -w @fitsync/database",
     "dev": "turbo run dev",
+    "phone": "npm run start -w mobile",
+    "build": "turbo run build",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md,prisma}\""
   },

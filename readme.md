@@ -24,33 +24,23 @@ Every request needs a signed token, and the server decides who you are from it, 
 Passwords are stored with scrypt and their own salt. Email codes are stored hashed, work for 15 minutes and stop after 5 wrong tries. Changing a password or signing out ends the old sessions. The tests in `apps/backend/test` try to break these rules on a real database.
 
 ## Run it
-You need Node 24 and PostgreSQL.
+You need Node 24 and PostgreSQL installed. Once, after downloading:
 
 ```bash
 npm install
-cp apps/backend/.env.example apps/backend/.env      # fill in DATABASE_URL and JWT_SECRET
-cp apps/backend/.env .env                           # the database scripts read this one
-npm run build -w @fitsync/database -w @fitsync/shared-types
-npm run migrate:deploy -w @fitsync/database
-npm run dev                                         # API on :3000, dashboard on :5173
+cp apps/backend/.env.example .env      # fill in JWT_SECRET, and add DEMO_PASSWORD="choose-one"
+npm run build
 ```
 
-Without an email account in `.env`, the verification codes are printed in the terminal.
+For the database below, use `DATABASE_URL="postgresql://fitsync@127.0.0.1:5599/fitsync?schema=public"`. Then, each in its own terminal:
 
-**Demo data** (a coach, four athletes, six weeks of training). Choose your own password:
+| Command | Starts |
+|---|---|
+| `npm run db` | a local database in `.local/db` (first, and leave it open) |
+| `npm run dev` | the API on :3000 and the dashboard on http://localhost:5173 |
+| `npm run phone` | the mobile app: scan the code with Expo Go (SDK 58), phone and computer on the same network |
 
-```bash
-DEMO_PASSWORD=choose-one npm run seed:demo -w @fitsync/database
-```
-
-**Mobile app**
-
-```bash
-cd apps/mobile
-npx expo start
-```
-
-Scan the code with Expo Go (SDK 58), with the phone and the computer on the same network.
+`npm run db:demo` adds a coach, four athletes and six weeks of training. Without an email account in `.env`, the verification codes are printed in the terminal.
 
 **Your database is from before the migrations?** Mark the first one as done, then run the rest:
 
