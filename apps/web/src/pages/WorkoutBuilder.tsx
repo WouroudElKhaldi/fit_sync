@@ -1,3 +1,4 @@
+import { startWeight, type Library, type LibraryItem } from '@fitsync/shared-types';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ExerciseEditor, { type ExerciseRow } from '../components/ExerciseEditor';
@@ -6,8 +7,9 @@ import { Empty, Loading, PageHeader, Problem } from '../components/Page';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { toLocalInput } from '../lib/format';
-import type { Exercise, Person, Plan } from '../lib/types';
+import type { Person, Plan } from '../lib/types';
 import { useApi } from '../lib/useApi';
+import { useLibrary } from '../library/useLibrary';
 
 const tomorrow = () => {
   const date = new Date();
@@ -16,15 +18,19 @@ const tomorrow = () => {
   return date;
 };
 
-const newRow = (exercise: Exercise): ExerciseRow => ({
-  key: crypto.randomUUID(), exerciseId: exercise.id, name: exercise.name, rest: '90', notes: '',
-  sets: Array.from({ length: 3 }, () => ({ reps: '10', weight: '0' })),
-});
+const newRow = (exercise: LibraryItem, library: Library): ExerciseRow => {
+  const weight = String(startWeight(library.equipment.find((e) => e.id === exercise.equipmentId)?.weights ?? []));
+  const timed = exercise.measure === 'TIME';
+  return {
+    key: crypto.randomUUID(), exerciseId: exercise.id, name: exercise.name, timed, equipmentId: null, rest: timed ? '30' : '90', notes: '',
+    sets: Array.from({ length: 3 }, () => ({ reps: '10', weight, seconds: '30' })),
+  };
+};
 
 const rowsOf = (plan: Plan): ExerciseRow[] =>
   plan.exercises.map((e) => ({
-    key: crypto.randomUUID(), exerciseId: e.exerciseId, name: e.exercise.name, rest: String(e.restTimeSec ?? 60), notes: e.notes ?? '',
-    sets: e.sets.map((s) => ({ reps: String(s.expectedReps), weight: String(s.expectedWeight) })),
+    key: crypto.randomUUID(), exerciseId: e.exerciseId, name: e.exercise.name, timed: e.sets.some((s) => s.expectedSeconds), equipmentId: e.equipmentId, rest: String(e.restTimeSec ?? 60), notes: e.notes ?? '',
+    sets: e.sets.map((s) => ({ reps: String(s.expectedReps), weight: String(s.expectedWeight), seconds: String(s.expectedSeconds ?? 30) })),
   }));
 
 const WorkoutBuilder: React.FC = () => {
@@ -34,6 +40,7 @@ const WorkoutBuilder: React.FC = () => {
   const planId = params.get('planId');
   const coach = user?.role === 'TRAINER';
   const readOnly = user?.role === 'USER';
+  const { library, error: libraryError } = useLibrary();
   const plan = useApi<Plan>(planId ? `/workouts/plans/${planId}` : null);
   const people = useApi<Person[]>(readOnly ? null : coach ? '/trainers/clients' : '/users?role=USER');
 
@@ -82,10 +89,11 @@ const WorkoutBuilder: React.FC = () => {
     const details = { title, description: description || undefined, scheduledDate: new Date(date).toISOString(), clientId };
     const exercises = rows.map((row, orderIndex) => ({
       exerciseId: row.exerciseId,
+      equipmentId: row.equipmentId,
       orderIndex,
       restTimeSec: Number(row.rest) || 0,
       notes: row.notes || undefined,
-      sets: row.sets.map((s, setIndex) => ({ setIndex, expectedReps: Number(s.reps), expectedWeight: Number(s.weight) })),
+      sets: row.sets.map((s, setIndex) => ({ setIndex, expectedReps: row.timed ? 1 : Number(s.reps), expectedWeight: Number(s.weight), expectedSeconds: row.timed ? Number(s.seconds) : null })),
     }));
     try {
       if (mine && !asCopy) await api('PATCH', `/workouts/plans/${planId}`, started ? details : { ...details, exercises });
@@ -97,9 +105,9 @@ const WorkoutBuilder: React.FC = () => {
     }
   };
 
-  const error = plan.error ?? people.error;
+  const error = plan.error ?? people.error ?? libraryError;
   if (error) return <Problem message={error} />;
-  if ((planId && !source) || (!readOnly && !people.data)) return <Loading />;
+  if (!library || (planId && !source) || (!readOnly && !people.data)) return <Loading />;
 
   let note: string | undefined;
   if (started) note = 'Your client already started this one, so its exercises are fixed. You can save it as a new workout.';
@@ -113,7 +121,7 @@ const WorkoutBuilder: React.FC = () => {
       </PageHeader>
       {problem && <div className="mb-4"><Problem message={problem} /></div>}
 
-      <div className={`grid items-start gap-6 ${locked ? '' : 'lg:grid-cols-[1fr_20rem]'}`}>
+      <div className={`grid items-start gap-6 ${locked ? '' : 'lg:grid-cols-[minmax(0,1fr)_23rem]'}`}>
         <div className="flex min-w-0 flex-col gap-4">
           <fieldset disabled={readOnly} className="card grid gap-4 sm:grid-cols-2">
             <label className="label sm:col-span-2">Name<input className="field" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Lower body" required /></label>
@@ -135,6 +143,7 @@ const WorkoutBuilder: React.FC = () => {
               {rows.map((row, i) => (
                 <ExerciseEditor
                   key={row.key}
+                  library={library}
                   row={row}
                   first={i === 0}
                   last={i === rows.length - 1}
@@ -151,7 +160,7 @@ const WorkoutBuilder: React.FC = () => {
         </div>
         {!locked && (
           <div className="lg:sticky lg:top-22">
-            <ExercisePicker onPick={(exercise) => setRows((all) => [...all, newRow(exercise)])} />
+            <ExercisePicker library={library} onPick={(exercise) => setRows((all) => [...all, newRow(exercise, library)])} />
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import Analysis from '../analysis/Analysis';
 import Avatar from '../components/Avatar';
 import NotificationModal from '../components/NotificationModal';
 import { Empty, Loading, PageHeader, Problem } from '../components/Page';
@@ -31,6 +32,7 @@ const ClientDetails: React.FC = () => {
   const progress = useApi<Progress>(`/trainers/clients/${id}/progress`);
   const records = useApi<RecordItem[]>(`/biometrics/${id}/prs`);
   const [ending, setEnding] = useState(false);
+  const [tab, setTab] = useState<'overview' | 'analysis'>('overview');
   const [problem, setProblem] = useState('');
 
   if (progress.error) return <Problem message={progress.error} onRetry={progress.reload} />;
@@ -57,14 +59,16 @@ const ClientDetails: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6 [&>header]:mb-0">
-      <PageHeader photo="deadlift" title={client.fullName} note={`${client.email} · with you since ${fullDate(client.becameTraineeAt)}`} lead={<Avatar name={client.fullName} large />}>
+      <PageHeader photo="deadlift" title={client.fullName} note={`${client.email} · with you since ${fullDate(client.becameTraineeAt)}`} lead={<Avatar name={client.fullName} large />} stats={[{ value: trainingSessions.length, label: 'workouts done' }, { value: Math.round(trainingSessions.reduce((n, s) => n + s.totalVolume, 0) / 100) / 10, digits: 1, unit: 't', label: 'lifted' }, { value: futureWorkouts.length, label: 'coming up' }]}>
         {user?.role === 'TRAINER' && <button type="button" className="btn-secondary" onClick={() => setEnding(true)}>End coaching</button>}
         <Link to={`/workout-builder?clientId=${client.id}`} className="btn-primary"><span className="material-symbols-outlined" aria-hidden>add</span>Plan a workout</Link>
       </PageHeader>
       {problem && <Problem message={problem} />}
+      <div role="tablist" aria-label="Client" className="flex gap-2">{(['overview', 'analysis'] as const).map((name) => <button key={name} type="button" role="tab" aria-selected={tab === name} className="choice capitalize" onClick={() => setTab(name)}>{name}</button>)}</div>
+      {tab === 'analysis' && <Analysis userId={client.id} />}
       {client.bio && <p className="max-w-prose">{client.bio}</p>}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[3fr_2fr]">
+      <div className={`grid items-start gap-6 xl:grid-cols-[3fr_2fr] ${tab === 'overview' ? '' : 'hidden'}`}>
         <div className="flex min-w-0 flex-col gap-6">
           <Section title="Body weight">
             {body.length > 1 ? (

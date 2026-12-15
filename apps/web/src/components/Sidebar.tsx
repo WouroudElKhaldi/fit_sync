@@ -26,8 +26,9 @@ const MENU: { heading: string; items: { icon: string; label: string; path: strin
     items: [
       { icon: 'calendar_month', label: 'Planner', path: '/planner' },
       { icon: 'assignment', label: 'Workouts', path: '/workouts' },
-      { icon: 'exercise', label: 'Exercises', path: '/exercises', roles: ['ADMIN'] },
-      { icon: 'fitness_center', label: 'Equipment', path: '/equipment', roles: ['ADMIN'] },
+      { icon: 'menu_book', label: 'Library', path: '/library' },
+      { icon: 'exercise', label: 'Edit exercises', path: '/exercises', roles: ['ADMIN'] },
+      { icon: 'fitness_center', label: 'Edit equipment', path: '/equipment', roles: ['ADMIN'] },
     ],
   },
   {

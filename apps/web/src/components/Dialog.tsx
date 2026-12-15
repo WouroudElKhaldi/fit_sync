@@ -14,7 +14,7 @@ const Dialog: React.FC<DialogProps> = ({ title, onClose, children, width = 'max-
 
   useEffect(() => {
     const dialog = ref.current;
-    dialog?.showModal();
+    if (!dialog?.open) dialog?.showModal();
     return () => dialog?.close();
   }, []);
 

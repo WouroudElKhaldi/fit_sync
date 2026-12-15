@@ -4,7 +4,7 @@ import Avatar from '../components/Avatar';
 import { Empty, Loading, PageHeader, Problem } from '../components/Page';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
-import { count, kg, shortDate } from '../lib/format';
+import { clock, count, kg, shortDate } from '../lib/format';
 import type { LoggedSet, Session } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
@@ -29,8 +29,9 @@ const SetResult: React.FC<{ set: LoggedSet }> = ({ set }) => {
   const color = less ? 'text-tertiary' : done ? '' : 'text-on-surface-variant';
   return (
     <tr className="border-t border-outline-variant">
-      <td className="py-2 pr-4">{`${set.expectedReps} × ${set.expectedWeight} kg`}</td>
-      <td className={`py-2 font-semibold ${color}`}>{done ? `${reps} × ${weight} kg` : 'Not done'}</td>
+      <td className="py-2 pr-4">{set.expectedSeconds ? clock(set.expectedSeconds) : `${set.expectedReps} × ${set.expectedWeight} kg`}</td>
+      <td className={`py-2 pr-4 font-semibold ${color}`}>{done ? (set.expectedSeconds ? clock(set.durationSec ?? set.expectedSeconds) : `${reps} × ${weight} kg`) : 'Not done'}</td>
+      <td className="py-2 tabular-nums text-on-surface-variant">{done && set.durationSec ? clock(set.durationSec) : ''}</td>
     </tr>
   );
 };
@@ -71,7 +72,7 @@ const Review: React.FC<{ session: Session; onSaved: (next: Partial<Session>) => 
         {byExercise(session.loggedSets).map((group) => (
           <table key={group.id} className="w-full self-start text-left">
             <caption className="pb-2 text-left font-semibold">{group.name}</caption>
-            <thead className="text-xs text-on-surface-variant"><tr><th className="pb-1 font-medium">Planned</th><th className="pb-1 font-medium">Done</th></tr></thead>
+            <thead className="text-xs text-on-surface-variant"><tr><th className="pb-1 font-medium">Planned</th><th className="pb-1 font-medium">Done</th><th className="pb-1 font-medium">Time</th></tr></thead>
             <tbody>{group.sets.map((set) => <SetResult key={set.id} set={set} />)}</tbody>
           </table>
         ))}

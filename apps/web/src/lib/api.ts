@@ -1,6 +1,9 @@
 export const API_URL: string =
   import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
+/** Our own photos have no server in their address. */
+export const mediaUrl = (url: string) => (url.startsWith('/') ? API_URL + url : url);
+
 export const TOKEN_KEY = 'fitsync_token';
 export const USER_KEY = 'fitsync_user';
 /** Fired when the server no longer accepts our token, so the app can go back to the sign-in page. */

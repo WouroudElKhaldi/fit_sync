@@ -12,3 +12,5 @@ export const PHOTOS = {
 } as const;
 
 export type PhotoName = keyof typeof PHOTOS;
+/** Every header shows a woman and a man. */
+export const PARTNER: Record<PhotoName, PhotoName> = { curls: 'squat', rack: 'deadlift', deadlift: 'rack', squat: 'curls' };

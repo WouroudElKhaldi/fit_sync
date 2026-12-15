@@ -12,3 +12,4 @@ export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n ===
 /** The value a <input type="datetime-local"> needs, in the visitor's own time zone. */
 export const toLocalInput = (date: Date) =>
   new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;

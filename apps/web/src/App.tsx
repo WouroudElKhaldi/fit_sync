@@ -9,6 +9,7 @@ import ClientsList from './pages/ClientsList';
 import ClientDetails from './pages/ClientDetails';
 import WorkoutManagement from './pages/WorkoutManagement';
 import WorkoutBuilder from './pages/WorkoutBuilder';
+import LibraryPage from './pages/LibraryPage';
 import ExerciseManagement from './pages/ExerciseManagement';
 import EquipmentManagement from './pages/EquipmentManagement';
 import SessionReview from './pages/SessionReview';
@@ -62,6 +63,7 @@ function NavigationWrapper() {
         <Route path="/planner" element={<WorkoutPlanner />} />
         <Route path="/workouts" element={<WorkoutManagement />} />
         <Route path="/workout-builder" element={<WorkoutBuilder />} />
+        <Route path="/library" element={<LibraryPage />} />
         <Route path="/exercises" element={<ExerciseManagement />} />
         <Route path="/equipment" element={<EquipmentManagement />} />
         <Route path="/session-review" element={<SessionReview />} />

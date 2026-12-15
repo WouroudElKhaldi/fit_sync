@@ -155,7 +155,7 @@ const CoachOverview: React.FC<{ userId: string }> = ({ userId }) => {
         <StatCard label="Workouts made" value={stats.data.workoutsThisWeek} note="in 7 days" icon="assignment" route="/workouts" />
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[3fr_2fr]">
         <section className="card min-w-0" aria-labelledby="volume">
           <h2 id="volume">Weight lifted by your clients</h2>
           <p className="mb-5 mt-1 text-on-surface-variant">Every finished set, weight times repetitions</p>

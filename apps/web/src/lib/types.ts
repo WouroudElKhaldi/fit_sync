@@ -1,9 +1,10 @@
 export interface Person { id: string; fullName: string; email: string }
 
-export interface PlanSet { setIndex: number; expectedReps: number; expectedWeight: number }
+export interface PlanSet { setIndex: number; expectedReps: number; expectedWeight: number; expectedSeconds: number | null }
 export interface PlanExercise {
   id: string;
   exerciseId: string;
+  equipmentId: string | null;
   restTimeSec: number | null;
   notes: string | null;
   exercise: { name: string };
@@ -36,6 +37,8 @@ export interface LoggedSet extends PlanSet {
   id: string;
   actualReps: number | null;
   actualWeight: number | null;
+  durationSec: number | null;
+  restSec: number | null;
   status: 'PENDING' | 'COMPLETED' | 'MODIFIED' | 'SKIPPED';
   workoutExercise: { id: string; orderIndex: number; exercise: { name: string } };
 }

@@ -1,5 +1,8 @@
 import React from 'react';
-import { PHOTOS, type PhotoName } from '../lib/photos';
+import { PARTNER, PHOTOS, type PhotoName } from '../lib/photos';
+import CountUp from './CountUp';
+
+export interface Score { value: number; label: string; digits?: number; unit?: string }
 
 interface PageHeaderProps {
   title: string;
@@ -9,23 +12,35 @@ interface PageHeaderProps {
   lead?: React.ReactNode;
   /** Lower, for pages where you need the space */
   compact?: boolean;
+  /** The scoreboard under the title */
+  stats?: Score[];
   children?: React.ReactNode;
 }
 
-/** The top of every page: gym floor, big wall lettering, people training. */
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, note, photo = 'deadlift', lead, compact, children }) => (
-  <header className={`floor relative mb-6 flex items-end overflow-hidden rounded-2xl p-5 sm:p-7 ${compact ? 'min-h-32' : 'min-h-44 sm:min-h-52'}`}>
-    <img src={PHOTOS[photo].src} alt="" className="page-photo" style={{ objectPosition: PHOTOS[photo].focus }} />
-    <div className="relative flex w-full flex-wrap items-end justify-between gap-x-6 gap-y-4">
+const Poster: React.FC<{ name: PhotoName; second?: boolean }> = ({ name, second }) => (
+  <span className={`poster ${second ? 'poster-second' : ''}`}><img src={PHOTOS[name].src} alt="" style={{ objectPosition: PHOTOS[name].focus }} /></span>
+);
+
+/** The top of every page: gym floor, two posters of people training, big wall lettering and a scoreboard. */
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, note, photo = 'deadlift', lead, compact, stats, children }) => (
+  <header className={`floor page-header ${compact ? 'page-header-compact' : ''}`}>
+    <span className="posters" aria-hidden><Poster name={photo} /><Poster name={PARTNER[photo]} second /></span>
+    <span className="wall-ghost" aria-hidden>{title}</span>
+    <div className="relative flex flex-1 flex-wrap items-end justify-between gap-x-6 gap-y-4 p-5 sm:p-7">
       <div className="flex min-w-0 items-center gap-4">
         {lead}
         <div className="min-w-0">
           <h1 className="wall">{title}</h1>
-          {note && <p className="mt-1.5 max-w-xl text-[0.9375rem] text-on-surface/85">{note}</p>}
+          {note && <p className="mt-1.5 max-w-xl text-[0.9375rem] text-on-surface/90">{note}</p>}
         </div>
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
+    {stats && stats.length > 0 && (
+      <dl className="scoreboard">
+        {stats.map((s) => <div key={s.label}><dd><CountUp value={s.value} digits={s.digits} />{s.unit && <small> {s.unit}</small>}</dd><dt>{s.label}</dt></div>)}
+      </dl>
+    )}
   </header>
 );
 
