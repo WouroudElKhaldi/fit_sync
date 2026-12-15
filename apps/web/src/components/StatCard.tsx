@@ -12,19 +12,23 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ label, value, note, icon, waiting, route }) => {
+  const look = `card flex min-h-32 flex-col justify-between overflow-hidden ${waiting ? '!border-transparent !bg-[#cdbfff] text-[#1f1a2b]' : ''}`;
+  const quiet = waiting ? 'text-[#1f1a2b]/80' : 'text-on-surface-variant';
   const body = (
     <>
-      <span className="flex items-center justify-between text-sm font-medium text-on-surface-variant">
+      <span className="flex items-center justify-between gap-2 font-semibold">
         {label}
-        <span className={`material-symbols-outlined ${waiting ? 'text-tertiary' : ''}`} aria-hidden>{icon}</span>
+        <span className={`material-symbols-outlined ${waiting ? '' : 'text-primary'}`} aria-hidden>{icon}</span>
       </span>
-      <span className={`figure mt-4 block ${waiting ? 'text-tertiary' : ''}`}>{value}</span>
-      {note && <span className="mt-2 block text-sm text-on-surface-variant">{note}</span>}
+      <span className="mt-3 flex flex-wrap items-end gap-x-3">
+        <span className="figure">{value}</span>
+        {note && <span className={`pb-1 text-sm leading-tight ${quiet}`}>{note}</span>}
+      </span>
     </>
   );
   return route
-    ? <Link to={route} className="card block transition-colors hover:border-outline">{body}</Link>
-    : <div className="card">{body}</div>;
+    ? <Link to={route} className={`${look} transition-transform duration-200 hover:-translate-y-0.5`}>{body}</Link>
+    : <div className={look}>{body}</div>;
 };
 
 export default StatCard;

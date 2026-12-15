@@ -107,7 +107,7 @@ const WorkoutBuilder: React.FC = () => {
 
   return (
     <form onSubmit={save}>
-      <PageHeader title={mine ? 'Edit workout' : readOnly ? title : 'New workout'} note={note}>
+      <PageHeader compact photo="deadlift" title={mine ? 'Edit workout' : readOnly ? title : 'New workout'} note={note}>
         {mine && <button type="submit" value="copy" disabled={saving} className="btn-secondary">Save as new</button>}
         {!readOnly && <button type="submit" value="save" disabled={saving} className="btn-primary">{saving ? 'Saving…' : mine ? 'Save changes' : 'Save workout'}</button>}
       </PageHeader>

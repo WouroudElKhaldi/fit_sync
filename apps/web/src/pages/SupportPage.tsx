@@ -28,7 +28,7 @@ const SupportPage: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="Support" note={`The answer comes to ${user?.email}`} />
+      <PageHeader photo="curls" title="Support" note={`The answer comes to ${user?.email}`} />
       <form onSubmit={send} className="card flex max-w-2xl flex-col gap-4">
         <label className="label">
           What is it about?
@@ -41,6 +41,9 @@ const SupportPage: React.FC = () => {
           {state === 'sent' && <span role="status" className="text-good">Sent. Thank you.</span>}
         </div>
       </form>
+      <p className="mt-6 max-w-2xl text-xs text-on-surface-variant">
+        Photos by Shixart1985 and Nenad Stojkovic, from <a className="underline" href="https://commons.wikimedia.org/wiki/Category:Photographs_by_Nenad_Stojkovic" target="_blank" rel="noreferrer">Wikimedia Commons</a>, <a className="underline" href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>, cropped.
+      </p>
     </>
   );
 };

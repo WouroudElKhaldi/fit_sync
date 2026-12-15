@@ -113,12 +113,12 @@ const Sidebar: React.FC = () => {
       <aside
         id="menu"
         inert={!isOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-outline-variant bg-surface-container-low transition-transform duration-200 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col floor transition-transform duration-200 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div className="flex items-center gap-3 px-5 pb-5 pt-6">
           <span className="brand-mark" aria-hidden><i /><i /><i /></span>
           <span>
-            <span className="block text-lg font-extrabold leading-tight tracking-tight">FitSync</span>
+            <span className="block text-2xl font-extrabold uppercase leading-none" style={{ fontStretch: '74%' }}>FitSync</span>
             <span className="block text-xs text-on-surface-variant">{WORKSPACE[user.role]} workspace</span>
           </span>
         </div>

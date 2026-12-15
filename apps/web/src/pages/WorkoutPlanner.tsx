@@ -61,7 +61,7 @@ const WorkoutPlanner: React.FC = () => {
   if (!data) return <Loading />;
   return (
     <>
-      <PageHeader title="Planner" note={`${dayAndMonth(start)} to ${dayAndMonth(days[6])} ${days[6].getFullYear()}`}>
+      <PageHeader compact photo="rack" title="Planner" note={`${dayAndMonth(start)} to ${dayAndMonth(days[6])} ${days[6].getFullYear()}`}>
         {coach && (
           <select aria-label="Client" className="field !w-auto" value={clientId} onChange={(e) => setClientId(e.target.value)}>
             <option value="">All clients</option>
@@ -69,8 +69,8 @@ const WorkoutPlanner: React.FC = () => {
           </select>
         )}
         <button type="button" className="btn-secondary" onClick={() => setStart(monday(new Date()))}>This week</button>
-        <button type="button" className="icon-button border border-outline-variant" aria-label="Week before" onClick={() => setStart(addDays(start, -7))}><span className="material-symbols-outlined" aria-hidden>chevron_left</span></button>
-        <button type="button" className="icon-button border border-outline-variant" aria-label="Week after" onClick={() => setStart(addDays(start, 7))}><span className="material-symbols-outlined" aria-hidden>chevron_right</span></button>
+        <button type="button" className="icon-button border border-outline-variant !bg-surface-container" aria-label="Week before" onClick={() => setStart(addDays(start, -7))}><span className="material-symbols-outlined" aria-hidden>chevron_left</span></button>
+        <button type="button" className="icon-button border border-outline-variant !bg-surface-container" aria-label="Week after" onClick={() => setStart(addDays(start, 7))}><span className="material-symbols-outlined" aria-hidden>chevron_right</span></button>
       </PageHeader>
       {problem && <div className="mb-4"><Problem message={problem} /></div>}
 

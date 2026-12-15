@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Avatar from '../components/Avatar';
 import NotificationModal from '../components/NotificationModal';
-import { Empty, Loading, Problem } from '../components/Page';
+import { Empty, Loading, PageHeader, Problem } from '../components/Page';
 import ProgressLine from '../components/ProgressLine';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
@@ -56,16 +56,11 @@ const ClientDetails: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <Avatar name={client.fullName} large />
-        <div className="min-w-0 flex-1 basis-60">
-          <h1>{client.fullName}</h1>
-          <p className="text-on-surface-variant">{client.email} · with you since {fullDate(client.becameTraineeAt)}</p>
-        </div>
+    <div className="flex flex-col gap-6 [&>header]:mb-0">
+      <PageHeader photo="deadlift" title={client.fullName} note={`${client.email} · with you since ${fullDate(client.becameTraineeAt)}`} lead={<Avatar name={client.fullName} large />}>
         {user?.role === 'TRAINER' && <button type="button" className="btn-secondary" onClick={() => setEnding(true)}>End coaching</button>}
         <Link to={`/workout-builder?clientId=${client.id}`} className="btn-primary"><span className="material-symbols-outlined" aria-hidden>add</span>Plan a workout</Link>
-      </div>
+      </PageHeader>
       {problem && <Problem message={problem} />}
       {client.bio && <p className="max-w-prose">{client.bio}</p>}
 

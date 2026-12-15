@@ -3,27 +3,27 @@
 
 /*
  * FitSync design system
- * Charcoal surfaces, one violet for "you can act here", bronze only for records and things that wait.
- * No glow, no blur: depth comes from surface steps and borders.
+ * A real gym: speckled rubber floor, big lettering on the wall, people training, plates on a bar.
+ * Soft lilac for "you can act here", bronze only for records and results below the plan.
  * Sizes: 12 px is the smallest text anywhere, 14 px is the default.
  */
 @theme {
   --color-primary: #b7a0ff;
   --color-on-primary: #1d1037;
-  --color-primary-container: #352860;
+  --color-primary-container: #34323b;
   --color-secondary: #c5c3c9;
   --color-secondary-container: #3b3a41;
   --color-tertiary: #e3a65c;
   --color-tertiary-container: #4a3214;
-  --color-background: #121214;
-  --color-on-background: #f2f1ef;
-  --color-surface: #121214;
+  --color-background: #151417;
+  --color-on-background: #f4f2f0;
+  --color-surface: #151417;
   --color-surface-bright: #35343b;
   --color-surface-dim: #0d0d0f;
-  --color-surface-container-low: #19191c;
-  --color-surface-container: #1e1e22;
-  --color-surface-container-high: #26262b;
-  --color-surface-container-highest: #303036;
+  --color-surface-container-low: #1e1d21;
+  --color-surface-container: #242328;
+  --color-surface-container-high: #2c2a31;
+  --color-surface-container-highest: #37353d;
   --color-on-surface: #f2f1ef;
   --color-on-surface-variant: #b3b0b8;
   --color-outline: #8a8790;
@@ -35,10 +35,10 @@
   --color-ivory: #f2f1ef;
 
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 12px;
-  --radius-2xl: 12px;
-  --radius-3xl: 16px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 20px;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -51,26 +51,26 @@
 }
 
 html.light {
-  --color-primary: #5f3dc4;
+  --color-primary: #7150d6;
   --color-on-primary: #ffffff;
-  --color-primary-container: #e8e1fb;
+  --color-primary-container: #ebe5ff;
   --color-secondary: #55525b;
   --color-secondary-container: #dddbe0;
   --color-tertiary: #8a5410;
   --color-tertiary-container: #f8e6cb;
-  --color-background: #f5f4f2;
+  --color-background: #f3f1f6;
   --color-on-background: #1b1a1e;
   --color-surface: #ffffff;
   --color-surface-bright: #ffffff;
   --color-surface-dim: #eae8e5;
   --color-surface-container-low: #ffffff;
   --color-surface-container: #faf9f8;
-  --color-surface-container-high: #efedea;
-  --color-surface-container-highest: #e4e2de;
+  --color-surface-container-high: #f0edf6;
+  --color-surface-container-highest: #e5e1ee;
   --color-on-surface: #1b1a1e;
   --color-on-surface-variant: #57545d;
   --color-outline: #75727b;
-  --color-outline-variant: #dcd9d5;
+  --color-outline-variant: #e0dce8;
   --color-error: #b3261e;
   --color-error-container: #fbe0dd;
   --color-on-error: #ffffff;
@@ -90,9 +90,8 @@ html.light {
     line-height: 1.5;
   }
   h1, h2, h3, h4 { @apply font-bold; line-height: 1.2; text-wrap: balance; }
-  /* Archivo gets wider for titles, like numbers painted on weight plates */
-  h1, .text-h1 { font-size: 1.75rem; font-stretch: 112%; letter-spacing: -0.02em; }
-  h2, .text-h2 { font-size: 1.25rem; font-stretch: 108%; letter-spacing: -0.01em; }
+  h1, .text-h1 { font-size: 1.75rem; letter-spacing: -0.02em; }
+  h2, .text-h2 { font-size: 1.1875rem; letter-spacing: -0.01em; }
   h3, .text-h3 { font-size: 1.0625rem; }
   button, select, summary, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -117,8 +116,8 @@ html.light {
   .icon-button { @apply inline-flex size-10 shrink-0 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface; }
 
   .nav-item { @apply flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface; }
-  .nav-item.active { @apply bg-primary-container font-semibold text-on-surface; }
-  .nav-item.active .material-symbols-outlined { color: var(--color-primary); font-variation-settings: "FILL" 1; }
+  .nav-item.active { @apply bg-primary font-bold text-on-primary; }
+  .nav-item.active .material-symbols-outlined { font-variation-settings: "FILL" 1; }
 
   .label { @apply flex flex-col gap-1.5 text-sm font-medium text-on-surface; }
   .field { @apply min-h-11 w-full rounded-md border border-outline-variant bg-surface px-3 py-2 text-sm font-normal text-on-surface outline-none placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/30; }
@@ -127,7 +126,36 @@ html.light {
   .dialog::backdrop { background: rgb(0 0 0 / 0.6); }
   .theme-popup-bg { @apply bg-surface-container text-on-surface; }
 
-  .figure { font-stretch: 116%; font-variant-numeric: tabular-nums; @apply text-3xl font-bold leading-none tracking-tight; }
+  /* The lettering on a gym wall, and the numbers on a plate */
+  .wall { font-size: clamp(2.25rem, 4.6vw, 3.75rem); font-weight: 800; font-stretch: 72%; line-height: 0.92; letter-spacing: -0.01em; text-transform: uppercase; overflow-wrap: anywhere; }
+  .figure { font-size: 3.25rem; font-weight: 800; font-stretch: 74%; line-height: 0.85; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+
+  /* Rubber floor. Always dark, so everything on it uses the dark colours in both themes. */
+  .floor {
+    --color-primary: #c3b1ff;
+    --color-on-primary: #1d1037;
+    --color-on-surface: #f7f5fb;
+    --color-on-surface-variant: #bcb8c6;
+    --color-surface: #1b1a1e;
+    --color-surface-container: #2a282f;
+    --color-surface-container-high: #35333b;
+    --color-outline-variant: #45424d;
+    --color-outline: #9c97a8;
+    color-scheme: dark;
+    color: var(--color-on-surface);
+    background: url("./assets/floor.svg") #1b1a1e;
+  }
+  .page-photo {
+    @apply pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover opacity-35 sm:w-[68%] sm:opacity-100;
+    filter: saturate(0.8) contrast(1.05) brightness(0.78);
+    mask-image: linear-gradient(to right, transparent 4%, rgb(0 0 0 / 0.55) 42%, #000 72%);
+  }
+
+  .barbell { @apply relative flex h-9 items-center gap-[3px] pl-5; }
+  .barbell::before { content: ""; @apply absolute inset-x-0 h-1.5 rounded-full; background: var(--color-outline-variant); }
+  .barbell::after { content: ""; @apply absolute left-3 h-4 w-1.5 rounded-sm; background: var(--color-outline); }
+  .plate { @apply relative inline-block rounded-[4px]; flex: 0 1 7.5%; min-width: 5px; max-width: 34px; height: 100%; background: #9a86dd; box-shadow: inset -2px 0 0 rgb(0 0 0 / 0.14); animation: load-plate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .plate-now { background: #c98a3c; }
   .pill { @apply inline-flex items-center gap-1 rounded-full bg-surface-container-highest px-2.5 py-0.5 text-xs font-semibold; }
   .pill-wait { @apply bg-tertiary-container text-tertiary; }
   .pill-good { background: color-mix(in srgb, var(--color-good) 16%, transparent); color: var(--color-good); }
@@ -146,6 +174,10 @@ html.light {
   overflow: hidden;
   user-select: none;
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+@keyframes load-plate {
+  from { opacity: 0; transform: translateX(18px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSidebar } from '../context/SidebarContext';
 import { api } from '../lib/api';
 import { useClickOutside } from '../lib/useClickOutside';
+import Avatar from './Avatar';
 
 interface SearchResults {
   users: { id: string; fullName: string; email: string; role: string }[];
@@ -138,9 +139,7 @@ const Header: React.FC = () => {
           </Link>
         )}
         <Notifications userId={user.id} />
-        <Link to="/profile" aria-label="Your profile" className="flex size-10 items-center justify-center rounded-full bg-primary-container text-sm font-bold">
-          {user.fullName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
-        </Link>
+        <Link to="/profile" aria-label="Your profile" className="rounded-full"><Avatar name={user.fullName} /></Link>
       </div>
     </header>
   );

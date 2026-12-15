@@ -215,7 +215,7 @@ const ClientsList: React.FC = () => {
   const admin = user.role === 'ADMIN';
   return (
     <>
-      <PageHeader title={admin ? 'People' : 'Clients'} note={admin ? 'Every account in FitSync' : undefined} />
+      <PageHeader photo="rack" title={admin ? 'People' : 'Clients'} note={admin ? 'Every account in FitSync' : 'Who trains with you, and when they were last here'} />
       {admin ? <AllAccounts userId={user.id} /> : <CoachClients userId={user.id} />}
     </>
   );

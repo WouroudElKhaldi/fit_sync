@@ -46,7 +46,9 @@ const WorkoutManagement: React.FC = () => {
 
   return (
     <>
-      <PageHeader title="Workouts" note={count(data.length, 'workout')} />
+      <PageHeader photo="deadlift" title="Workouts" note={`${count(data.length, 'workout')} planned and done`}>
+        {!athlete && <Link to="/workout-builder" className="btn-primary"><span className="material-symbols-outlined" aria-hidden>add</span>New workout</Link>}
+      </PageHeader>
       {problem && <div className="mb-4"><Problem message={problem} /></div>}
       {data.length ? (
         <section className="card !p-0">

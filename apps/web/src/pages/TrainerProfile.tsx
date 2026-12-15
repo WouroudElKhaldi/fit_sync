@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Avatar from '../components/Avatar';
-import { Empty, Loading, Problem } from '../components/Page';
+import { Empty, Loading, PageHeader, Problem } from '../components/Page';
 import TagInput from '../components/TagInput';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
@@ -91,6 +91,11 @@ const TrainerProfile: React.FC = () => {
   const profile = account.data?.trainerProfile ?? shared.data ?? null;
   const bio = profile?.bio || account.data?.bio;
 
+  const rating = profile && [
+    profile.reviewCount ? `Rated ${profile.rating} of 5 by ${count(profile.reviewCount, 'athlete')}` : 'No ratings yet',
+    profile.price !== null && `$${profile.price} a ${profile.priceUnit ?? 'session'}`,
+  ].filter(Boolean).join(' · ');
+
   const done = (saved?: UserDetails) => {
     setEditing(false);
     if (!saved) return;
@@ -101,26 +106,16 @@ const TrainerProfile: React.FC = () => {
   if (editing && account.data) {
     return (
       <>
-        <h1 className="mb-6">Edit profile</h1>
+        <PageHeader compact photo="rack" title="Edit profile" />
         <EditProfile person={account.data} onDone={done} />
       </>
     );
   }
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <Avatar name={name} large />
-        <div className="min-w-0 flex-1 basis-52">
-          <h1>{name}</h1>
-          {profile && (
-            <p className="text-on-surface-variant">
-              {profile.reviewCount ? `Rated ${profile.rating} of 5 by ${count(profile.reviewCount, 'athlete')}` : 'No ratings yet'}
-              {profile.price !== null && ` · $${profile.price} a ${profile.priceUnit ?? 'session'}`}
-            </p>
-          )}
-        </div>
+    <div className="flex flex-col gap-6 [&>header]:mb-0">
+      <PageHeader photo="rack" title={name} note={rating} lead={<Avatar name={name} large />}>
         {full && <button type="button" className="btn-primary" onClick={() => setEditing(true)}>Edit profile</button>}
-      </div>
+      </PageHeader>
       {profile && !profile.marketplaceActive && <p className="card">Hidden: athletes cannot find this profile in the app.</p>}
       <section className="card flex flex-col gap-6">
         {bio ? <p className="max-w-prose whitespace-pre-line">{bio}</p> : <Empty icon="edit_note" title="Nothing written yet">{own && 'A few words about you help people know who they talk to.'}</Empty>}

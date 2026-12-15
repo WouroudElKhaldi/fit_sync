@@ -126,7 +126,7 @@ const SessionReview: React.FC = () => {
   if (!data) return <Loading />;
   return (
     <>
-      <PageHeader title="Session review" note={waiting.length ? `${count(waiting.length, 'session')} waiting for your feedback` : 'Every session has feedback'}>
+      <PageHeader photo="squat" title="Session review" note={waiting.length ? `${count(waiting.length, 'session')} waiting for your feedback` : 'Every session has feedback'}>
         <select aria-label="Show" className="field !w-auto" value={show} onChange={(e) => setShow(e.target.value as typeof show)}>
           <option value="waiting">Waiting for feedback</option>
           <option value="all">All sessions</option>
@@ -137,7 +137,7 @@ const SessionReview: React.FC = () => {
           <ul className="card max-h-[70vh] divide-y divide-outline-variant overflow-y-auto !p-0 max-lg:max-h-64">
             {list.map((s) => (
               <li key={s.id}>
-                <button type="button" aria-current={s.id === open.id} onClick={() => setChosen(s.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-container-high aria-[current=true]:bg-primary-container">
+                <button type="button" aria-current={s.id === open.id} onClick={() => setChosen(s.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-container-high aria-[current=true]:bg-primary-container aria-[current=true]:shadow-[inset_4px_0_0_var(--color-primary)]">
                   <Avatar name={s.workoutPlan.client.fullName} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{s.workoutPlan.client.fullName}</span>

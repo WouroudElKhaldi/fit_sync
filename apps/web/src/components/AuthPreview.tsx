@@ -40,7 +40,7 @@ const AuthPreview: React.FC = () => (
         </ul>
       </section>
 
-      <section className="preview-card absolute -right-2 -top-10 hidden w-44 p-4 [animation-delay:120ms] xl:block">
+      <section className="preview-card absolute -right-2 top-6 hidden w-44 p-4 [animation-delay:120ms] xl:block">
         <span className="text-xs font-medium text-[#6b6674]">This week</span>
         <b className="block text-xl font-bold tracking-tight" style={{ fontStretch: '112%' }}>6.4 t lifted</b>
         <span className="mt-3 flex h-16 items-end gap-1.5">
