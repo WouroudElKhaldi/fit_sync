@@ -1,11 +1,13 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text as RNText, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text as RNText, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { initials } from '../lib/format';
+import { count, initials } from '../lib/format';
+import { useOffline, waiting } from '../lib/offline';
 import { FONT, INK, LILAC, onFloor, useTheme, type Colors } from '../theme';
+import { Enter, useCalm, useDrift } from './motion';
 
 export type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
 export const PHOTOS = {
@@ -14,6 +16,8 @@ export const PHOTOS = {
   deadlift: require('../../assets/photos/deadlift.jpg'),
   squat: require('../../assets/photos/squat.jpg'),
 } as const;
+/** Every header shows a woman and a man. */
+const PARTNER = { curls: 'squat', rack: 'deadlift', deadlift: 'rack', squat: 'curls' } as const;
 const FLOOR = require('../../assets/floor.png');
 const FILL = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const;
 
@@ -184,51 +188,116 @@ export const confirm = (title: string, message: string, yes: string) =>
   });
 
 // ─── Screens ─────────────────────────────────────────────
+const Poster: React.FC<{ photo: keyof typeof PHOTOS; time?: number; style: ViewStyle; from: { y: number } }> = ({ photo, time, style, from }) => {
+  const drift = useDrift(time);
+  return <Enter from={from} style={[{ overflow: 'hidden' }, style]}><Animated.Image source={PHOTOS[photo]} resizeMode="cover" style={[{ width: '100%', height: '100%' }, drift]} /></Enter>;
+};
+
+/** The rubber floor of the gym, with two posters on it when there is a photo. */
 export const Floor: React.FC<{ children?: React.ReactNode; style?: StyleProp<ViewStyle>; photo?: keyof typeof PHOTOS }> = ({ children, style, photo }) => (
   <View style={[{ backgroundColor: onFloor.background, overflow: 'hidden' }, style]}>
     <Image source={FLOOR} resizeMode="repeat" style={FILL} />
     {photo && (
-      <>
-        <Image source={PHOTOS[photo]} resizeMode="cover" style={FILL} />
-        <LinearGradient colors={['rgba(27,26,30,0.35)', 'rgba(27,26,30,0.3)', 'rgba(27,26,30,0.96)']} locations={[0, 0.35, 1]} style={FILL} />
-      </>
+      <View pointerEvents="none" style={FILL}>
+        <Poster photo={photo} from={{ y: -24 }} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '62%' }} />
+        <Poster photo={PARTNER[photo]} time={23_000} from={{ y: 24 }} style={{ position: 'absolute', right: 0, top: '20%', bottom: 0, width: '36%', borderTopLeftRadius: 18 }} />
+        <LinearGradient colors={['rgba(27,26,30,0.5)', 'rgba(27,26,30,0.12)', 'rgba(27,26,30,0.97)']} locations={[0, 0.4, 0.94]} style={FILL} />
+      </View>
     )}
     {children}
   </View>
 );
 
-interface ScreenProps {
+/** Counts up to its value. A screen reader hears only the value. */
+export const CountUp: React.FC<{ value: number; digits?: number; unit?: string; color?: string; size?: number }> = ({ value, digits = 0, unit, color = 'primary', size = 32 }) => {
+  const calm = useCalm();
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (calm) {
+      setShown(value);
+      return;
+    }
+    const start = Date.now();
+    const timer = setInterval(() => {
+      const t = Math.min(1, (Date.now() - start) / 800);
+      setShown(value * (1 - (1 - t) ** 4));
+      if (t === 1) clearInterval(timer);
+    }, 33);
+    return () => clearInterval(timer);
+  }, [value, calm]);
+  return <Text kind="figure" color={color} style={{ fontSize: size, lineHeight: size * 1.08 }} accessibilityLabel={`${value.toFixed(digits)} ${unit ?? ''}`}>{shown.toFixed(digits)}{unit ? ` ${unit}` : ''}</Text>;
+};
+
+export interface Score { value: number; label: string; digits?: number; unit?: string }
+const Scoreboard: React.FC<{ stats: Score[] }> = ({ stats }) => (
+  <View style={{ flexDirection: 'row', gap: 18, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+    {stats.map((s) => (
+      <View key={s.label} style={{ flex: 1 }}>
+        <CountUp value={s.value} digits={s.digits} unit={s.unit} color={LILAC} />
+        <Text kind="small" color={onFloor.quiet} numberOfLines={1}>{s.label}</Text>
+      </View>
+    ))}
+  </View>
+);
+
+/** Only there when it matters: no internet, or something still to send. */
+const ConnectionNote = () => {
+  const offline = useOffline();
+  const left = waiting(offline);
+  if (offline.online || !offline.owner) return null;
+  return (
+    <View accessibilityRole="alert" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingVertical: 10, backgroundColor: onFloor.bronze }}>
+      <Icon name="cloud-off" size={20} color={INK} />
+      <Text kind="small" color={INK} style={{ flex: 1, fontFamily: FONT.bold }}>{left ? `Offline. ${count(left, 'workout')} will be sent later.` : 'Offline. You can still train.'}</Text>
+    </View>
+  );
+};
+
+interface HeaderProps {
   title: string;
   note?: string;
+  /** The scoreboard under the title */
+  stats?: Score[];
   photo?: keyof typeof PHOTOS;
   /** A tall picture for the main screens, a low one everywhere else */
   tall?: boolean;
   back?: boolean;
   actions?: React.ReactNode;
+}
+export const ScreenHeader: React.FC<HeaderProps> = ({ title, note, stats, photo = 'deadlift', tall, back, actions }) => {
+  const { top } = useSafeAreaInsets();
+  const navigation = useNavigation();
+  return (
+    <Floor photo={photo} style={{ paddingTop: top + 8, minHeight: tall ? 310 : 196, paddingHorizontal: 18, paddingBottom: 16, justifyContent: 'space-between', borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, marginHorizontal: -8 }}>
+        {back ? <IconButton icon="arrow-back" label="Back" color={onFloor.text} background="rgba(20,19,23,0.45)" onPress={() => navigation.goBack()} /> : <View />}
+        <View style={{ flexDirection: 'row' }}>{actions}</View>
+      </View>
+      <Enter from={{ x: -24 }}>
+        <Text kind="wall" color={onFloor.text} accessibilityRole="header" numberOfLines={3}>{title}</Text>
+        {!!note && <Text color={onFloor.quiet} style={{ marginTop: 4 }}>{note}</Text>}
+        {stats && <Scoreboard stats={stats} />}
+      </Enter>
+    </Floor>
+  );
+};
+
+interface ScreenProps extends HeaderProps {
   children: React.ReactNode;
   refresh?: { refreshing: boolean; refresh: () => void };
   /** Stays at the bottom of the screen, under the thumb */
   footer?: React.ReactNode;
 }
-export const Screen: React.FC<ScreenProps> = ({ title, note, photo = 'deadlift', tall, back, actions, children, refresh, footer }) => {
+export const Screen: React.FC<ScreenProps> = ({ children, refresh, footer, ...header }) => {
   const { colors } = useTheme();
-  const { top, bottom } = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const { bottom } = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refresh && <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.refresh} tintColor={colors.primary} />} contentContainerStyle={{ paddingBottom: footer ? 24 : bottom + 32 }}>
-        <Floor photo={photo} style={{ paddingTop: top + 8, minHeight: tall ? 270 : 176, paddingHorizontal: 18, paddingBottom: 18, justifyContent: 'space-between', borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, marginHorizontal: -8 }}>
-            {back ? <IconButton icon="arrow-back" label="Back" color={onFloor.text} onPress={() => navigation.goBack()} /> : <View />}
-            <View style={{ flexDirection: 'row' }}>{actions}</View>
-          </View>
-          <View>
-            <Text kind="wall" color={onFloor.text} accessibilityRole="header" numberOfLines={3}>{title}</Text>
-            {!!note && <Text color={onFloor.quiet} style={{ marginTop: 4 }}>{note}</Text>}
-          </View>
-        </Floor>
-        <View style={{ padding: 18, gap: 22 }}>{children}</View>
+        <ScreenHeader {...header} />
+        <Enter style={{ padding: 18, gap: 22 }}>{children}</Enter>
       </ScrollView>
+      <ConnectionNote />
       {footer && <View style={{ padding: 14, paddingBottom: Math.max(bottom, 14), borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.background }}>{footer}</View>}
     </KeyboardAvoidingView>
   );

@@ -4,10 +4,13 @@ import { View } from 'react-native';
 import HeaderActions from '../account/HeaderActions';
 import { useUser } from '../lib/auth';
 import { count, day, dayInText, sameDay, startOfDay, time } from '../lib/format';
-import type { Analytics, PersonalRecord, Plan } from '../lib/types';
+import { discardDraft, discardPlan, useOffline } from '../lib/offline';
+import type { Analytics, PersonalRecord } from '../lib/types';
 import { useApi } from '../lib/useApi';
+import { usePlans } from '../lib/usePlans';
+import Figure from '../library/Figure';
 import { FONT, INK, LILAC } from '../theme';
-import { Button, Card, Empty, Loading, Problem, Screen, Section, Stars, Text } from '../ui';
+import { Button, Card, confirm, Empty, Loading, Problem, Screen, Section, Stars, Text } from '../ui';
 import { GoalBar } from '../ui/Barbell';
 import { byDate, PlanRow, stateOf } from './plans';
 
@@ -15,7 +18,8 @@ import { byDate, PlanRow, stateOf } from './plans';
 const TodayScreen: React.FC = () => {
   const user = useUser();
   const navigation = useNavigation();
-  const plans = useApi<Plan[]>(`/workouts/plans/client/${user.id}`);
+  const plans = usePlans();
+  const { drafts, plans: local } = useOffline();
   const analytics = useApi<Analytics>(`/workouts/plans/analytics/${user.id}`);
   const records = useApi<PersonalRecord[]>(`/biometrics/${user.id}/prs`);
 
@@ -28,15 +32,18 @@ const TodayScreen: React.FC = () => {
   const answered = [...all].reverse().find((p) => p.session?.trainerFeedback);
   const summary = analytics.data?.summary;
   const record = records.data?.[0];
+  const refused = [...Object.values(drafts).map((d) => ({ id: d.planId, title: d.title, problem: d.problem, drop: discardDraft })), ...Object.values(local).map((w) => ({ id: w.plan.id, title: w.plan.title, problem: w.problem, drop: discardPlan }))].filter((x) => x.problem);
   const refresh = () => void Promise.all([plans.refresh(), analytics.refresh(), records.refresh()]);
   const restNote = next[0] ? `Next one: ${next[0].title}, ${dayInText(next[0].scheduledDate!)}.` : 'Nothing is planned yet.';
 
   return (
-    <Screen tall photo="curls" title={`Hi, ${user.fullName.split(' ')[0]}`} note={new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })} actions={<HeaderActions />} refresh={{ refreshing: plans.refreshing, refresh }}>
+    <Screen tall photo="curls" title={`Hi, ${user.fullName.split(' ')[0]}`} note={new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })} stats={summary && [{ value: summary.totalSessionsThisWeek, label: 'this week' }, { value: all.filter((p) => stateOf(p) === 'done').length, label: 'workouts' }, { value: records.data?.length ?? 0, label: 'records' }]} actions={<HeaderActions />} refresh={{ refreshing: plans.refreshing, refresh }}>
       <Problem message={plans.error} onRetry={plans.reload} />
+      {refused.map((x) => <Card key={x.id} style={{ gap: 12 }}><Text color="danger">“{x.title}” could not be saved: {x.problem}</Text><Button look="plain" label="Throw it away" onPress={async () => { if (await confirm(`Throw “${x.title}” away?`, 'It only exists on this phone.', 'Throw away')) x.drop(x.id); }} /></Card>)}
       {!plans.data && !plans.error && <Loading />}
       {plans.data && now && (
         <Card style={{ backgroundColor: LILAC, borderWidth: 0, gap: 14 }}>
+          {now.exercises[0]?.exercise.move && <View pointerEvents="none" style={{ position: 'absolute', right: 4, top: 6, opacity: 0.5 }}><Figure move={now.exercises[0].exercise.move} equipment={now.exercises[0].exercise.equipment?.slug} height={120} /></View>}
           <View>
             <Text kind="small" color={INK} style={{ fontFamily: FONT.bold }}>{now.session ? 'You already started' : `Today at ${time(now.scheduledDate!)}`}</Text>
             <Text kind="wall" color={INK} style={{ marginTop: 6 }}>{now.title}</Text>
@@ -84,6 +91,7 @@ const TodayScreen: React.FC = () => {
           </Card>
         </Section>
       )}
+      {user.role === 'USER' && <Button look="plain" icon="sports" label="Coaches" onPress={() => navigation.navigate('FindCoach')} />}
     </Screen>
   );
 };

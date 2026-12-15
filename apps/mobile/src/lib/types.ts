@@ -15,8 +15,11 @@ export interface TrainingSet {
   setIndex: number;
   expectedReps: number;
   expectedWeight: number;
+  expectedSeconds: number | null;
   actualReps: number | null;
   actualWeight: number | null;
+  durationSec: number | null;
+  restSec: number | null;
   status: 'PENDING' | 'COMPLETED' | 'MODIFIED' | 'SKIPPED';
 }
 export interface PlanExercise {
@@ -25,7 +28,10 @@ export interface PlanExercise {
   orderIndex: number;
   restTimeSec: number | null;
   notes: string | null;
-  exercise: { name: string; steps?: string[] };
+  /** Only when it is done with something else than the exercise says */
+  equipmentId: string | null;
+  equipment?: { name: string } | null;
+  exercise: { name: string; move?: string | null; equipment?: { id: string; name: string; slug: string | null } | null };
   sets: TrainingSet[];
 }
 export interface PlanSession {
@@ -50,14 +56,20 @@ export interface Plan {
   session: PlanSession | null;
 }
 
-export interface LibraryExercise {
-  id: string;
-  name: string;
-  equipment: { name: string } | null;
-  muscles: { targetType: 'PRIMARY' | 'SECONDARY'; muscle: { name: string } }[];
-}
 export interface PersonalRecord { id: string; weight: number; reps: number | null; achievedAt: string; exercise: { id: string; name: string } }
 export interface Measurement { id: string; weight: number; bodyFat: number | null; loggedAt: string }
+export interface Analysis {
+  weeks: { endsAt: string; sessions: number; sets: number; volume: number; minutes: number }[];
+  streak: number;
+  total: { sessions: number; volume: number; minutes: number };
+  last28Days: { done: number; planned: number };
+  days: string[];
+  muscles: { id: string; name: string; setsPerWeek: number; before: number }[];
+  balance: { push: number; pull: number };
+  time: { set: number | null; rest: number | null; workout: number | null };
+  strength: { id: string; name: string; change: number; points: { at: string; best: number; weight: number; reps: number }[] }[];
+  advice: string[];
+}
 export interface Analytics {
   volumeData: { date: string; volume: number }[];
   summary: { weeklyTimeHours: number; totalSessionsThisWeek: number; weeklyGoalDays: number };

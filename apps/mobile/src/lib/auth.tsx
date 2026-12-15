@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, loadToken, saveToken, whenSignedOut } from './api';
+import { api, loadToken, saveToken, whenReached, whenSignedOut } from './api';
+import { closeOffline, openOffline, setOnline, watchConnection } from './offline';
+import { clearCache } from './store';
 import type { User } from './types';
 
 const USER_KEY = 'fitsync_user';
@@ -18,21 +20,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
 
-  const forget = useCallback(() => {
+  // Signed out by the server: workouts that were not sent yet stay here for the next sign-in.
+  const forget = useCallback((discard = false) => {
+    closeOffline(discard);
+    void clearCache();
     setUser(null);
     void saveToken(null);
     void AsyncStorage.removeItem(USER_KEY);
   }, []);
 
   useEffect(() => {
-    whenSignedOut(forget);
+    whenSignedOut(() => forget());
+    whenReached(setOnline);
     Promise.all([loadToken(), AsyncStorage.getItem(USER_KEY)])
       .then(([token, saved]) => {
         if (token && saved) setUser(JSON.parse(saved) as User);
       })
-      .catch(forget)
+      .catch(() => forget())
       .finally(() => setReady(true));
   }, [forget]);
+
+  const id = user?.id;
+  useEffect(() => {
+    if (!id) return;
+    void openOffline(id);
+    return watchConnection();
+  }, [id]);
 
   const keep = useCallback((next: User) => {
     setUser(next);
@@ -51,7 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signOut: () => {
         // The server needs the token, so it is told before we forget it.
         void api('POST', '/auth/logout').catch(() => null);
-        forget();
+        forget(true);
       },
       updateUser: (changes) => user && keep({ ...user, ...changes }),
     }),

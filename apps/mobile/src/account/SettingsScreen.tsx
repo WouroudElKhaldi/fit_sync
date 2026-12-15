@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { api } from '../lib/api';
 import { useAuth, useUser } from '../lib/auth';
+import { useOffline, waiting } from '../lib/offline';
 import type { User } from '../lib/types';
 import { useApi } from '../lib/useApi';
 import { useTheme } from '../theme';
@@ -13,6 +14,11 @@ const SettingsScreen: React.FC = () => {
   const { id } = useUser();
   const { signOut, updateUser } = useAuth();
   const { colors, toggle } = useTheme();
+  const unsent = waiting(useOffline());
+  const leave = async () => {
+    if (unsent && !(await confirm('Sign out now?', 'This phone still has training that was not sent. It will be lost. Go online first to keep it.', 'Sign out'))) return;
+    signOut();
+  };
   const { data, error, reload } = useApi<Account>(`/users/${id}`);
   const [form, setForm] = useState<{ fullName: string; bio: string; weeklyGoalDays: number } | null>(null);
   const [password, setPassword] = useState('');
@@ -74,7 +80,7 @@ const SettingsScreen: React.FC = () => {
       )}
       <View style={{ gap: 10 }}>
         <Button look="plain" icon={colors.isDark ? 'light-mode' : 'dark-mode'} label={colors.isDark ? 'Light theme' : 'Dark theme'} onPress={toggle} />
-        <Button look="plain" icon="logout" label="Sign out" onPress={signOut} />
+        <Button look="plain" icon="logout" label="Sign out" onPress={leave} />
         <Button look="danger" label="Delete account" onPress={remove} />
       </View>
       <Text kind="small" color="faint">Photos by Shixart1985 and Nenad Stojkovic, Wikimedia Commons, CC BY 2.0, cropped.</Text>

@@ -30,6 +30,14 @@ export const whenSignedOut = (callback: () => void) => {
   onSignedOut = callback;
 };
 
+let onReach: (reached: boolean) => void = () => {};
+/** Called after every request: did the server answer? */
+export const whenReached = (callback: (reached: boolean) => void) => {
+  onReach = callback;
+};
+/** Our own photos have no server in their address. */
+export const mediaUrl = (url: string) => (url.startsWith('/') ? API_URL + url : url);
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -53,10 +61,12 @@ export async function api<T = unknown>(method: 'GET' | 'POST' | 'PATCH' | 'DELET
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
+    onReach(false);
     throw new ApiError('The server cannot be reached. Check your connection.', 0);
   } finally {
     clearTimeout(timer);
   }
+  onReach(true);
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401 && used) onSignedOut();

@@ -16,6 +16,8 @@ import FindCoachScreen from './coaching/FindCoachScreen';
 import OverviewScreen from './coaching/OverviewScreen';
 import ReviewScreen from './coaching/ReviewScreen';
 import { useAuth, useUser } from './lib/auth';
+import ExerciseScreen from './library/ExerciseScreen';
+import LibraryScreen from './library/LibraryScreen';
 import { FONT, useTheme } from './theme';
 import BuilderScreen from './training/BuilderScreen';
 import PlanScreen from './training/PlanScreen';
@@ -36,7 +38,9 @@ export type Screens = {
   Tabs: { screen: string } | undefined;
   Workout: { planId: string };
   Train: { planId: string };
-  Summary: { sessionId: string };
+  Summary: { planId: string };
+  Exercise: { exerciseId: string };
+  FindCoach: undefined;
   Builder: { planId?: string; clientId?: string } | undefined;
   MyPlan: undefined;
   CoachProfile: { userId: string };
@@ -60,8 +64,8 @@ const Stack = createNativeStackNavigator<Screens>();
 const Tab = createBottomTabNavigator();
 
 type TabItem = [name: string, icon: IconName, component: React.ComponentType];
-const ATHLETE: TabItem[] = [['Today', 'bolt', TodayScreen], ['Plan', 'event-note', PlanScreen], ['Progress', 'show-chart', ProgressScreen], ['Coach', 'sports', FindCoachScreen], ['Chat', 'forum', ChatsScreen]];
-const COACH: TabItem[] = [['Overview', 'dashboard', OverviewScreen], ['Clients', 'groups', ClientsScreen], ['My training', 'fitness-center', TodayScreen], ['Chat', 'forum', ChatsScreen]];
+const ATHLETE: TabItem[] = [['Today', 'bolt', TodayScreen], ['Plan', 'event-note', PlanScreen], ['Progress', 'show-chart', ProgressScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
+const COACH: TabItem[] = [['Overview', 'dashboard', OverviewScreen], ['Clients', 'groups', ClientsScreen], ['My training', 'fitness-center', TodayScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
 
 const Tabs = () => {
   const { colors } = useTheme();
@@ -88,6 +92,8 @@ export const Navigation = () => {
             <Stack.Screen name="Train" component={TrainScreen} options={{ gestureEnabled: false }} />
             <Stack.Screen name="Summary" component={SummaryScreen} options={{ gestureEnabled: false, animation: 'fade' }} />
             <Stack.Screen name="Builder" component={BuilderScreen} />
+            <Stack.Screen name="Exercise" component={ExerciseScreen} />
+            <Stack.Screen name="FindCoach" component={FindCoachScreen} />
             <Stack.Screen name="MyPlan" component={PlanScreen} />
             <Stack.Screen name="CoachProfile" component={CoachScreen} />
             <Stack.Screen name="Client" component={ClientScreen} />

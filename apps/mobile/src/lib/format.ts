@@ -30,3 +30,7 @@ export function perWeek(points: { date: string; volume: number }[], weeks = 5): 
     return { volume, label: i === weeks - 1 ? 'This week' : new Date(end).toLocaleDateString([], { day: 'numeric', month: 'short' }) };
   });
 }
+export const hours = (minutes: number) => (minutes >= 600 ? `${Math.round(minutes / 60)} h` : `${Math.round(minutes)} min`);
+export const secondsSince = (moment: string) => Math.max(0, Math.min(21_600, Math.round((Date.now() - new Date(moment).getTime()) / 1000)));
+/** "8 × 60 kg", "8 reps" or "0:45" */
+export const setText = (reps: number, kg: number, seconds: number | null) => (seconds ? `${clock(seconds)}${kg ? ` with ${kg} kg` : ''}` : kg ? `${reps} × ${kg} kg` : `${reps} reps`);

@@ -1,10 +1,9 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { useUser } from '../lib/auth';
 import { day, startOfDay } from '../lib/format';
 import type { Plan } from '../lib/types';
-import { useApi } from '../lib/useApi';
+import { usePlans } from '../lib/usePlans';
 import { onFloor } from '../theme';
 import { Button, Card, Choice, Empty, IconButton, Loading, Problem, Screen, Text } from '../ui';
 import { byDate, PlanRow } from './plans';
@@ -13,10 +12,9 @@ const PAGE = 15;
 const labelOf = (plan?: Plan) => plan && (plan.scheduledDate ? day(plan.scheduledDate) : 'No date');
 
 const PlanScreen: React.FC = () => {
-  const user = useUser();
   const navigation = useNavigation();
   const route = useRoute();
-  const { data, error, reload, refreshing, refresh } = useApi<Plan[]>(`/workouts/plans/client/${user.id}`);
+  const { data, error, reload, refreshing, refresh } = usePlans();
   const [show, setShow] = useState('next');
   const [limit, setLimit] = useState(PAGE);
 

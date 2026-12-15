@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { api } from '../lib/api';
 import { useUser } from '../lib/auth';
-import { day, minutesBetween, time, weight } from '../lib/format';
-import type { Plan, TrainingSet } from '../lib/types';
-import { useApi } from '../lib/useApi';
+import { clock, day, minutesBetween, setText, time, weight } from '../lib/format';
+import { discardDraft, discardPlan } from '../lib/offline';
+import type { TrainingSet } from '../lib/types';
+import { usePlan } from '../lib/usePlans';
+import Figure from '../library/Figure';
 import type { Props } from '../navigation';
 import { FONT, onFloor } from '../theme';
 import { Button, Card, confirm, IconButton, Line, Loading, Problem, Screen, Section, Stars, Text } from '../ui';
@@ -19,8 +21,8 @@ const SetLine: React.FC<{ set: TrainingSet; number: number; finished: boolean }>
     <View style={{ gap: 10 }}>
       <Line />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text color="quiet">Set {number}</Text>
-        <Text color={skipped ? 'faint' : reps < set.expectedReps ? 'bronze' : 'text'} style={{ fontFamily: FONT.bold }}>{skipped ? 'Not done' : `${reps} × ${kg} kg`}</Text>
+        <Text color="quiet">Set {number}{finished && set.durationSec && !set.expectedSeconds ? `, ${clock(set.durationSec)}` : ''}</Text>
+        <Text color={skipped ? 'faint' : reps < set.expectedReps ? 'bronze' : 'text'} style={{ fontFamily: FONT.bold }}>{skipped ? 'Not done' : setText(reps, kg, set.expectedSeconds && (finished ? (set.durationSec ?? set.expectedSeconds) : set.expectedSeconds))}</Text>
       </View>
     </View>
   );
@@ -29,7 +31,7 @@ const SetLine: React.FC<{ set: TrainingSet; number: number; finished: boolean }>
 const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
   const user = useUser();
   const { planId } = route.params;
-  const { data: plan, error, reload } = useApi<Plan>(`/workouts/plans/${planId}`);
+  const { data: plan, error, reload, isLocal } = usePlan(planId);
   const [problem, setProblem] = useState<string | null>(null);
 
   if (!plan) return <Screen back title="Workout">{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</Screen>;
@@ -41,7 +43,9 @@ const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
   const remove = async () => {
     if (!(await confirm(`Delete “${plan.title}”?`, finished ? 'Your results are deleted too.' : 'It disappears from your plan.', 'Delete'))) return;
     try {
-      await api('DELETE', `/workouts/plans/${planId}`);
+      if (isLocal) discardPlan(planId);
+      else await api('DELETE', `/workouts/plans/${planId}`);
+      discardDraft(planId);
       navigation.goBack();
     } catch (e) {
       setProblem((e as Error).message);
@@ -49,7 +53,7 @@ const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
   };
   const actions = mayEdit && (
     <>
-      {!session && <IconButton icon="edit" label="Edit" color={onFloor.text} onPress={() => navigation.navigate('Builder', { planId })} />}
+      {!session && !isLocal && <IconButton icon="edit" label="Edit" color={onFloor.text} onPress={() => navigation.navigate('Builder', { planId })} />}
       <IconButton icon="delete-outline" label="Delete" color={onFloor.text} onPress={() => void remove()} />
     </>
   );
@@ -72,7 +76,13 @@ const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
       {!!plan.description && <Text color="quiet">{plan.description}</Text>}
       {plan.exercises.map((exercise) => (
         <Card key={exercise.id} style={{ gap: 10 }}>
-          <Text kind="heading">{exercise.exercise.name}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`How to do ${exercise.exercise.name}`} onPress={() => navigation.navigate('Exercise', { exerciseId: exercise.exerciseId })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text kind="heading">{exercise.exercise.name}</Text>
+              <Text kind="small" color="quiet">{exercise.equipment?.name ?? exercise.exercise.equipment?.name ?? 'No equipment'}</Text>
+            </View>
+            <Figure still move={exercise.exercise.move} equipment={exercise.exercise.equipment?.slug} height={72} />
+          </Pressable>
           {!!exercise.notes && <Text kind="small" color="quiet">{exercise.notes}</Text>}
           {exercise.sets.map((set, i) => <SetLine key={set.id} set={set} number={i + 1} finished={finished} />)}
         </Card>

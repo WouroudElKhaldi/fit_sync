@@ -2,24 +2,25 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { api } from '../lib/api';
 import { useUser } from '../lib/auth';
-import { day, perWeek } from '../lib/format';
-import type { Analytics, LibraryExercise, Measurement, PersonalRecord } from '../lib/types';
+import { day } from '../lib/format';
+import type { LibraryItem } from '@fitsync/shared-types';
+import type { Measurement, PersonalRecord } from '../lib/types';
 import { useApi } from '../lib/useApi';
-import { Button, Card, Empty, Field, Line, Loading, Problem, Screen, Section, Text } from '../ui';
-import { BarbellChart } from '../ui/Barbell';
+import { Button, Card, Choice, Empty, Field, Line, Loading, Problem, Screen, Section, Text } from '../ui';
+import Analysis from './Analysis';
 import ExercisePicker from './ExercisePicker';
 
 const number = (text: string) => Number(text.replace(',', '.'));
 
 const ProgressScreen: React.FC = () => {
   const { id } = useUser();
-  const analytics = useApi<Analytics>(`/workouts/plans/analytics/${id}`);
+  const [tab, setTab] = useState('training');
   const body = useApi<Measurement[]>(`/biometrics/${id}/history`);
   const records = useApi<PersonalRecord[]>(`/biometrics/${id}/prs`);
   const [form, setForm] = useState<'weight' | 'record' | null>(null);
   const [kg, setKg] = useState('');
   const [reps, setReps] = useState('1');
-  const [exercise, setExercise] = useState<LibraryExercise | null>(null);
+  const [exercise, setExercise] = useState<LibraryItem | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -49,22 +50,21 @@ const ProgressScreen: React.FC = () => {
     </>
   );
 
-  const refresh = () => void Promise.all([analytics.refresh(), body.refresh(), records.refresh()]);
-  const error = analytics.error ?? body.error ?? records.error;
-  const ready = analytics.data && body.data && records.data;
+  const refresh = () => void Promise.all([body.refresh(), records.refresh()]);
+  const error = body.error ?? records.error;
+  const ready = body.data && records.data;
   const latest = body.data?.[body.data.length - 1];
   const first = body.data?.[0];
   const change = latest && first ? Math.round((latest.weight - first.weight) * 10) / 10 : 0;
 
   return (
-    <Screen photo="rack" title="Progress" refresh={{ refreshing: analytics.refreshing, refresh }}>
-      <Problem message={error} onRetry={refresh} />
-      {!ready && !error && <Loading />}
-      {ready && (
+    <Screen photo="rack" title="Progress" refresh={{ refreshing: body.refreshing, refresh }}>
+      <Choice options={[{ value: 'training', label: 'Training' }, { value: 'body', label: 'Body and records' }]} value={tab} onChange={setTab} />
+      {tab === 'training' && <Analysis userId={id} />}
+      {tab === 'body' && <Problem message={error} onRetry={refresh} />}
+      {tab === 'body' && !ready && !error && <Loading />}
+      {tab === 'body' && ready && (
         <>
-          <Section title="Weight lifted">
-            <Card>{analytics.data!.volumeData.length ? <BarbellChart weeks={perWeek(analytics.data!.volumeData)} /> : <Empty icon="fitness-center" title="Nothing lifted yet" note="Finish a workout and the bar gets its first plates." />}</Card>
-          </Section>
           <Section title="Body weight" action={form ? undefined : { label: 'Add', onPress: () => open('weight') }}>
             {form === 'weight' && <Card style={{ gap: 12 }}><Field label="Weight today (kg)" value={kg} onChangeText={setKg} keyboardType="decimal-pad" autoFocus />{buttons}</Card>}
             <Card>

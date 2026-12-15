@@ -23,7 +23,7 @@ const FindCoachScreen: React.FC = () => {
   const mine = me.data?.trainer;
 
   return (
-    <Screen photo="squat" title={mine ? 'Your coach' : 'Find a coach'}>
+    <Screen back photo="squat" title={mine ? 'Your coach' : 'Find a coach'}>
       {mine && (
         <Card style={{ backgroundColor: LILAC, borderWidth: 0, gap: 14 }}>
           <View><Text kind="small" color={INK}>You train with</Text><Text kind="wall" color={INK} style={{ fontSize: 38, lineHeight: 38 }}>{mine.fullName}</Text></View>
