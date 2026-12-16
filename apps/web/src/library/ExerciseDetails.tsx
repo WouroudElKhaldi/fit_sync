@@ -11,7 +11,7 @@ const CreditLine: React.FC<{ what: string; credit: Credit }> = ({ what, credit }
 
 export const musclesOnMap = (library: Library, item: LibraryItem) => {
   const levels: Record<string, number> = {};
-  for (const [ids, level] of [[item.secondary, 0.3], [item.primary, 1]] as const) for (const id of ids) for (const part of library.muscles.find((m) => m.id === id)?.map ?? []) levels[part] = level;
+  for (const [ids, level] of [[item.secondary, 2], [item.primary, 4]] as const) for (const id of ids) for (const part of library.muscles.find((m) => m.id === id)?.map ?? []) levels[part] = level;
   return levels;
 };
 

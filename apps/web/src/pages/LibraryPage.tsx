@@ -50,7 +50,7 @@ const LibraryPage: React.FC = () => {
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {library.muscles.map((m) => (
             <li key={m.id} className="card flex gap-4">
-              <BodyMap levels={Object.fromEntries(m.map.map((part) => [part, 1]))} label={`Where the ${m.name.toLowerCase()} is`} side={sideOf(m.map)} className="h-60 shrink-0" />
+              <BodyMap levels={Object.fromEntries(m.map.map((part) => [part, 4]))} label={`Where the ${m.name.toLowerCase()} is`} side={sideOf(m.map)} className="h-60 shrink-0" />
               <div className="flex min-w-0 flex-col">
                 <h2>{m.name}</h2>
                 <p className="text-sm text-on-surface-variant">{m.latin}</p>
