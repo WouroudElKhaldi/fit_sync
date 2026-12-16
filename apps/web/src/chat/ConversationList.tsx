@@ -5,6 +5,7 @@ import type { Conversation } from './types';
 
 const when = (value: string) => {
   const date = new Date(value);
+  if (date.getTime() < 86_400_000) return '';
   return date.toDateString() === new Date().toDateString()
     ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : date.toLocaleDateString([], { day: 'numeric', month: 'short' });
@@ -33,7 +34,7 @@ const ConversationList: React.FC<Props> = ({ conversations, openId, waiting, onO
           <li key={chat.id}>
             <button type="button" aria-current={chat.id === openId} onClick={() => onOpen(chat)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-container-high aria-[current=true]:bg-primary-container aria-[current=true]:shadow-[inset_4px_0_0_var(--color-primary)]">
               <span className="relative">
-                <Avatar name={chat.name} />
+                <Avatar name={chat.name} photo={chat.avatar} />
                 {chat.isOnline && <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-surface-container-low bg-good" role="img" aria-label="Online" />}
               </span>
               <span className="min-w-0 flex-1">
@@ -42,8 +43,9 @@ const ConversationList: React.FC<Props> = ({ conversations, openId, waiting, onO
                   <span className="shrink-0 text-xs text-on-surface-variant">{when(chat.rawTime)}</span>
                 </span>
                 <span className="flex items-center justify-between gap-2">
-                  <span className={`truncate ${chat.unreadCount ? 'font-medium' : 'text-on-surface-variant'}`}>{chat.lastMessage}</span>
-                  {chat.unreadCount > 0 && <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-on-primary">{chat.unreadCount}</span>}
+                  <span className={`truncate ${chat.unreadCount ? 'font-medium' : 'text-on-surface-variant'}`}>{chat.hasMessages === false ? 'Say hello' : `${chat.mine ? 'You: ' : ''}${chat.lastMessage}`}</span>
+                  {chat.muted && <span className="material-symbols-outlined !text-[16px] text-on-surface-variant" role="img" aria-label="Muted">notifications_off</span>}
+                  {chat.unreadCount > 0 && <span className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold ${chat.muted ? 'bg-surface-container-high text-on-surface-variant' : 'bg-primary text-on-primary'}`}>{chat.unreadCount}</span>}
                 </span>
               </span>
             </button>

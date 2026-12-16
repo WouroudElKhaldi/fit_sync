@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import ConversationList from '../chat/ConversationList';
-import { GroupNameDialog, InviteDialog } from '../chat/GroupDialogs';
+import { GroupNameDialog, InviteDialog, MembersDialog } from '../chat/GroupDialogs';
 import PeopleDialog, { type PendingConnection, type PendingInvitation } from '../chat/PeopleDialog';
 import Thread from '../chat/Thread';
 import { belongsTo, type ChatMessage, type Conversation, type OpenChat } from '../chat/types';
@@ -11,7 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
 
-type Popup = 'people' | 'new-group' | 'rename' | 'invite' | 'clear' | 'block' | 'delete';
+type Popup = 'people' | 'new-group' | 'rename' | 'invite' | 'clear' | 'block' | 'delete' | 'members' | 'leave';
 
 const Messages: React.FC<{ userId: string; coach: boolean }> = ({ userId, coach }) => {
   const conversations = useApi<Conversation[]>(`/messages/conversations/${userId}`);
@@ -32,7 +32,7 @@ const Messages: React.FC<{ userId: string; coach: boolean }> = ({ userId, coach 
   }, [reloadChats, reloadConnections, reloadInvitations]);
 
   const markRead = useCallback(
-    (open: OpenChat) => (open.isGroup ? Promise.resolve() : api('PATCH', `/messages/read-all/${userId}`, { senderId: open.id })),
+    (open: OpenChat) => api('PATCH', `/messages/read-all/${userId}`, open.isGroup ? { groupId: open.id } : { senderId: open.id }),
     [userId],
   );
 
@@ -81,25 +81,29 @@ const Messages: React.FC<{ userId: string; coach: boolean }> = ({ userId, coach 
   if (conversations.error) return <Problem message={conversations.error} onRetry={reloadChats} />;
   if (!conversations.data) return <Loading />;
   const open = chat && { ...chat, ...conversations.data.find((c) => c.id === chat.id) };
+  const mute = () => void api('POST', '/messages/mute', { ...(open?.isGroup ? { groupId: open.id } : { otherUserId: open?.id }), on: !open?.muted }).then(reloadChats, (error: Error) => setProblem(error.message));
+  const remove = (message: ChatMessage) => void api('DELETE', `/messages/${message.id}`).then(() => { setMessages((all) => all?.filter((m) => m.id !== message.id) ?? null); reloadChats(); }, (error: Error) => setProblem(error.message));
   const actions = open
     ? [
+        ...(open.isGroup ? [{ label: 'Members', icon: 'groups', run: () => setPopup('members') }] : []),
         ...(open.isGroup ? [{ label: 'Invite people', icon: 'person_add', run: () => setPopup('invite') }] : []),
         ...(open.createdById === userId ? [{ label: 'Rename group', icon: 'edit', run: () => setPopup('rename') }] : []),
+        { label: open.muted ? 'Turn sound on' : 'Mute', icon: open.muted ? 'notifications' : 'notifications_off', run: mute },
         { label: 'Clear chat', icon: 'delete_sweep', run: () => setPopup('clear') },
         ...(open.isGroup ? [] : [{ label: 'Block', icon: 'block', danger: true, run: () => setPopup('block') }]),
-        ...(open.createdById === userId ? [{ label: 'Delete group', icon: 'delete', danger: true, run: () => setPopup('delete') }] : []),
+        ...(open.createdById === userId ? [{ label: 'Delete group', icon: 'delete', danger: true, run: () => setPopup('delete') }] : open.isGroup ? [{ label: 'Leave group', icon: 'logout', danger: true, run: () => setPopup('leave') }] : []),
       ]
     : [];
 
   return (
     <>
       {problem && <div className="mb-4"><Problem message={problem} /></div>}
-      <div className="grid h-[calc(100dvh-8rem)] min-h-96 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low lg:grid-cols-[21rem_1fr]">
+      <div className="grid h-[calc(100dvh-8rem)] min-h-96 overflow-hidden rounded-3xl border border-outline-variant bg-surface-container-low lg:grid-cols-[21rem_1fr]">
         <div className={`flex min-h-0 flex-col border-outline-variant lg:border-r ${open ? 'max-lg:hidden' : ''}`}>
           <ConversationList conversations={conversations.data} openId={open?.id} waiting={(connections.data?.length ?? 0) + (invitations.data?.length ?? 0)} onOpen={setChat} onPeople={() => setPopup('people')} onNewGroup={() => setPopup('new-group')} />
         </div>
         <div className={`flex min-h-0 min-w-0 flex-col ${open ? '' : 'max-lg:hidden'}`}>
-          {open ? <Thread chat={open} userId={userId} coach={coach} messages={messages} onBack={() => setChat(null)} onSent={add} actions={actions} /> : <div className="m-auto"><Empty icon="forum" title="Choose a chat" /></div>}
+          {open ? <Thread chat={open} userId={userId} coach={coach} messages={messages} onBack={() => setChat(null)} onSent={add} onDelete={remove} actions={actions} /> : <div className="m-auto"><Empty icon="forum" title="Choose a chat" /></div>}
         </div>
       </div>
 
@@ -119,10 +123,12 @@ const Messages: React.FC<{ userId: string; coach: boolean }> = ({ userId, coach 
           close();
         }} />
       )}
+      {open && popup === 'members' && <MembersDialog groupId={open.id} userId={userId} onClose={close} />}
       {open && popup === 'invite' && <InviteDialog groupId={open.id} userId={userId} onClose={close} />}
       {open && (
         <>
           <NotificationModal isOpen={popup === 'clear'} title="Clear this chat?" message="It becomes empty for you. The other side keeps their messages." confirmLabel="Clear chat" onCancel={close} onConfirm={() => finish(api('POST', '/messages/clear', open.isGroup ? { groupId: open.id } : { otherUserId: open.id }), false)} />
+          <NotificationModal isOpen={popup === 'leave'} type="danger" title={`Leave “${open.name}”?`} message="You have to be invited to come back." confirmLabel="Leave group" onCancel={close} onConfirm={() => finish(api('DELETE', `/messages/groups/${open.id}/members/${userId}`), true)} />
           <NotificationModal isOpen={popup === 'block'} type="danger" title={`Block ${open.name}?`} message="You can no longer write to each other." confirmLabel="Block" onCancel={close} onConfirm={() => finish(api('POST', `/messages/block/${open.id}`), true)} />
           <NotificationModal isOpen={popup === 'delete'} type="danger" title={`Delete “${open.name}”?`} message="The group and all its messages are deleted for everyone." confirmLabel="Delete group" onCancel={close} onConfirm={() => finish(api('DELETE', `/messages/groups/${open.id}`), true)} />
         </>
