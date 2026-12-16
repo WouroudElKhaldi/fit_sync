@@ -61,7 +61,7 @@
 
 /* Less to more, for the squares and the body map. Not in the theme: they are only used from code. */
 :root {
-  --body-off: #3b3844;
+  --body-off: #6c677d;
   --step-0: rgb(255 255 255 / 9%);
   --step-1: #4a3b80;
   --step-2: #7a62c4;

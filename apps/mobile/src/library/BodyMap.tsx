@@ -18,7 +18,7 @@ export const sideOf = (parts: string[]) => (parts.some((p) => BEHIND.includes(p)
 const BodyMap: React.FC<{ levels: Record<string, number>; label: string; height: number; side?: 'Front' | 'Back'; /** On a lilac block */ onTone?: boolean; /** On something that is always dark */ onDark?: boolean }> = ({ levels, label, height, side, onTone, onDark }) => {
   const { colors } = useTheme();
   const dark = onDark ?? colors.isDark;
-  const off = onTone ? 'rgba(31,26,43,0.22)' : onDark ? '#625a80' : dark ? '#3b3844' : '#d9d4e3';
+  const off = onTone ? 'rgba(31,26,43,0.22)' : onDark ? '#7b739a' : dark ? '#6c677d' : '#d9d4e3';
   const steps = STEP_COLORS[dark ? 'dark' : 'light'];
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ flexDirection: 'row', justifyContent: 'center', gap: 14 }}>

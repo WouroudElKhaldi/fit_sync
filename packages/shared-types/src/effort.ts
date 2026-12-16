@@ -89,7 +89,7 @@ export function daysOf(facts: DayFact[]): Map<string, Day> {
 }
 /** Nothing, then four steps. On a dark page more is lighter, on a light page more is deeper. */
 export const STEP_COLORS = {
-  dark: ['rgba(255,255,255,0.09)', '#4a3b80', '#7a62c4', '#b09af7', '#ece5ff'],
+  dark: ['rgba(255,255,255,0.12)', '#6a4fd0', '#9078f0', '#bba8ff', '#f0eaff'],
   light: ['rgba(96,74,170,0.12)', '#d3c5f7', '#a78bec', '#7650d8', '#40208f'],
 } as const;
 /** Only the part of each workout that trained one muscle. */
