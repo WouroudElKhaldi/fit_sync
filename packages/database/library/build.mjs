@@ -1,7 +1,7 @@
 // Builds exercises.json from two open collections. Run it again to update:
 //   node packages/database/library/build.mjs
 // Text: free-exercise-db (The Unlicense). Its photos are NOT used: their owner is unclear.
-// Pictures and videos: wger.de (CC0, CC BY, CC BY-SA), each kept with its author and license.
+// Videos: wger.de (CC0, CC BY, CC BY-SA), each kept with its author and license.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -75,6 +75,7 @@ function familyOf(name) {
 // First match wins. No match: no figure, because a wrong one is worse than none.
 const MOVES = [
   ['crunch', /crunch - hands/], ['jump', /stride jump/], ['step-up', /step-?up with/], ['plank', /quadriped|quadruped/],
+  ['sled-push', /sled push|prowler (sprint|push)/], ['jump-rope', /rope jump|jump(ing)? rope/], ['superman', /superman/], ['rowing-machine', /rowing, stationary/], ['bicycle-crunch', /air bike|bicycle crunch/], ['side-leg-raise', /hip abduction|leg abduction|side leg raise|fire hydrant/], ['leg-swing', /cable hip|one-legged cable kickback|hip extension with bands/], ['glute-kickback', /glute kickback|donkey kick/],
   [null, /swimming|halo|windmill|neck|external rotation|internal rotation|muscle[- ]up|sumo squat stretch|judo|iron cross/],
   ['mountain-climber', /mountain climber/], ['plank', /\bplank\b|side bridge|bird dog/], ['push-up', /push-?ups?\b|pushups?\b|\bburpees?\b/], ['dip', /\bdips?\b/], ['pull-up', /pull[- ]?ups?\b|chin[- ]?ups?\b|\bchins?\b/],
   ['upright-row', /upright/], ['kickback', /kickbacks?|bent[- ]over.*triceps/], ['pushdown', /push-?downs?|triceps.*(pulley|cable|rope)(?!.*(overhead|lying))|(cable|machine).*triceps(?!.*(overhead|lying))/],
@@ -89,7 +90,64 @@ const MOVES = [
   ['bench-press', /bench press|floor press|chest press|(decline|close-grip|smith|machine|chain|neck|pin) .*press|pin press|board press|svend|chest push/], ['russian-twist', /russian|twists?\b|wood ?chop/], ['side-bend', /side bends?/], ['back-extension', /hyperextensions?|back extensions?|superman/], ['rollout', /roll-?outs?|ab roller|ab wheel|fallout/], ['crunch', /crunch|sit-?ups?|situps?|curl-?ups?|cocoons?|otis/],
   ['run', /\brun(ning)?\b|sprints?|jogging|high knees|treadmill|skating|stairmaster|step mill|elliptical/], ['carry', /walk\b|carry|farmers|sled (push|drag)/], ['bike', /bicycling|\bbike\b/],
 ];
-const moveOf = (name, category) => (category === 'stretching' || /stretch|smr\b/i.test(name) ? null : (MOVES.find(([, pattern]) => pattern.test(name.toLowerCase()))?.[0] ?? null));
+const baseOf = (name, category) => (category === 'stretching' || /stretch|smr\b/i.test(name) ? null : (MOVES.find(([, pattern]) => pattern.test(name.toLowerCase()))?.[0] ?? null));
+/** Looked at one by one: the pattern above picks something that is not quite this exercise. */
+const CORRECTED = [
+  ['incline-rear-fly', /lying rear (delt|lateral)|incline bench reverse fly|head on bench/], ['push-up', /press-ups|russian push/], ['skullcrusher', /press to chin|cable (lying|incline) triceps/], ['overhead-extension', /cable rope overhead|triceps overhead|low cable triceps/],
+  ['seated-lateral-raise', /machine (side )?lateral raise/], ['hack-squat', /lying machine squat/], ['decline-crunch', /^incline crunch/], ['crunch', /legs on exercise ball/], ['inverted-row', /suspension trainer rows$|incline row - rings/], ['rear-fly', /bent over face pull/],
+  ['seated-curl', /concentration barbell/], ['cable-crunch', /kneeling cable crunch/], ['shrug', /calf-machine/], ['seated-calf-raise', /sitting calf/], ['straight-arm-pulldown', /high-pulley pullover/],
+  [null, /throw|slam|chest push|incline shoulder raise|front incline|standing cable chest|sled overhead back|nordic|incline pushdown|kneeling cable triceps|seated good|incline lateral raise|kneeling (jump )?squat|jumping jacks|pistol|one leg barbell|barbell hack|v-squat|chair squat|sissy|overhead (kettlebell )?squat|squat jerk|high box squat|side crunch|handstand|single-arm push|seated (flat bench leg|knee tuck|cable chest fly)|high pulley row|pullover\/row|standing concentration|behind the back wrist|wrist ro|dip machine|dip squat|floor dips|hip adduction|monster walk|over incline bench|turkish|side split|lateral lunge|lunge sprint|sledgehammer|plank to row|reverse hyperext|seated back ext|fallout|suspension chest fly|bodyweight flyes|raise and pullover|london|bench pulldown|dumbbell side squat|seated bent-over rear/],
+];
+/** The same movement on its own bench or machine, or sitting, kneeling, on one side. The name decides first, then what the steps say. */
+function moveOf(name, category, equipment, steps) {
+  const base = baseOf(name, category);
+  if (!base) return null;
+  const corrected = CORRECTED.find(([, pattern]) => pattern.test(name.toLowerCase()));
+  if (corrected) return corrected[0];
+  const n = name.toLowerCase();
+  const how = steps.slice(0, 3).join(' ').toLowerCase();
+  const is = (pattern) => pattern.test(n);
+  const incline = is(/incline/);
+  const decline = is(/decline/);
+  const floor = is(/floor/);
+  const seated = is(/seated|sitting/) || (!is(/standing/) && /\b(sit|seated|sitting)\b/.test(how.slice(0, 260)));
+  const one = is(/one[- ]?arm|single[- ]?arm|one hand/);
+  const machine = equipment === 'machine';
+  const pulled = equipment === 'cable';
+  const pick = {
+    squat: () => (is(/hack/) && machine ? 'hack-squat' : is(/split|bulgarian/) ? 'split-squat' : is(/front|zercher/) ? 'front-squat' : is(/goblet|plie/) || (['kettlebell', 'medicine-ball', 'plate'].includes(equipment) && !is(/overhead|pistol/)) ? 'goblet-squat' : is(/overhead|pistol|one[- ]leg|single[- ]leg|jump/) ? (is(/jump/) ? 'jump' : 'squat') : equipment === 'dumbbell' ? 'dumbbell-squat' : ['barbell', 'smith-machine', 'machine'].includes(equipment) ? 'squat' : 'air-squat'),
+    lunge: () => (is(/bulgarian|split squat/) && /bench|elevat|behind/.test(how) ? 'split-squat' : 'lunge'),
+    deadlift: () => (is(/stiff|romanian|straight/) ? 'stiff-deadlift' : 'deadlift'),
+    'leg-curl': () => (is(/seated/) ? 'seated-leg-curl' : is(/ball|standing|suspen|glute ham/) ? null : 'leg-curl'),
+    'calf-raise': () => (is(/seated/) ? 'seated-calf-raise' : is(/leg press|press machine/) ? 'leg-press' : is(/donkey/) ? null : 'calf-raise'),
+    'hip-thrust': () => (is(/thrust/) && !floor ? 'hip-thrust' : 'glute-bridge'),
+    'bench-press': () => (floor ? 'floor-press' : decline ? 'decline-press' : incline ? 'incline-press' : machine || (pulled && seated) || is(/chest press|svend/) ? (is(/svend/) ? null : 'chest-press') : 'bench-press'),
+    'incline-press': () => (machine || pulled ? 'chest-press' : 'incline-press'),
+    'overhead-press': () => (is(/floor/) ? 'floor-press' : is(/bench press/) ? 'bench-press' : seated || machine ? 'seated-press' : 'overhead-press'),
+    'push-up': () => (decline || is(/feet (elevated|on)/) ? 'decline-push-up' : incline ? 'incline-push-up' : 'push-up'),
+    dip: () => (is(/bench/) ? 'bench-dip' : 'dip'),
+    fly: () => (machine || is(/butterfly|pec deck/) ? 'pec-deck' : incline ? 'incline-fly' : pulled ? (is(/flat|lying|bench/) ? 'fly' : 'cable-crossover') : is(/decline/) ? 'fly' : 'fly'),
+    row: () => (equipment === 'cardio-machine' ? 'rowing-machine' : is(/inverted|suspended|bodyweight|body row/) ? 'inverted-row' : is(/renegade|plank/) ? null : incline || is(/lying|chest supported/) ? 'incline-row' : is(/high row/) && (machine || pulled) ? 'high-row' : is(/seated|low pulley/) || (pulled && seated) ? 'seated-row' : machine ? (is(/t-bar/) ? 'row' : 'high-row') : one && ['dumbbell', 'kettlebell'].includes(equipment) ? 'one-arm-row' : 'row'),
+    pulldown: () => (is(/straight[- ]arm|stiff/) ? 'straight-arm-pulldown' : 'pulldown'),
+    'rear-fly': () => (is(/face pull/) ? 'face-pull' : machine || is(/pull apart/) ? 'reverse-pec-deck' : 'rear-fly'),
+    'lateral-raise': () => (is(/lying/) ? null : seated ? 'seated-lateral-raise' : 'lateral-raise'),
+    kickback: () => (is(/glute|leg|hip/) ? (pulled ? 'leg-swing' : 'glute-kickback') : one || /knee.{0,40}bench|bench.{0,40}knee/.test(how) ? 'one-arm-kickback' : 'kickback'),
+    'overhead-extension': () => (is(/lying/) ? 'skullcrusher' : seated ? 'seated-extension' : 'overhead-extension'),
+    'preacher-curl': () => (is(/concentration/) ? 'concentration-curl' : 'preacher-curl'),
+    curl: () => (is(/leg|lying|drag/) ? (is(/drag/) ? 'curl' : null) : incline && !is(/prone|spider/) ? 'incline-curl' : is(/spider|prone/) ? null : is(/hammer|neutral/) && !seated ? 'hammer-curl' : machine ? 'preacher-curl' : seated ? 'seated-curl' : 'curl'),
+    plank: () => (is(/bird|quadri|quadru/) ? (is(/hip|glute/) ? 'glute-kickback' : 'bird-dog') : is(/side/) ? 'side-plank' : 'plank'),
+    'mountain-climber': () => 'mountain-climber',
+    crunch: () => (is(/bicycle|air bike|cross[- ]body|elbow to knee/) ? 'bicycle-crunch' : decline ? 'decline-crunch' : equipment === 'exercise-ball' || is(/\bball\b/) ? 'ball-crunch' : pulled || is(/rope crunch|cable/) ? (is(/standing|seated|reverse/) ? null : 'cable-crunch') : machine ? null : 'crunch'),
+    'russian-twist': () => (is(/chop/) || (pulled && !is(/russian|seated/)) ? 'wood-chop' : is(/torso|barbell|standing/) ? null : 'russian-twist'),
+    'back-extension': () => (is(/superman/) ? 'superman' : is(/no hyperext|without/) ? 'superman' : 'back-extension'),
+    'leg-raise': () => (is(/side|lateral|abduct/) ? 'side-leg-raise' : is(/hanging/) ? 'hanging-leg-raise' : 'leg-raise'),
+    run: () => (equipment === 'cardio-machine' || is(/treadmill/) ? (is(/stair|step mill|elliptical/) ? null : 'treadmill') : 'run'),
+    carry: () => (is(/sled push|prowler/) ? 'sled-push' : is(/treadmill/) ? 'treadmill' : is(/sled|drag|walking,/) ? null : 'carry'),
+    jump: () => (is(/rope jump|jump(ing)? rope|rope/) ? 'jump-rope' : 'jump'),
+    shrug: () => 'shrug',
+  }[base];
+  return pick ? pick() : base;
+}
 
 // ─── Pictures and videos, matched by name ────────────────
 const IGNORE = new Set(['the', 'a', 'with', 'on', 'in', 'of', 'to', 'and', 'medium', 'grip', 'version', 'exercise', 'standard', 'standing']);
@@ -110,7 +168,8 @@ for (const e of media) {
   illustrated.push({
     e, text, names, keys: names.map(keyOf), used: false,
     equipment: MEDIA_EQUIPMENT[e.equipment[0]?.id] ?? 'body-only',
-    media: { ...(image && { image: { url: image.image, small: image.thumbnails?.medium ?? image.image, ...credit(image, e) } }), ...(video && { video: { url: video.video, ...credit(video, e) } }) },
+    // Their pictures are drawings of mixed quality, so only the videos are used. A real photo or the moving figure does the rest.
+    media: { ...(video && { video: { url: video.video, ...credit(video, e) } }) },
   });
 }
 /** The same words, or the same words when the name of the equipment is left out and the equipment is the same. */
@@ -149,7 +208,7 @@ for (const e of source) {
     primary: e.primaryMuscles.map(muscle),
     secondary: e.secondaryMuscles.map(muscle).filter((m) => !e.primaryMuscles.map(muscle).includes(m)),
     steps,
-    move: moveOf(e.name, e.category),
+    move: moveOf(e.name, e.category, equipment, steps),
     ...mediaFor(e.name, equipment),
   });
 }
@@ -167,15 +226,15 @@ for (const m of illustrated) {
   exercises.push({
     slug, name, family: familyOf(name), category: m.e.category.name === 'Cardio' ? 'Cardio' : /stretch/i.test(name) ? 'Stretching' : 'Strength', level: null, force: null, mechanic: null,
     measure: HOLD.test(name) || /stretch/i.test(name) || m.e.category.name === 'Cardio' ? 'TIME' : 'REPS', equipment: named ?? m.equipment, needs: [], primary,
-    secondary: [...new Set(m.e.muscles_secondary.map((x) => MEDIA_MUSCLES[x.id]).filter((x) => x && !primary.includes(x)))], steps, move: moveOf(name, 'strength'),
+    secondary: [...new Set(m.e.muscles_secondary.map((x) => MEDIA_MUSCLES[x.id]).filter((x) => x && !primary.includes(x)))], steps, move: moveOf(name, 'strength', named ?? m.equipment, steps),
     ...m.media, text: credit(m.text, m.e),
   });
 }
-// Real photos, for the exercises they show. They go before the drawings.
+// Real photos, for the exercises they show.
 const credits = JSON.parse(fs.readFileSync(path.join(HERE, 'photos.json'), 'utf8'));
-const photo = (name) => ({ url: `/library-photos/${name}.jpg`, small: `/library-photos/${name}.jpg`, ...credits[name] });
+const photo = (name) => ({ url: `/library-photos/${name}.jpg`, small: `/library-photos/small/${name}.jpg`, ...credits[name] });
 for (const e of exercises) {
-  const rule = PHOTO_RULES.find(([, equipment, has, not]) => (!equipment || equipment === e.equipment) && has.test(e.name) && !not?.test(e.name) && (e.category !== 'Stretching' || e.equipment === 'foam-roll'));
+  const rule = PHOTO_RULES.find(([name, equipment, has, not]) => (!equipment || equipment === e.equipment) && has.test(e.name) && !not?.test(e.name) && (e.category !== 'Stretching' || e.equipment === 'foam-roll' || /stretch|glute|childs|toe/.test(name)));
   if (rule) e.image = photo(rule[0]);
 }
 const equipment = Object.fromEntries(Object.entries(EQUIPMENT).map(([slug, item]) => [slug, { ...item, ...(EQUIPMENT_PHOTOS[slug] && { image: photo(EQUIPMENT_PHOTOS[slug]) }) }]));
