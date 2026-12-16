@@ -1,31 +1,43 @@
+import { useIsFocused } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { FlatList, KeyboardAvoidingView, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { api } from '../lib/api';
+import { api, upload, type LocalFile } from '../lib/api';
 import { useUser } from '../lib/auth';
-import { day, sameDay, time } from '../lib/format';
-import type { ChatMessage } from '../lib/types';
+import { day, sameDay } from '../lib/format';
+import type { ChatMessage, Conversation, SentFile } from '../lib/types';
 import { useApi } from '../lib/useApi';
 import type { Props } from '../navigation';
-import { FONT, onFloor, useTheme } from '../theme';
-import { Avatar, confirm, Empty, Floor, Icon, IconButton, Loading, Problem, Text } from '../ui';
+import { FONT, useTheme } from '../theme';
+import { Avatar, confirm, Empty, IconButton, Loading, Problem, Text } from '../ui';
+import { Glass, Page } from '../ui/glass';
+import Menu, { type MenuItem } from '../ui/Menu';
+import Bubble from './Bubble';
+import Composer from './Composer';
 import { useLiveChat } from './useLiveChat';
+
+const BAR = 64;
+/** Written by the same person within five minutes */
+const together = (a: ChatMessage | undefined, b: ChatMessage | undefined) => !!a && !!b && a.senderId === b.senderId && Math.abs(new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) < 300_000;
 
 const ThreadScreen: React.FC<Props<'Thread'>> = ({ navigation, route }) => {
   const { id: userId } = useUser();
-  const { id, name, isGroup } = route.params;
+  const { id, name, isGroup, photo } = route.params;
   const { colors } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
+  const focused = useIsFocused();
   const { data, error, reload, setData } = useApi<ChatMessage[]>(isGroup ? `/messages/conversation/${userId}/group/${id}` : `/messages/conversation/${userId}?with=${id}`);
-  const [text, setText] = useState('');
-  const [sending, setSending] = useState(false);
+  const chats = useApi<Conversation[]>(`/messages/conversations/${userId}`);
+  const chat = chats.data?.find((c) => c.id === id);
+  const [foot, setFoot] = useState(80);
+  const [menu, setMenu] = useState(false);
+  const [held, setHeld] = useState<ChatMessage | null>(null);
   const [problem, setProblem] = useState('');
+  const target = isGroup ? { groupId: id } : { otherUserId: id };
 
   const add = useCallback((message: ChatMessage) => setData((all) => (all?.some((m) => m.id === message.id) ? all : [...(all ?? []), message])), [setData]);
-  const markRead = useCallback(() => {
-    if (!isGroup) void api('PATCH', `/messages/read-all/${userId}`, { senderId: id }).catch(() => null);
-  }, [isGroup, userId, id]);
+  const markRead = useCallback(() => void api('PATCH', `/messages/read-all/${userId}`, isGroup ? { groupId: id } : { senderId: id }).catch(() => null), [isGroup, userId, id]);
   useLiveChat(
     (message) => {
       const here = isGroup ? message.groupId === id : !message.groupId && (message.senderId === id || message.receiverId === id);
@@ -36,82 +48,79 @@ const ThreadScreen: React.FC<Props<'Thread'>> = ({ navigation, route }) => {
     () => void reload(),
   );
   const loaded = !!data;
-  React.useEffect(() => {
+  useEffect(() => {
     if (loaded) markRead();
   }, [loaded, markRead]);
   const newestFirst = useMemo(() => [...(data ?? [])].reverse(), [data]);
 
-  const send = async () => {
-    const content = text.trim();
-    if (!content || sending) return;
-    setSending(true);
+  const post = (message: { content: string; uploadId?: string }) => api<ChatMessage>('POST', `/messages/send/${userId}`, { [isGroup ? 'groupId' : 'receiverId']: id, ...message }).then(add);
+  const sendFile = async (file: LocalFile) => post({ content: '', uploadId: (await upload<SentFile>('/uploads', file)).id });
+  const attempt = async (work: () => Promise<unknown>) => {
     setProblem('');
     try {
-      add(await api<ChatMessage>('POST', `/messages/send/${userId}`, { [isGroup ? 'groupId' : 'receiverId']: id, content }));
-      setText('');
+      await work();
+      return true;
     } catch (failure) {
       setProblem((failure as Error).message);
-    } finally {
-      setSending(false);
+      return false;
     }
   };
-  const block = async () => {
-    if (!(await confirm(`Block ${name}?`, 'You can no longer write to each other.', 'Block'))) return;
-    try {
-      await api('POST', `/messages/block/${id}`);
-      navigation.goBack();
-    } catch (failure) {
-      setProblem((failure as Error).message);
-    }
-  };
+  const remove = (message: ChatMessage) => attempt(async () => { await api('DELETE', `/messages/${message.id}`); setData((all) => all?.filter((m) => m.id !== message.id) ?? null); });
+  // A window of the phone cannot open while the menu is still there.
+  const later = (work: () => Promise<unknown>) => () => setTimeout(() => void work(), 250);
+  const clear = later(async () => { if (await confirm('Clear this chat?', 'The messages go away for you. The others keep them.', 'Clear')) await attempt(async () => { await api('POST', '/messages/clear', target); await reload(); }); });
+  const block = later(async () => { if ((await confirm(`Block ${name}?`, 'You no longer see each other, and you cannot write to each other.', 'Block')) && (await attempt(() => api('POST', `/messages/block/${id}`)))) navigation.goBack(); });
+  const open = () => (isGroup ? navigation.navigate('Group', { groupId: id }) : navigation.navigate('Profile', { userId: id }));
+  const items: MenuItem[] = [
+    { label: isGroup ? 'See the group' : 'See profile', icon: isGroup ? 'groups' : 'person-outline', onPress: open },
+    { label: chat?.muted ? 'Turn sound on' : 'Mute', note: chat?.muted ? undefined : 'Messages still arrive, without a notification.', icon: chat?.muted ? 'notifications-none' : 'notifications-off', onPress: () => attempt(async () => { await api('POST', '/messages/mute', { ...target, on: !chat?.muted }); await chats.reload(); }) },
+    { label: 'Clear chat', icon: 'cleaning-services', onPress: clear },
+    ...(isGroup ? [] : [{ label: 'Block', icon: 'block' as const, danger: true, onPress: block }]),
+  ];
+  const status = isGroup ? (chat?.members ? `${chat.members} members` : 'Group') : chat?.isOnline ? 'Online' : '';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.background }}>
-      <StatusBar style="light" />
-      <Floor style={{ paddingTop: top + 8, paddingBottom: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <IconButton icon="arrow-back" label="Back" color={onFloor.text} onPress={() => navigation.goBack()} />
-        <Avatar name={name} size={42} />
-        <Text kind="heading" color={onFloor.text} numberOfLines={1} style={{ flex: 1 }}>{name}</Text>
-        {!isGroup && <IconButton icon="block" label="Block" color={onFloor.quiet} onPress={() => void block()} />}
-      </Floor>
-      {!data ? <View style={{ flex: 1, padding: 18 }}>{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</View> : !data.length ? <View style={{ flex: 1, justifyContent: 'center' }}><Empty icon="waving-hand" title="Say hello" /></View> : (
-        <FlatList
-          inverted
-          data={newestFirst}
-          keyExtractor={(message) => message.id}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 16, gap: 10 }}
-          renderItem={({ item, index }) => {
-            const own = item.senderId === userId;
-            const older = newestFirst[index + 1];
-            return (
-              <View>
-                {(!older || !sameDay(older.createdAt, item.createdAt)) && <Text kind="small" color="quiet" style={{ textAlign: 'center', marginVertical: 10 }}>{day(item.createdAt)}</Text>}
-                <View style={{ alignSelf: own ? 'flex-end' : 'flex-start', maxWidth: '82%' }}>
-                  {isGroup && !own && <Text kind="small" color="quiet">{item.sender.fullName}</Text>}
-                  <View style={{ borderRadius: 18, paddingHorizontal: 15, paddingVertical: 10, backgroundColor: own ? colors.primary : colors.card }}>
-                    <Text color={own ? colors.onPrimary : colors.text}>{item.content}</Text>
-                    {item.workoutPlan && (
-                      <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Workout', { planId: item.workoutPlan!.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
-                        <Icon name="assignment" color={own ? colors.onPrimary : colors.primary} />
-                        <Text kind="strong" color={own ? colors.onPrimary : colors.text}>{item.workoutPlan.title}</Text>
-                      </Pressable>
-                    )}
-                  </View>
-                  <Text kind="small" color="faint" style={{ textAlign: own ? 'right' : 'left', fontSize: 12 }}>{time(item.createdAt)}</Text>
-                </View>
-              </View>
-            );
-          }}
-        />
-      )}
-      <View style={{ padding: 10, paddingBottom: Math.max(bottom, 10), gap: 6, borderTopWidth: 1, borderColor: colors.border }}>
-        {!!problem && <Text kind="small" color="danger" accessibilityRole="alert">{problem}</Text>}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-          <TextInput accessibilityLabel={`Message to ${name}`} placeholder="Write a message" placeholderTextColor={colors.faint} value={text} onChangeText={setText} multiline maxLength={5000} submitBehavior={Platform.OS === 'web' ? 'submit' : 'newline'} onSubmitEditing={Platform.OS === 'web' ? send : undefined} style={{ flex: 1, minHeight: 50, maxHeight: 130, borderRadius: 25, paddingHorizontal: 18, paddingVertical: 13, backgroundColor: colors.card, color: colors.text, fontFamily: FONT.regular, fontSize: 16 }} />
-          <IconButton size={50} icon="send" label="Send" color={colors.onPrimary} background={colors.primary} disabled={!text.trim() || sending} onPress={() => void send()} />
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      {focused && <StatusBar style={colors.isDark ? 'light' : 'dark'} />}
+      <Page over={<>
+        <Glass round={BAR / 2} solid={colors.card} style={{ position: 'absolute', left: 10, right: 10, top: top + 6, height: BAR, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
+          <IconButton icon="arrow-back" label="Back" onPress={() => navigation.goBack()} />
+          <Pressable accessibilityRole="button" accessibilityLabel={`${name}, open`} onPress={open} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Avatar name={name} photo={photo ?? chat?.avatar} size={42} online={chat?.isOnline} />
+            <View style={{ flex: 1 }}><Text kind="strong" accessibilityRole="header" numberOfLines={1}>{name}</Text>{!!status && <Text kind="small" color={chat?.isOnline ? 'good' : 'quiet'} style={{ lineHeight: 17 }}>{status}</Text>}</View>
+          </Pressable>
+          {chat?.muted && <IconButton size={40} icon="notifications-off" label="Muted. Turn sound on" color={colors.quiet} onPress={() => void items[1].onPress()} />}
+          <IconButton icon="more-vert" label="More" onPress={() => setMenu(true)} />
+        </Glass>
+        <View pointerEvents="box-none" onLayout={(e) => setFoot(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+          <Glass round={34} solid={colors.card} style={{ margin: 10, marginBottom: Math.max(bottom, 10), padding: 8 }}>
+            <Composer label={`Message to ${name}`} placeholder="Message" max={5000} onSend={async (text) => { await post({ content: text }); return true; }} onFile={sendFile} above={problem ? <Text kind="small" color="danger" accessibilityRole="alert" style={{ paddingHorizontal: 12 }}>{problem}</Text> : undefined} />
+          </Glass>
         </View>
-      </View>
+      </>}>
+        {!data ? <View style={{ flex: 1, padding: 18, paddingTop: top + BAR + 30 }}>{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</View> : !data.length ? <View style={{ flex: 1, justifyContent: 'center' }}><Empty icon="waving-hand" title="Say hello" note={isGroup ? 'Everybody in the group can read it.' : undefined} /></View> : (
+          <FlatList
+            inverted
+            data={newestFirst}
+            keyExtractor={(message) => message.id}
+            keyboardShouldPersistTaps="handled"
+            // Upside down: the top padding is the room for the box you write in.
+            contentContainerStyle={{ paddingHorizontal: 14, paddingTop: foot + 4, paddingBottom: top + BAR + 20 }}
+            renderItem={({ item, index }) => {
+              const own = item.senderId === userId;
+              const [newer, older] = [newestFirst[index - 1], newestFirst[index + 1]];
+              return (
+                <View>
+                  {(!older || !sameDay(older.createdAt, item.createdAt)) && <View style={{ alignSelf: 'center', marginTop: 16, marginBottom: 4, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, backgroundColor: colors.raised }}><Text kind="small" color="quiet" style={{ fontFamily: FONT.bold, fontSize: 12, lineHeight: 16 }}>{day(item.createdAt)}</Text></View>}
+                  <Bubble message={item} own={own} group={isGroup} first={!together(older, item)} last={!together(item, newer)} onHold={own ? setHeld : undefined} />
+                </View>
+              );
+            }}
+          />
+        )}
+      </Page>
+      <Menu open={menu} title={name} items={items} onClose={() => setMenu(false)} />
+      <Menu open={!!held} onClose={() => setHeld(null)} items={held ? [{ label: 'Delete for everybody', icon: 'delete-outline', danger: true, onPress: () => remove(held) }] : []} />
     </KeyboardAvoidingView>
   );
 };
