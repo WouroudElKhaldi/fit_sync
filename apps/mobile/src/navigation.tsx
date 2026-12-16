@@ -1,9 +1,9 @@
-import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, type BottomTabBarProps, type BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useMemo, useState } from 'react';
+import { Animated, Pressable, useWindowDimensions, View } from 'react-native';
+import { useInsets } from './ui/insets';
 import NotificationsScreen from './account/NotificationsScreen';
 import SettingsScreen from './account/SettingsScreen';
 import { ForgotScreen, ResetScreen, SignInScreen, SignUpScreen, VerifyScreen } from './account/SignInScreens';
@@ -37,6 +37,7 @@ import TrainScreen from './training/TrainScreen';
 import WorkoutScreen from './training/WorkoutScreen';
 import { Icon, TAB_BAR, Text, type IconName } from './ui';
 import { Drop, Glass } from './ui/glass';
+import { useCalm } from './ui/motion';
 
 export interface OpenChat { id: string; name: string; isGroup?: boolean; photo?: string | null }
 export type Screens = {
@@ -89,7 +90,7 @@ const COACH: TabItem[] = [['Overview', 'dashboard', OverviewScreen], ['Clients',
 
 /** Floats over the page: glass that shows the page through, with a drop that glides to the chosen tab. */
 const TabBar: React.FC<BottomTabBarProps & { icons: Record<string, IconName> }> = ({ state, navigation, icons }) => {
-  const { bottom } = useSafeAreaInsets();
+  const { bottom } = useInsets();
   const { colors, glass } = useTheme();
   const [width, setWidth] = useState(0);
   const chosen = glass ? colors.text : INK;
@@ -117,11 +118,29 @@ const TabBar: React.FC<BottomTabBarProps & { icons: Record<string, IconName> }> 
   );
 };
 
+/** The whole page slides to the side the chosen tab is on, and the old one leaves on the other side. */
+const useSlide = (): BottomTabNavigationOptions => {
+  const { width } = useWindowDimensions();
+  const calm = useCalm();
+  return useMemo(() => (calm ? { animation: 'none' } : {
+    animation: 'shift',
+    transitionSpec: { animation: 'spring', config: { stiffness: 170, damping: 24, mass: 0.9, overshootClamping: true } },
+    sceneStyleInterpolator: ({ current: { progress } }) => ({
+      sceneStyle: {
+        overflow: 'hidden',
+        transform: [{ translateX: Animated.multiply(progress, width) }, { scale: progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.9, 1, 0.9] }) }],
+        borderRadius: progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [36, 0, 36] }),
+      },
+    }),
+  }), [calm, width]);
+};
+
 const Tabs = () => {
+  const slide = useSlide();
   const tabs = useUser().role === 'USER' ? ATHLETE : COACH;
   const icons = Object.fromEntries(tabs.map(([name, icon]) => [name, icon]));
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} icons={icons} />}>
+    <Tab.Navigator screenOptions={{ headerShown: false, ...slide }} tabBar={(props) => <TabBar {...props} icons={icons} />}>
       {tabs.map(([name, , component]) => <Tab.Screen key={name} name={name} component={component} />)}
     </Tab.Navigator>
   );
@@ -130,17 +149,21 @@ const Tabs = () => {
 export const Navigation = () => {
   const { user } = useAuth();
   const { colors } = useTheme();
+  const calm = useCalm();
+  // Going on: from the right, and the page before moves along. Making something new: from below, like a sheet.
+  const side = calm ? 'fade' : 'ios_from_right';
+  const below = { animation: calm ? 'fade' : 'slide_from_bottom' } as const;
   const base = colors.isDark ? DarkTheme : DefaultTheme;
   return (
     <NavigationContainer theme={{ ...base, colors: { ...base.colors, background: colors.background, primary: colors.primary, text: colors.text, card: colors.card, border: colors.border } }}>
-      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: side, contentStyle: { backgroundColor: colors.background } }}>
         {user ? (
           <>
-            <Stack.Screen name="Tabs" component={Tabs} />
+            <Stack.Screen name="Tabs" component={Tabs} options={{ animation: 'fade' }} />
             <Stack.Screen name="Workout" component={WorkoutScreen} />
-            <Stack.Screen name="Train" component={TrainScreen} options={{ gestureEnabled: false }} />
+            <Stack.Screen name="Train" component={TrainScreen} options={{ gestureEnabled: false, ...below }} />
             <Stack.Screen name="Summary" component={SummaryScreen} options={{ gestureEnabled: false, animation: 'fade' }} />
-            <Stack.Screen name="Builder" component={BuilderScreen} />
+            <Stack.Screen name="Builder" component={BuilderScreen} options={below} />
             <Stack.Screen name="Exercise" component={ExerciseScreen} />
             <Stack.Screen name="FindCoach" component={FindCoachScreen} />
             <Stack.Screen name="MyPlan" component={PlanScreen} />
@@ -148,21 +171,21 @@ export const Navigation = () => {
             <Stack.Screen name="Client" component={ClientScreen} />
             <Stack.Screen name="Review" component={ReviewScreen} />
             <Stack.Screen name="Thread" component={ThreadScreen} />
-            <Stack.Screen name="NewChat" component={NewChatScreen} />
+            <Stack.Screen name="NewChat" component={NewChatScreen} options={below} />
             <Stack.Screen name="Group" component={GroupScreen} />
             <Stack.Screen name="FindPeople" component={FindPeopleScreen} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
-            <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="EditProfile" component={EditProfileScreen} options={below} />
             <Stack.Screen name="PeopleList" component={PeopleListScreen} />
             <Stack.Screen name="Post" component={PostScreen} />
-            <Stack.Screen name="NewChallenge" component={NewChallengeScreen} />
+            <Stack.Screen name="NewChallenge" component={NewChallengeScreen} options={below} />
             <Stack.Screen name="Challenge" component={ChallengeScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="Notifications" component={NotificationsScreen} />
           </>
         ) : (
           <>
-            <Stack.Screen name="SignIn" component={SignInScreen} />
+            <Stack.Screen name="SignIn" component={SignInScreen} options={{ animation: 'fade' }} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
             <Stack.Screen name="Verify" component={VerifyScreen} />
             <Stack.Screen name="Forgot" component={ForgotScreen} />
