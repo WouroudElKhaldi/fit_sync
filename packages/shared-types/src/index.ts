@@ -3,6 +3,7 @@ export * from './movement';
 export * from './focus';
 export * from './body';
 export * from './library';
+export * from './effort';
 
 export enum Role {
   USER = 'USER',
@@ -65,6 +66,14 @@ export const UpdateUserSchema = z.object({
   weeklyGoalDays: z.coerce.number().int().min(0).max(7).optional(),
   weeklyGoalHours: z.coerce.number().min(0).max(168).optional(),
   weeklyGoalCalories: z.coerce.number().min(0).max(100000).optional(),
+  isPublic: z.boolean().optional(),
+  messagesFrom: z.enum(['EVERYONE', 'FOLLOWERS', 'NO_ONE']).optional(),
+  followsFrom: z.enum(['EVERYONE', 'ASK', 'NO_ONE']).optional(),
+  commentsFrom: z.enum(['EVERYONE', 'FOLLOWERS', 'NO_ONE']).optional(),
+  showRelative: z.boolean().optional(),
+  birthYear: z.number().int().min(1910).max(new Date().getFullYear() - 10).nullish(),
+  gender: z.enum(['WOMAN', 'MAN']).nullish(),
+  onLeaderboard: z.boolean().optional(),
   role: z.nativeEnum(Role).optional(),
   password: password.optional(),
   trainerProfile: UpdateTrainerProfileSchema.optional(),
@@ -163,9 +172,11 @@ export const SendMessageSchema = z
   .object({
     receiverId: z.string().uuid().nullish(),
     groupId: z.string().uuid().nullish(),
-    content: text(5000).min(1),
+    content: text(5000),
     workoutPlanId: z.string().uuid().nullish(),
+    uploadId: z.string().uuid().nullish(),
   })
+  .refine((m) => Boolean(m.content || m.uploadId), 'write something or choose a file')
   .refine((m) => Boolean(m.receiverId) !== Boolean(m.groupId), 'choose one person or one group');
 
 export type SendMessageDto = z.infer<typeof SendMessageSchema>;
@@ -176,3 +187,10 @@ export const ExerciseSchema = z.object({
   steps: z.array(text(1000)).max(50).default([]),
   equipmentId: z.string().uuid().nullish(),
 });
+
+export const CommentSchema = z.object({ text: text(1000).min(1), parentId: z.string().uuid().nullish() });
+export const ReportSchema = z.object({ postId: z.string().uuid().optional(), commentId: z.string().uuid().optional(), reason: text(500).min(1) }).refine((r) => Boolean(r.postId) !== Boolean(r.commentId), 'choose one post or one comment');
+export const ChallengeSchema = z
+  .object({ userId: z.string().uuid(), exerciseId: z.string().uuid(), goal: z.enum(['MOST_REPS', 'HEAVIEST', 'FASTEST', 'LONGEST']), target: z.number().int().min(1).max(1000).nullish(), days: z.number().int().min(1).max(30).default(7), fair: z.boolean().default(true) })
+  .refine((c) => c.goal !== 'FASTEST' || !!c.target, 'choose how many reps');
+export const ChallengeResultSchema = z.object({ reps: z.number().int().min(0).max(5000).default(0), weight: z.number().min(0).max(700).default(0), seconds: z.number().min(0).max(21600).default(0) });
