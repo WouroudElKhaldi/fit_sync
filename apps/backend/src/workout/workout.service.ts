@@ -57,7 +57,7 @@ export class WorkoutService {
         exercises: {
           include: {
             exercise: {
-              select: { name: true, equipment: true, move: true, measure: true },
+              select: { name: true, equipment: true, move: true, image: true, measure: true },
             },
             sets: {
               orderBy: { setIndex: 'asc' },
@@ -182,7 +182,7 @@ export class WorkoutService {
         exercises: {
           include: {
             exercise: {
-              select: { name: true, equipment: true, move: true, measure: true },
+              select: { name: true, equipment: true, move: true, image: true, measure: true },
             },
             sets: {
               orderBy: { setIndex: 'asc' },

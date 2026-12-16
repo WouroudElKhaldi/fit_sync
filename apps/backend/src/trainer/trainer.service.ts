@@ -12,6 +12,7 @@ export class TrainerService {
             id: true,
             fullName: true,
             email: true,
+            avatar: true,
             username: true,
             createdAt: true,
             biometrics: {
@@ -50,7 +51,7 @@ export class TrainerService {
           include: {
             exercises: {
               orderBy: { orderIndex: 'asc' },
-              include: { exercise: { select: { move: true } } },
+              include: { exercise: { select: { move: true, image: true, equipment: { select: { slug: true } } } } },
             },
             session: {
               include: {
@@ -116,6 +117,7 @@ export class TrainerService {
           scheduledDate: p.scheduledDate,
           exerciseCount: p.exercises.length,
           moves: p.exercises.map((e) => e.exercise.move),
+          exercises: p.exercises.map(({ exercise }) => ({ image: exercise.image, move: exercise.move, equipment: exercise.equipment?.slug ?? null })),
         })),
     };
   }

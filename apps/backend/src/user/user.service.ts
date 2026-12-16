@@ -10,6 +10,8 @@ import { randomBytes } from 'crypto';
 import { hashPassword } from '../auth/passwords';
 import type { AuthUser } from '../auth/token.service';
 import { parse } from '../common/validate';
+import { FilesService } from '../files/files.service';
+import { letWaitingIn } from '../social/people.service';
 
 /** Everything about a user that may leave the server. Never the password or the codes. */
 const PROFILE = {
@@ -19,6 +21,15 @@ const PROFILE = {
   fullName: true,
   bio: true,
   role: true,
+  avatar: true,
+  isPublic: true,
+  messagesFrom: true,
+  followsFrom: true,
+  commentsFrom: true,
+  showRelative: true,
+  birthYear: true,
+  gender: true,
+  onLeaderboard: true,
   isVerified: true,
   weightUnit: true,
   lengthUnit: true,
@@ -32,7 +43,7 @@ const PROFILE = {
   trainerProfile: true,
 } satisfies Prisma.UserSelect;
 
-const PERSON = { id: true, fullName: true, email: true } as const;
+const PERSON = { id: true, fullName: true, email: true, avatar: true } as const;
 
 const alreadyUsed = (error: unknown): never => {
   if (
@@ -46,6 +57,8 @@ const alreadyUsed = (error: unknown): never => {
 
 @Injectable()
 export class UserService {
+  constructor(private readonly files: FilesService) {}
+
   async getUserProfile(userId: string) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -91,6 +104,10 @@ export class UserService {
     const newRole = caller.role === 'ADMIN' ? role : undefined;
     if (newRole && newRole !== 'ADMIN') await this.keepOneAdmin(userId);
 
+    if (fields.birthYear && new Date().getFullYear() - fields.birthYear < 18) fields.onLeaderboard = false;
+    const opens = fields.isPublic === true && (fields.followsFrom ?? (await prisma.user.findUnique({ where: { id: userId }, select: { followsFrom: true } }))?.followsFrom) === 'EVERYONE';
+    if (opens) await letWaitingIn(prisma, userId);
+
     return prisma.user
       .update({
         where: { id: userId },
@@ -116,6 +133,7 @@ export class UserService {
 
   async deleteAccount(userId: string) {
     await this.keepOneAdmin(userId);
+    await this.files.remove({ userId });
     const { count } = await prisma.user.deleteMany({ where: { id: userId } });
     if (!count) throw new NotFoundException('User not found');
     return { message: 'Account deleted', success: true };
@@ -250,6 +268,7 @@ export class UserService {
         time: n.createdAt,
         read: n.isRead,
         type: n.type,
+        data: n.data,
         icon: n.type === 'NEW_MESSAGE' ? 'chat' : 'notifications',
       })),
     ];

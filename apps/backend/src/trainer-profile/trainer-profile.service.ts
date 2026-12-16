@@ -12,7 +12,7 @@ import type { AuthUser } from '../auth/token.service';
 import { parse } from '../common/validate';
 
 const WITH_NAME = {
-  user: { select: { id: true, fullName: true } },
+  user: { select: { id: true, fullName: true, avatar: true } },
 } satisfies Prisma.TrainerProfileInclude;
 
 @Injectable()
