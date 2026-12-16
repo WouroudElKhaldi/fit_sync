@@ -7,6 +7,10 @@ export interface SetFact {
   durationSec: number | null;
   restSec: number | null;
 }
+export interface Filter {
+  /** How many days back the muscles, the balance and the averages look */
+  days?: number;
+}
 export interface SessionFact {
   startedAt: Date;
   completedAt: Date;
@@ -19,14 +23,14 @@ export interface MuscleInfo {
 
 const DAY = 86_400_000;
 const WEEKS = 12;
-const PERIOD = 28 * DAY;
 const round = (value: number, digits = 1) => Math.round(value * 10 ** digits) / 10 ** digits;
 const average = (values: number[]) => (values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null);
 
 /** What you could probably lift once (Epley). Only honest for sets of 12 or fewer. */
 export const oneRepMax = (weight: number, reps: number) => (reps === 1 ? weight : weight * (1 + reps / 30));
 
-export function analyse(sessions: SessionFact[], muscles: MuscleInfo[], plannedLast28Days: number, now = new Date()) {
+export function analyse(sessions: SessionFact[], muscles: MuscleInfo[], plannedInPeriod: number, now = new Date(), { days: period = 28 }: Filter = {}) {
+  const PERIOD = period * DAY;
   const end = now.getTime();
   const done = sessions
     .map((s) => ({ ...s, at: s.completedAt.getTime(), exercises: s.exercises.map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) })).filter((e) => e.sets.length) }))
@@ -66,7 +70,7 @@ export function analyse(sessions: SessionFact[], muscles: MuscleInfo[], plannedL
   const recent = setsFor(end - PERIOD, end);
   const before = setsFor(end - 2 * PERIOD, end - PERIOD);
   const perMuscle = muscles
-    .map((m) => ({ id: m.id, name: m.name, setsPerWeek: round((recent.get(m.id) ?? 0) / 4), before: round((before.get(m.id) ?? 0) / 4) }))
+    .map((m) => ({ id: m.id, name: m.name, sets: round(recent.get(m.id) ?? 0), setsPerWeek: round((recent.get(m.id) ?? 0) / (period / 7)), before: round((before.get(m.id) ?? 0) / (period / 7)) }))
     .sort((a, b) => b.setsPerWeek - a.setsPerWeek);
 
   const lately = done.filter((s) => s.at > end - PERIOD);
@@ -95,26 +99,38 @@ export function analyse(sessions: SessionFact[], muscles: MuscleInfo[], plannedL
     weeks,
     streak,
     total: { sessions: done.length, volume: Math.round(done.reduce((n, s) => n + volumeOf(s), 0)), minutes: Math.round(done.reduce((n, s) => n + minutesOf(s), 0)) },
-    last28Days: { done: lately.length, planned: Math.max(plannedLast28Days, lately.length) },
-    days: done.filter((s) => s.at > end - WEEKS * 7 * DAY).map((s) => s.completedAt),
+    period,
+    inPeriod: { done: lately.length, planned: Math.max(plannedInPeriod, lately.length) },
+    days: done
+      .filter((s) => s.at > end - 371 * DAY && s.exercises.length)
+      .map((s) => ({
+        at: s.completedAt,
+        sets: s.exercises.reduce((n, e) => n + e.sets.length, 0),
+        exercises: s.exercises.map((e) => e.id),
+        muscles: s.exercises.reduce<Record<string, number>>((all, e) => {
+          for (const id of e.primary) all[id] = (all[id] ?? 0) + e.sets.length;
+          for (const id of e.secondary) all[id] = (all[id] ?? 0) + e.sets.length / 2;
+          return all;
+        }, {}),
+      })),
     muscles: perMuscle,
     balance,
     time: { set: average(working), rest: average(resting), workout: average(lately.map(minutesOf)) },
     strength,
-    advice: adviceFrom(perMuscle, balance, lately.length, strength),
+    advice: adviceFrom(perMuscle, balance, lately.length, strength, period),
   };
 }
 
 // Muscles most people want to train every week. The neck or the forearms are a choice.
 const MAIN = ['Chest', 'Lats', 'Shoulders', 'Quads', 'Hamstrings', 'Glutes', 'Abs'];
 
-function adviceFrom(muscles: { name: string; setsPerWeek: number }[], balance: { push: number; pull: number }, sessions: number, strength: { name: string; change: number }[]): string[] {
+function adviceFrom(muscles: { name: string; setsPerWeek: number }[], balance: { push: number; pull: number }, sessions: number, strength: { name: string; change: number }[], days: number): string[] {
   if (sessions < 2) return ['Finish a few more workouts and this page starts to find patterns.'];
   const advice: string[] = [];
   const best = [...strength].sort((a, b) => b.change - a.change)[0];
   if (best && best.change >= 3) advice.push(`${best.name} is going up: about ${Math.round(best.change)}% stronger than at the start.`);
   const missing = MAIN.filter((name) => (muscles.find((m) => m.name === name)?.setsPerWeek ?? 0) === 0);
-  if (missing.length) advice.push(`Nothing for ${missing.slice(0, 3).join(', ').toLowerCase()} in four weeks. Two or three sets a week already count.`);
+  if (missing.length) advice.push(`Nothing for ${missing.slice(0, 3).join(', ').toLowerCase()} in ${days === 28 ? 'four weeks' : days === 7 ? 'a week' : `${days} days`}. Two or three sets a week already count.`);
   if (balance.push > balance.pull * 1.6 && balance.push > 8) advice.push(`More pushing than pulling (${balance.push} sets against ${balance.pull}). A row or pulldown keeps the shoulders happy.`);
   if (balance.pull > balance.push * 1.6 && balance.pull > 8) advice.push(`More pulling than pushing (${balance.pull} sets against ${balance.push}). Add a press.`);
   const most = muscles[0];

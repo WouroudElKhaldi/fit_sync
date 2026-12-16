@@ -1,16 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { prisma } from '@fitsync/database';
+import { kindOf, type Kind } from '@fitsync/shared-types';
 import { analyse } from './analyse';
 
 const DAY = 86_400_000;
 
 @Injectable()
 export class AnalysisService {
-  async analyse(userId: string) {
+  async analyse(userId: string, filter: { days?: number; kind?: Kind } = {}) {
+    const days = filter.days ?? 28;
     const now = new Date();
     const [sessions, muscles, planned] = await Promise.all([
       prisma.workoutSession.findMany({
-        where: { workoutPlan: { clientId: userId }, completedAt: { not: null, gt: new Date(now.getTime() - 365 * DAY) } },
+        where: { workoutPlan: { clientId: userId }, completedAt: { not: null, gt: new Date(now.getTime() - 371 * DAY) } },
         select: {
           startedAt: true,
           completedAt: true,
@@ -25,20 +27,21 @@ export class AnalysisService {
               actualWeight: true,
               durationSec: true,
               restSec: true,
-              workoutExercise: { select: { exercise: { select: { id: true, name: true, force: true, muscles: true } } } },
+              workoutExercise: { select: { exercise: { select: { id: true, name: true, category: true, force: true, muscles: true } } } },
             },
           },
         },
       }),
       prisma.muscle.findMany({ where: { slug: { not: null } }, select: { id: true, name: true } }),
-      prisma.workoutPlan.count({ where: { clientId: userId, scheduledDate: { gt: new Date(now.getTime() - 28 * DAY), lte: now } } }),
+      prisma.workoutPlan.count({ where: { clientId: userId, scheduledDate: { gt: new Date(now.getTime() - days * DAY), lte: now } } }),
     ]);
 
     return analyse(
-      sessions.map((s) => {
+      sessions.flatMap((s) => {
         const exercises = new Map<string, Parameters<typeof analyse>[0][number]['exercises'][number]>();
         for (const set of s.loggedSets) {
           const { exercise } = set.workoutExercise;
+          if (filter.kind && kindOf(exercise.category) !== filter.kind) continue;
           const entry = exercises.get(exercise.id) ?? {
             id: exercise.id,
             name: exercise.name,
@@ -57,11 +60,13 @@ export class AnalysisService {
           });
           exercises.set(exercise.id, entry);
         }
-        return { startedAt: s.startedAt, completedAt: s.completedAt!, exercises: [...exercises.values()] };
+        if (filter.kind && !exercises.size) return [];
+        return [{ startedAt: s.startedAt, completedAt: s.completedAt!, exercises: [...exercises.values()] }];
       }),
       muscles,
       planned,
       now,
+      { days },
     );
   }
 }
