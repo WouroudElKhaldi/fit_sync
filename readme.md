@@ -11,6 +11,33 @@ Training plans for coaches and the people they train. Coaches plan workouts, fol
 | `packages/media` | The photos both apps use ([who made them](packages/media/CREDITS.md)) |
 | `packages/database` | Prisma schema, migrations, demo data, and the exercise library ([sources and licenses](packages/database/library/CREDITS.md)) |
 
+## Screenshots
+
+All names, orders and numbers here are sample data.
+
+**The app for athletes**
+
+<p align="center">
+  <img src="docs/screenshots/app-today-phone.webp" width="23%" alt="Today on a phone" />
+  <img src="docs/screenshots/app-plan-phone.webp" width="23%" alt="Plan on a phone" />
+  <img src="docs/screenshots/app-progress-phone.webp" width="23%" alt="Progress on a phone" />
+  <img src="docs/screenshots/app-library-phone.webp" width="23%" alt="Library on a phone" />
+</p>
+
+**The website for coaches**
+
+<p align="center">
+  <img src="docs/screenshots/coach-planner-laptop.webp" width="88%" alt="The coach's week on a laptop" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/coach-home-laptop.webp" width="88%" alt="The coach's overview on a laptop" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/library-laptop.webp" width="88%" alt="The exercise library on a laptop" />
+</p>
+
 ## What it does
 - **A library of 1059 exercises.** Search by name, muscle, equipment, kind or level. Each one has its steps, its muscles on a body map, and most have an animated figure, a photo or a video.
 - **Any equipment.** The same exercise with a barbell, dumbbells or a cable is one tap away, and the weight buttons follow what is on the rack.
