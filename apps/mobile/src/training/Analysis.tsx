@@ -62,13 +62,6 @@ const Analysis: React.FC<{ userId: string }> = ({ userId }) => {
 
   return (
     <View style={{ gap: 22, opacity: answer.data ? 1 : 0.6 }}>
-      <View style={{ gap: 10 }}>
-        <Chips label="Period">{PERIODS.map(([value, label]) => <Chip key={value} label={label} on={period === value} onPress={() => { setPeriod(value); setChosen(null); }} />)}</Chips>
-        <Chips label="Type">
-          <Chip label={muscle ? nameOf(muscle) : 'All muscles'} on={!!muscle} icon="expand-more" onPress={() => setChoosing(true)} />
-          {(Object.keys(KINDS) as Kind[]).map((value) => <Chip key={value} label={KINDS[value]} on={kind === value} onPress={() => { setKind(kind === value ? null : value); setChosen(null); }} />)}
-        </Chips>
-      </View>
       <Section title="Consistency">
         <Card style={{ gap: 18 }}>
           <Squares days={days} chosen={chosen} onChoose={setChosen} />
@@ -79,6 +72,13 @@ const Analysis: React.FC<{ userId: string }> = ({ userId }) => {
           </View>
         </Card>
       </Section>
+      <View style={{ gap: 10 }}>
+        <Chips label="Period">{PERIODS.map(([value, label]) => <Chip key={value} label={label} on={period === value} onPress={() => { setPeriod(value); setChosen(null); }} />)}</Chips>
+        <Chips label="Type">
+          <Chip label={muscle ? nameOf(muscle) : 'All muscles'} on={!!muscle} icon="expand-more" onPress={() => setChoosing(true)} />
+          {(Object.keys(KINDS) as Kind[]).map((value) => <Chip key={value} label={KINDS[value]} on={kind === value} onPress={() => { setKind(kind === value ? null : value); setChosen(null); }} />)}
+        </Chips>
+      </View>
       <Section title={chosen ? `Muscles on ${new Date(`${chosen}T12:00`).toLocaleDateString([], { day: 'numeric', month: 'long' })}` : 'Muscles'} action={chosen ? { label: 'Show all', onPress: () => setChosen(null) } : undefined}>
         <Card style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Text kind="small" color="quiet" style={{ flex: 1 }}>Sets {chosen ? 'on this day' : `in ${span}`}. Helping muscles count half.</Text><Scale /></View>

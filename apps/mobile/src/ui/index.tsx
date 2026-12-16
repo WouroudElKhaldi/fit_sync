@@ -303,7 +303,7 @@ const Stage: React.FC<HeaderProps & { athlete: Athlete }> = ({ title, note, stat
   const { source, ratio } = ATHLETES[athlete];
   const flex = athlete === 'flex';
   const size = Math.min((Math.min(width, 560) - 30) / wide(title), tall ? 210 : 150);
-  const height = (tall ? 440 : stats ? 300 : 252) + (onStage ? 70 : 0);
+  const height = (tall ? 440 : stats ? 300 : size < 105 ? 206 : 252) + (onStage ? 70 : 0);
   // Arms may leave the screen, the face may not.
   const person = flex ? Math.max(height + top, (width * 0.98) / ratio) : Math.min(height - (tall ? 92 : 58), ((tall ? 0.98 : 0.62) * Math.min(width, 520)) / ratio);
   return (
