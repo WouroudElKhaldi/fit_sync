@@ -3,6 +3,7 @@ import { Prisma, prisma } from '@fitsync/database';
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
+import { scoreOldWorkouts } from '../session/finish-workout';
 
 interface Credit {
   author: string;
@@ -67,6 +68,12 @@ export class SeederService implements OnModuleInit {
     } catch (error) {
       // The API is still useful without the newest library.
       this.logger.error('The exercise library could not be loaded', error);
+    }
+    try {
+      const count = await scoreOldWorkouts(prisma);
+      if (count) this.logger.log(`Gave points to ${count} older workouts`);
+    } catch (error) {
+      this.logger.error('Older workouts have no points yet', error);
     }
   }
 
