@@ -168,6 +168,11 @@ export class MessageController {
     return group;
   }
 
+  @Get('groups/:groupId')
+  getGroup(@CurrentUser() caller: AuthUser, @Param('groupId') groupId: string) {
+    return this.messages.getGroup(groupId, caller.id);
+  }
+
   @Post('groups/:groupId/invite')
   async inviteToGroup(
     @CurrentUser() caller: AuthUser,

@@ -167,6 +167,18 @@ export class MessageService {
     return group;
   }
 
+  /** The group with everybody in it or invited. Only for members. */
+  async getGroup(groupId: string, userId: string) {
+    if (!(await this.isGroupMember(groupId, userId))) throw new NotFoundException('This group is not here');
+    return prisma.chatGroup.findUniqueOrThrow({
+      where: { id: groupId },
+      select: {
+        id: true, name: true, createdById: true,
+        members: { where: { status: { not: 'REJECTED' } }, orderBy: [{ status: 'desc' }, { createdAt: 'asc' }], select: { status: true, user: { select: PERSON_CARD } } },
+      },
+    });
+  }
+
   // Invite user to group
   async inviteToGroup(groupId: string, inviteeId: string, inviterId: string) {
     const [group, invitee, inviter] = await Promise.all([
