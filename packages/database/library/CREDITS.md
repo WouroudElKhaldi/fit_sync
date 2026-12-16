@@ -5,7 +5,7 @@
 | What | Source | License |
 |---|---|---|
 | Names, steps, muscles and levels of most exercises | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (text only, not its photos) | Unlicense |
-| Drawings, some videos, and the text of exercises the first source does not have | [wger](https://wger.de) and its contributors | CC0, CC BY, CC BY-SA. Author and license are stored with each one |
+| Some videos, and the text of exercises the first source does not have | [wger](https://wger.de) and its contributors | CC0, CC BY, CC BY-SA. Author and license are stored with each one |
 | Real photos in `photos/` | Wikimedia Commons, Flickr, rawpixel. Scaled down | CC0, public domain, CC BY, CC BY-SA. See `photos.json` for every author, license and link |
 | The body with its muscles (`packages/shared-types/src/body.ts`) | [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) | MIT |
 | The animated figure, and the texts about muscles and equipment | made for FitSync | same as this repository |

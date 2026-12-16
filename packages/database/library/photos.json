@@ -90,9 +90,9 @@
   "source": "https://commons.wikimedia.org/wiki/File:Girl_doing_dips_Exercise.jpg"
  },
  "push-up": {
-  "author": "Uzltt123",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Push-up.jpg"
+  "author": "rawpixel",
+  "license": "CC0",
+  "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
  },
  "front-raise": {
   "author": "PTPioneer",
@@ -319,14 +319,204 @@
   "license": "CC BY-SA 4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Hyper_bench.jpg"
  },
- "leg-extension-machine": {
-  "author": "Jose C Silva",
+ "upright-row": {
+  "author": "Personal Trainer Toronto",
   "license": "CC BY 2.0",
-  "source": "https://www.flickr.com/photos/61676142@N00/34195215690"
+  "source": "https://www.flickr.com/photos/121183998@N08/51332034766"
  },
- "lat-pulldown-machine": {
-  "author": "Aliva Sahoo",
-  "license": "CC BY-SA 4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Back_Pull_down.jpg"
+ "one-arm-row": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/51332035016"
+ },
+ "incline-row": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/43892563521"
+ },
+ "dumbbell-bench-press": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/51321802907"
+ },
+ "decline-dumbbell-press": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/51322541161"
+ },
+ "dips": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/51321803102"
+ },
+ "concentration-curl": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/13335780903"
+ },
+ "ball-leg-curl": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/43844585842"
+ },
+ "ball-rollout": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/43845094572"
+ },
+ "cable-curl": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48833747738"
+ },
+ "cable-pushdown": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48834292932"
+ },
+ "cable-fly": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/42084333650"
+ },
+ "landmine-row": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/43839328821"
+ },
+ "bird-dog": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48833762938"
+ },
+ "goblet-squat": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48317679472"
+ },
+ "kettlebell-press": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48317673842"
+ },
+ "one-arm-curl": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48834168851"
+ },
+ "suspension-curl": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48833866613"
+ },
+ "suspension-lunge": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48833813488"
+ },
+ "suspension-push-up": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48834494447"
+ },
+ "band-glute-kickback": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/43844586272"
+ },
+ "band-lateral-raise": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441614451"
+ },
+ "band-fly": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441619266"
+ },
+ "bicycle-crunch": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441893477"
+ },
+ "toe-touch": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441736991"
+ },
+ "childs-pose": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441730136"
+ },
+ "quad-stretch": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441704556"
+ },
+ "triceps-stretch": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441743462"
+ },
+ "glute-stretch": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48833769093"
+ },
+ "pull-up-back": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441717042"
+ },
+ "jump-rope-jump": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48441684016"
+ },
+ "lat-pulldown": {
+  "author": "LookBetterNaked",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/64436065@N05/5998745062"
+ },
+ "straight-arm-pulldown": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/42084316540"
+ },
+ "seated-toe-touch": {
+  "author": "alisonjanssen",
+  "license": "CC0",
+  "source": "https://www.flickr.com/photos/144522390@N02/28853413252"
+ },
+ "lying-hamstring-stretch": {
+  "author": "bwanderd",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/86598533@N04/8252235403"
+ },
+ "double-front-raise": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48317476921"
+ },
+ "incline-push-up": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48317616552"
+ },
+ "inverted-row": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/28956534147"
+ },
+ "chest-press-machine": {
+  "author": "PTPioneer",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/182613284@N02/48833754218"
+ },
+ "hammer-pull-up": {
+  "author": "Personal Trainer Toronto",
+  "license": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/121183998@N08/51332246103"
  }
 }
