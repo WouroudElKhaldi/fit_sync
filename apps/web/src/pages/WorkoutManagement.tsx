@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import NotificationModal from '../components/NotificationModal';
 import { Empty, Loading, PageHeader, Problem } from '../components/Page';
 import PhotoCard from '../components/PhotoCard';
+import { exercisesOf } from '../components/PlanCover';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { count, shortDate, time } from '../lib/format';
-import { photoOf } from '../lib/media';
 import type { Plan } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
@@ -63,7 +63,7 @@ const WorkoutManagement: React.FC = () => {
               const s = statusOf(plan);
               return (
                 <li key={plan.id} className="relative">
-                  <PhotoCard to={`/workout-builder?planId=${plan.id}`} photo={photoOf(plan)} title={plan.title} top={<><span className={`pill ${STYLE[s]}`}>{LABEL[s]}</span><span className="pill">{plan.scheduledDate ? `${shortDate(plan.scheduledDate)}, ${time(plan.scheduledDate)}` : 'No date'}</span></>}>
+                  <PhotoCard to={`/workout-builder?planId=${plan.id}`} photo={exercisesOf(plan)} title={plan.title} top={<><span className={`pill ${STYLE[s]}`}>{LABEL[s]}</span><span className="pill">{plan.scheduledDate ? `${shortDate(plan.scheduledDate)}, ${time(plan.scheduledDate)}` : 'No date'}</span></>}>
                     {plan.client && `${plan.client.fullName}, `}{count(plan.exercises.length, 'exercise')}
                   </PhotoCard>
                   {!athlete && <button type="button" className="icon-button !absolute bottom-3 right-3 !bg-black/45 !text-white hover:!bg-black/70" aria-label={`Delete ${plan.title}`} onClick={() => setDeleting(plan)}><span className="material-symbols-outlined" aria-hidden>delete</span></button>}

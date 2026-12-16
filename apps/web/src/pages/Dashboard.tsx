@@ -4,11 +4,12 @@ import { Empty, Loading, PageHeader, Problem } from '../components/Page';
 import StatCard from '../components/StatCard';
 import Avatar from '../components/Avatar';
 import PhotoCard from '../components/PhotoCard';
+import PlanCover, { exercisesOf } from '../components/PlanCover';
 import BarbellChart, { type Week } from '../components/BarbellChart';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { count, time } from '../lib/format';
-import { PHOTOS, photoOf } from '../lib/media';
+import { PHOTOS } from '../lib/media';
 import type { Plan } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
@@ -111,14 +112,14 @@ const NextUp: React.FC<{ plans: Plan[] }> = ({ plans }) => {
       </div>
       {first ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <PhotoCard to={`/workout-builder?planId=${first.id}`} photo={photoOf(first)} title={first.title} className="h-80" top={<span className="pill">{dayName(new Date(first.scheduledDate!))}, {time(first.scheduledDate!)}</span>}>
+          <PhotoCard to={`/workout-builder?planId=${first.id}`} photo={exercisesOf(first)} title={first.title} className="h-80" top={<span className="pill">{dayName(new Date(first.scheduledDate!))}, {time(first.scheduledDate!)}</span>}>
             {first.client && `${first.client.fullName}, `}{count(first.exercises.length, 'exercise')}
           </PhotoCard>
           <ul className="flex flex-col gap-2">
             {rest.map((plan) => (
               <li key={plan.id}>
                 <Link to={`/workout-builder?planId=${plan.id}`} className="flex items-center gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-2.5 hover:bg-surface-container-high">
-                  <img src={photoOf(plan)} alt="" className="thumb" />
+                  <PlanCover exercises={exercisesOf(plan)} className="thumb" />
                   <span className="min-w-0"><span className="block truncate font-semibold">{plan.client?.fullName ?? plan.title}</span><span className="block truncate text-on-surface-variant">{dayName(new Date(plan.scheduledDate!))}, {time(plan.scheduledDate!)}</span></span>
                 </Link>
               </li>

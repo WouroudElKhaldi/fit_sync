@@ -2,10 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loading, PageHeader, Problem } from '../components/Page';
 import PhotoCard from '../components/PhotoCard';
+import { exercisesOf } from '../components/PlanCover';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { time } from '../lib/format';
-import { photoOf } from '../lib/media';
 import type { Person, Plan } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
@@ -105,7 +105,7 @@ const WorkoutPlanner: React.FC = () => {
                   const movable = coach && !plan.session;
                   return (
                     <li key={plan.id} draggable={movable} onDragStart={() => setDragged(plan.id)} onDragEnd={() => { setDragged(null); setOver(null); }} className={movable ? 'cursor-grab' : ''}>
-                      <PhotoCard to={`/workout-builder?planId=${plan.id}`} draggable={false} photo={photoOf(plan)} title={plan.title} className="photo-card-small h-36" top={<><span className="pill">{time(plan.scheduledDate!)}</span>{plan.session?.completedAt && <span className="pill pill-done"><span className="material-symbols-outlined !text-[14px]" role="img" aria-label="Done">check</span></span>}</>}>
+                      <PhotoCard to={`/workout-builder?planId=${plan.id}`} draggable={false} photo={exercisesOf(plan)} title={plan.title} className="photo-card-small h-36" top={<><span className="pill">{time(plan.scheduledDate!)}</span>{plan.session?.completedAt && <span className="pill pill-done"><span className="material-symbols-outlined !text-[14px]" role="img" aria-label="Done">check</span></span>}</>}>
                         {coach && plan.client?.fullName}
                       </PhotoCard>
                     </li>

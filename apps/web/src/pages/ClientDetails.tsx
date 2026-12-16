@@ -1,22 +1,21 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { focusOf } from '@fitsync/shared-types';
 import Analysis from '../analysis/Analysis';
 import NotificationModal from '../components/NotificationModal';
 import { Empty, Loading, PageHeader, Problem } from '../components/Page';
 import PhotoCard from '../components/PhotoCard';
+import PlanCover, { type CoverExercise } from '../components/PlanCover';
 import ProgressLine from '../components/ProgressLine';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { count, fullDate, kg, shortDate, time } from '../lib/format';
-import { PHOTOS } from '../lib/media';
 import { useApi } from '../lib/useApi';
 
 interface Progress {
   client: { id: string; fullName: string; email: string; bio: string | null; becameTraineeAt: string };
   biometricsTimeline: { loggedAt: string; weight: number; height: number | null; bodyFat: number | null; leanMass: number | null }[];
   trainingSessions: { planId: string; title: string; completedAt: string; totalVolume: number; clientNotes: string | null }[];
-  futureWorkouts: { planId: string; title: string; scheduledDate: string | null; exerciseCount: number; moves: (string | null)[] }[];
+  futureWorkouts: { planId: string; title: string; scheduledDate: string | null; exerciseCount: number; exercises: CoverExercise[] }[];
 }
 interface RecordItem { id: string; weight: number; reps: number | null; achievedAt: string; exercise: { name: string } }
 
@@ -70,7 +69,7 @@ const ClientDetails: React.FC = () => {
       {problem && <Problem message={problem} />}
       <div role="tablist" aria-label="Client" className="flex gap-2">{(['overview', 'analysis'] as const).map((name) => <button key={name} type="button" role="tab" aria-selected={tab === name} className="choice capitalize" onClick={() => setTab(name)}>{name}</button>)}</div>
       {tab === 'analysis' && <Analysis userId={client.id} />}
-      {client.bio && <p className="max-w-prose">{client.bio}</p>}
+      {client.bio && tab === 'overview' && <p className="max-w-prose">{client.bio}</p>}
 
       <div className={`grid items-start gap-6 xl:grid-cols-[3fr_2fr] ${tab === 'overview' ? '' : 'hidden'}`}>
         <div className="flex min-w-0 flex-col gap-6">
@@ -113,10 +112,10 @@ const ClientDetails: React.FC = () => {
                 {futureWorkouts.map((w, i) => (
                   <li key={w.planId}>
                     {i === 0 ? (
-                      <PhotoCard to={`/workout-builder?planId=${w.planId}`} photo={PHOTOS[focusOf(w.moves)]} title={w.title} className="h-52" top={<span className="pill">{when(w.scheduledDate)}</span>}>{count(w.exerciseCount, 'exercise')}</PhotoCard>
+                      <PhotoCard to={`/workout-builder?planId=${w.planId}`} photo={w.exercises} title={w.title} className="h-52" top={<span className="pill">{when(w.scheduledDate)}</span>}>{count(w.exerciseCount, 'exercise')}</PhotoCard>
                     ) : (
                       <Link to={`/workout-builder?planId=${w.planId}`} className="-mx-1.5 flex items-center gap-3 rounded-lg p-1.5 hover:bg-surface-container-high">
-                        <img src={PHOTOS[focusOf(w.moves)]} alt="" className="thumb" />
+                        <PlanCover exercises={w.exercises} className="thumb" />
                         <span className="min-w-0"><span className="block truncate font-semibold">{w.title}</span><span className="block text-on-surface-variant">{when(w.scheduledDate)}</span></span>
                       </Link>
                     )}

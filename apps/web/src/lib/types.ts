@@ -7,7 +7,7 @@ export interface PlanExercise {
   equipmentId: string | null;
   restTimeSec: number | null;
   notes: string | null;
-  exercise: { name: string; move?: string | null };
+  exercise: { name: string; move?: string | null; image?: { url: string; small: string } | null; equipment?: { slug: string | null } | null };
   sets: PlanSet[];
 }
 export interface Plan {
