@@ -14,6 +14,8 @@ import { Drop, Glass, Page } from '../ui/glass';
 import type { Photo } from '../ui/media';
 import { Enter } from '../ui/motion';
 
+const SLOGAN = 'Train with a plan. See it work.';
+
 /** The name inside a lilac plate: the first thing you read, on any photo. */
 const Logo: React.FC = () => (
   <Enter from={{ y: -24 }} style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -51,7 +53,7 @@ const Form: React.FC<FormProps> = ({ title, note, photo = 'shoulders', back, but
           ) : <Logo />}
           <Enter from={{ y: 40 }} delay={160} style={{ width: '100%', maxWidth: 480, alignSelf: 'center' }}>
             <Glass dark round={32} solid="rgba(27,26,30,0.96)" style={{ padding: 16, gap: 11 }}>
-              {!!note && !(low && !back) && <Text kind="strong" color="#ffffff" style={{ textAlign: 'center', marginBottom: 2 }}>{note}</Text>}
+              {!!note && !(low && note === SLOGAN) && <Text kind="strong" color="#ffffff" style={{ textAlign: 'center', marginBottom: 2 }}>{note}</Text>}
               {children}
               {!!problem && <Text color={onFloor.danger} accessibilityRole="alert">{problem}</Text>}
               <Button big ink label={button} onPress={() => run(onSubmit)} style={{ backgroundColor: LILAC, minHeight: 56 }} />
@@ -119,7 +121,7 @@ export const SignInScreen: React.FC<Props<'SignIn'>> = ({ navigation, route }) =
     { label: 'Forgot password?', onPress: () => navigation.navigate('Forgot', { email }) },
   ];
   return (
-    <Form note={route.params?.message ?? 'Train with a plan. See it work.'} button="Sign in" onSubmit={submit} links={links}>
+    <Form note={route.params?.message ?? SLOGAN} button="Sign in" onSubmit={submit} links={links}>
       <Email value={email} onChange={setEmail} />
       <Password value={password} onChange={setPassword} />
     </Form>

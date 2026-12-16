@@ -1,11 +1,13 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { Image as Picture } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { mediaUrl } from '../lib/api';
 import { count, initials } from '../lib/format';
 import { useOffline, waiting } from '../lib/offline';
 import { FONT, INK, LILAC, onFloor, TONES, useTheme, type Colors, type Tone } from '../theme';
@@ -94,21 +96,22 @@ export const Section: React.FC<{ title: string; action?: { label: string; onPres
   </View>
 );
 const FACES = [LILAC, '#f3cf9c', '#b9e3cd', '#f5bfcb', '#bcd7f5'];
-export const Avatar: React.FC<{ name: string; size?: number; online?: boolean }> = ({ name, size = 46, online }) => {
+export const Avatar: React.FC<{ name: string; photo?: string | null; size?: number; online?: boolean }> = ({ name, photo, size = 46, online }) => {
   const { colors } = useTheme();
   const face = FACES[[...name].reduce((hash, c) => (hash * 31 + c.charCodeAt(0)) % 9973, 7) % FACES.length];
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: face, alignItems: 'center', justifyContent: 'center' }}>
       <RNText allowFontScaling={false} style={{ fontFamily: FONT.bold, fontSize: size * 0.34, color: INK }}>{initials(name)}</RNText>
+      {!!photo && <Picture source={{ uri: mediaUrl(photo) }} contentFit="cover" transition={160} accessible={false} style={{ position: 'absolute', width: size, height: size, borderRadius: size / 2 }} />}
       {online && <View accessibilityLabel="Online" style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: '#4fc08a', borderWidth: 2, borderColor: colors.card }} />}
     </View>
   );
 };
-export const PersonRow: React.FC<{ name: string; note?: string | null; online?: boolean; onPress?: () => void; children?: React.ReactNode }> = ({ name, note, online, onPress, children }) => {
+export const PersonRow: React.FC<{ name: string; photo?: string | null; note?: string | null; online?: boolean; onPress?: () => void; children?: React.ReactNode }> = ({ name, photo, note, online, onPress, children }) => {
   const look: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60 };
   const content = (
     <>
-      <Avatar name={name} online={online} />
+      <Avatar name={name} photo={photo} online={online} />
       <View style={{ flex: 1 }}>
         <Text kind="strong" numberOfLines={1}>{name}</Text>
         {!!note && <Text kind="small" color="quiet" numberOfLines={2}>{note}</Text>}
@@ -379,8 +382,12 @@ interface ScreenProps extends HeaderProps {
   refresh?: { refreshing: boolean; refresh: () => void };
   /** Stays at the bottom of the screen, under the thumb */
   footer?: React.ReactNode;
+  /** Instead of the usual header */
+  top?: React.ReactNode;
+  /** There is a text box in the footer: it goes up with the keyboard */
+  typing?: boolean;
 }
-export const Screen: React.FC<ScreenProps> = ({ children, refresh, footer, ...header }) => {
+export const Screen: React.FC<ScreenProps> = ({ children, refresh, footer, top, typing, ...header }) => {
   const { colors } = useTheme();
   const { bottom } = useSafeAreaInsets();
   const tabs = useTabSpace();
@@ -388,14 +395,14 @@ export const Screen: React.FC<ScreenProps> = ({ children, refresh, footer, ...he
   const scroll = useRef(new Animated.Value(0)).current;
   const follow = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== 'web' }), [scroll]);
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' || typing ? 'padding' : undefined} style={{ flex: 1 }}>
       <Page over={<>
         <ConnectionNote above={footer ? foot : tabs || bottom} />
         {footer && <View pointerEvents="box-none" onLayout={(e) => setFoot(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}><Glass round={34} solid={colors.background} style={{ margin: 10, marginBottom: Math.max(bottom, 10), padding: 8 }}>{footer}</Glass></View>}
       </>}>
       <ScrollContext.Provider value={scroll}>
       <Animated.ScrollView onScroll={follow} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={refresh && <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.refresh} tintColor={colors.primary} />} contentContainerStyle={{ paddingBottom: footer ? foot + 14 : (tabs || bottom) + 32 }}>
-        <ScreenHeader {...header} />
+        {top ?? <ScreenHeader {...header} />}
         <Enter style={{ padding: 18, gap: 22 }}>{children}</Enter>
       </Animated.ScrollView>
       </ScrollContext.Provider>

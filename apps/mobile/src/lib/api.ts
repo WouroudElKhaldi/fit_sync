@@ -48,17 +48,27 @@ export class ApiError extends Error {
   }
 }
 
+/** What the phone knows about a chosen photo or file. In a browser it is a real file. */
+export interface LocalFile { uri: string; name: string; type?: string; file?: Blob }
+/** Sends one file. It may take longer than a normal question. */
+export async function upload<T>(path: string, { uri, name, type, file }: LocalFile): Promise<T> {
+  const form = new FormData();
+  if (Platform.OS === 'web') form.append('file', file ?? (await (await fetch(uri)).blob()), name);
+  else form.append('file', { uri, name, type: type ?? 'application/octet-stream' } as unknown as Blob);
+  return api<T>('POST', path, form);
+}
+
 export async function api<T = unknown>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const used = token;
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), TIMEOUT);
+  const timer = setTimeout(() => stop.abort(), body instanceof FormData ? 120_000 : TIMEOUT);
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       signal: stop.signal,
-      headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(used && { Authorization: `Bearer ${used}` }) },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { ...(body !== undefined && !(body instanceof FormData) && { 'Content-Type': 'application/json' }), ...(used && { Authorization: `Bearer ${used}` }) },
+      body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
     });
   } catch {
     onReach(false);
