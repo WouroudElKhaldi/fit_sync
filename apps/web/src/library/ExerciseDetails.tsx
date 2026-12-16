@@ -3,6 +3,7 @@ import React from 'react';
 import { mediaUrl } from '../lib/api';
 import BodyMap from './BodyMap';
 import { equipmentOf, namesOf, Picture } from './ExerciseCard';
+import FigureStage from './FigureStage';
 
 const CreditLine: React.FC<{ what: string; credit: Credit }> = ({ what, credit }) => (
   <p className="mt-1.5 text-xs text-on-surface-variant">{what}: {credit.author}, <a className="underline" href={credit.source} target="_blank" rel="noreferrer">{new URL(credit.source).host.replace('www.', '')}</a>, {credit.license}</p>
@@ -23,11 +24,11 @@ const ExerciseDetails: React.FC<{ library: Library; item: LibraryItem; onSwitch:
     <div className="grid gap-6 md:grid-cols-[19rem_1fr]">
       <div className="flex flex-col gap-4">
         <div>
-          <Picture library={library} item={item} moving className="h-64 w-full rounded-lg" />
+          {item.move ? <FigureStage key={item.id} move={item.move} equipment={equipment?.slug} /> : <Picture library={library} item={item} className="h-64 w-full rounded-lg" />}
           {item.move && <p className="mt-1.5 text-xs text-on-surface-variant">The figure shows the movement in general. Follow the steps for the details.</p>}
         </div>
         {item.video && <div><video src={item.video.url} controls preload="none" poster={item.image ? mediaUrl(item.image.small) : undefined} className="w-full rounded-lg bg-black" /><CreditLine what="Video" credit={item.video} /></div>}
-        {item.image && item.move && <div><img src={mediaUrl(item.image.url)} alt={item.name} loading="lazy" className="max-h-56 w-full rounded-lg bg-white object-contain" /><CreditLine what="Picture" credit={item.image} /></div>}
+        {item.image && item.move && <div><img src={mediaUrl(item.image.url)} alt={item.name} loading="lazy" className="max-h-56 w-full rounded-lg object-cover" /><CreditLine what="Picture" credit={item.image} /></div>}
         {item.image && !item.move && <CreditLine what="Picture" credit={item.image} />}
         <a href={videoSearchUrl(item.name)} target="_blank" rel="noreferrer" className="btn-secondary"><span className="material-symbols-outlined" aria-hidden>smart_display</span>Find videos on YouTube</a>
       </div>

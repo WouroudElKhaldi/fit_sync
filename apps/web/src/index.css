@@ -37,8 +37,11 @@
   --color-ivory: #f2f1ef;
 
   --figure-body: #ece8f5;
-  --figure-back: #7a7588;
-  --figure-prop: #45424d;
+  --figure-back: #8d87a0;
+  --figure-prop: #4d4a56;
+  --figure-prop-top: #686472;
+  --figure-ground: rgb(255 255 255 / 5%);
+  --figure-edge: #26242b;
   --figure-floor: #35313f;
   --radius-md: 12px;
   --radius-lg: 22px;
@@ -85,8 +88,11 @@ html.light {
   --color-good: #146c43;
   --color-ivory: #1b1a1e;
   --figure-body: #3b3647;
-  --figure-back: #a9a3b8;
-  --figure-prop: #d3cede;
+  --figure-back: #8d8699;
+  --figure-prop: #b9b2c9;
+  --figure-prop-top: #d3cde0;
+  --figure-ground: rgb(59 54 71 / 7%);
+  --figure-edge: #f4f1fa;
   --figure-floor: #ddd4f7;
 }
 
@@ -217,6 +223,9 @@ html.light {
   .thumb { @apply size-12 shrink-0 rounded-md object-cover; object-position: 50% 25%; }
 
   /* Exercise library */
+  .view-choice { @apply flex flex-col items-center gap-0.5 rounded-lg border border-transparent bg-surface-container-high px-2 pb-2 pt-1 text-xs font-semibold text-on-surface-variant transition-colors; }
+  .view-choice:hover { @apply text-on-surface; }
+  .view-choice[aria-pressed='true'] { @apply border-primary text-primary; }
   .picture { @apply flex items-center justify-center overflow-hidden; background: radial-gradient(90% 90% at 50% 100%, var(--figure-floor), transparent 75%), var(--color-surface-container-high); }
   .exercise-card { @apply flex h-full w-full flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-primary; }
   .choice { @apply inline-flex min-h-10 items-center rounded-full border border-outline-variant px-4 font-semibold transition-colors hover:bg-surface-container-high aria-pressed:border-fill aria-pressed:bg-fill aria-pressed:text-on-fill aria-selected:border-fill aria-selected:bg-fill aria-selected:text-on-fill; }
