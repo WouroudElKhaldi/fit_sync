@@ -1,3 +1,5 @@
+import type { DayFact } from '@fitsync/shared-types';
+
 export type Role = 'USER' | 'TRAINER' | 'ADMIN';
 
 export interface User {
@@ -7,8 +9,9 @@ export interface User {
   fullName: string;
   role: Role;
   bio?: string | null;
+  avatar?: string | null;
 }
-export interface Person { id: string; fullName: string; email?: string }
+export interface Person { id: string; fullName: string; email?: string; avatar?: string | null }
 
 export interface TrainingSet {
   id: string;
@@ -62,9 +65,10 @@ export interface Analysis {
   weeks: { endsAt: string; sessions: number; sets: number; volume: number; minutes: number }[];
   streak: number;
   total: { sessions: number; volume: number; minutes: number };
-  last28Days: { done: number; planned: number };
-  days: string[];
-  muscles: { id: string; name: string; setsPerWeek: number; before: number }[];
+  period: number;
+  inPeriod: { done: number; planned: number };
+  days: DayFact[];
+  muscles: { id: string; name: string; sets: number; setsPerWeek: number; before: number }[];
   balance: { push: number; pull: number };
   time: { set: number | null; rest: number | null; workout: number | null };
   strength: { id: string; name: string; change: number; points: { at: string; best: number; weight: number; reps: number }[] }[];
@@ -101,7 +105,14 @@ export interface Conversation {
   rawTime: string;
   unreadCount: number;
   isOnline?: boolean;
+  avatar: string | null;
+  muted: boolean;
+  hasMessages: boolean;
+  mine: boolean;
+  members?: number;
+  createdById?: string;
 }
+export interface SentFile { id: string; file: string; name: string; type: string; size: number }
 export interface ChatMessage {
   id: string;
   senderId: string;
@@ -109,6 +120,7 @@ export interface ChatMessage {
   groupId: string | null;
   content: string;
   createdAt: string;
-  sender: { fullName: string };
+  sender: { fullName: string; avatar?: string | null };
+  upload?: SentFile | null;
   workoutPlan: { id: string; title: string } | null;
 }
