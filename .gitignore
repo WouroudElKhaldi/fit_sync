@@ -36,3 +36,6 @@ npm-debug.log*
 
 # The local database of "npm run db"
 .local/
+
+# What people send in chats
+uploads/
