@@ -1,9 +1,12 @@
+import type { PostPage } from '@fitsync/shared-types';
 import React from 'react';
 import { View } from 'react-native';
 import { clock, minutesBetween } from '../lib/format';
 import { useOffline } from '../lib/offline';
+import { useApi } from '../lib/useApi';
 import { usePlan } from '../lib/usePlans';
 import type { Props } from '../navigation';
+import PostCard from '../people/PostCard';
 import { INK, ON_TONE, TONES, type Tone } from '../theme';
 import { Button, Card, CountUp, Icon, Loading, Problem, Screen, Section, Text } from '../ui';
 import { Enter } from '../ui/motion';
@@ -13,7 +16,8 @@ const average = (values: number[]) => (values.length ? clock(Math.round(values.r
 const SummaryScreen: React.FC<Props<'Summary'>> = ({ navigation, route }) => {
   const { planId } = route.params;
   const { data: plan, error, reload } = usePlan(planId);
-  const { records, drafts } = useOffline();
+  const { records, drafts, posts } = useOffline();
+  const post = useApi<PostPage>(posts[planId] ? `/social/posts/${posts[planId]}` : null);
   const home = <Button big label="Back home" onPress={() => navigation.popToTop()} />;
   const session = plan?.session;
   if (!plan || !session) return <Screen title="Done" footer={home}>{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</Screen>;
@@ -53,6 +57,7 @@ const SummaryScreen: React.FC<Props<'Summary'>> = ({ navigation, route }) => {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {facts.map(([value, label, tone]) => <Card key={label} tone={tone} style={{ flexGrow: 1, flexBasis: '45%' }}><Text kind="figure" color={INK}>{value}</Text><Text kind="small" color={ON_TONE.quiet}>{label}</Text></Card>)}
       </View>
+      {post.data && <Section title="Your post"><Text kind="small" color="quiet">Your followers see this. You can delete it with the three dots.</Text><PostCard post={post.data} onGone={() => void navigation.popToTop()} /></Section>}
       <Text color="quiet" style={{ textAlign: 'center' }}>{sent ? 'Saved. If you have a coach, this is already with them.' : 'Saved on this phone. It is sent when you are online again.'}</Text>
     </Screen>
   );

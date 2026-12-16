@@ -40,9 +40,11 @@ interface Offline {
   plans: Record<string, WaitingPlan>;
   /** The records broken in workouts that were just sent */
   records: Record<string, PersonalRecord[]>;
+  /** The posts that were made of them */
+  posts: Record<string, string>;
 }
 
-const empty = { drafts: {}, plans: {}, records: {} };
+const empty = { drafts: {}, plans: {}, records: {}, posts: {} };
 let state: Offline = { owner: null, online: true, ...empty };
 const listeners = new Set<() => void>();
 const keyOf = (owner: string) => `offline:${owner}`;
@@ -134,12 +136,12 @@ export async function flush() {
       const { startedAt, completedAt, clientNotes, revision } = draft;
       try {
         const sets = Object.entries(draft.sets).map(([id, result]) => ({ id, ...result }));
-        const saved = await api<{ records: PersonalRecord[] }>('POST', '/workouts/sessions/sync', { planId, startedAt, completedAt, clientNotes, sets });
+        const saved = await api<{ records: PersonalRecord[]; post?: { id: string } | null }>('POST', '/workouts/sessions/sync', { planId, startedAt, completedAt, clientNotes, sets });
         if (!same()) return;
         const now = state.drafts[planId];
         if (!now) continue;
         if (completedAt && now.revision === revision) {
-          set({ records: { ...state.records, [planId]: saved.records } });
+          set({ records: { ...state.records, [planId]: saved.records }, ...(saved.post && { posts: { ...state.posts, [planId]: saved.post.id } }) });
         }
         set({ drafts: { ...state.drafts, [planId]: { ...now, sent: revision } } });
       } catch (error) {
