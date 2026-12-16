@@ -1,17 +1,18 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { Image as Picture } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Alert, Animated, Image, Platform, Pressable, RefreshControl, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { mediaUrl } from '../lib/api';
 import { count, initials } from '../lib/format';
 import { useOffline, waiting } from '../lib/offline';
 import { FONT, INK, LILAC, onFloor, TONES, useTheme, type Colors, type Tone } from '../theme';
 import { ATHLETES, PHOTOS, type Athlete, type Photo } from './media';
+import { ClockBand } from './clock';
+import { useInsets } from './insets';
+import KeyboardRoom from './KeyboardRoom';
 import { Drop, FILL, Glass, Page, Shine } from './glass';
 import { Enter, ScrollContext, useCalm, useDrift, useScroll } from './motion';
 
@@ -44,7 +45,7 @@ export const Icon: React.FC<{ name: IconName; size?: number; color?: string }> =
 interface ButtonProps { label: string; onPress: () => unknown; icon?: IconName; look?: 'primary' | 'plain' | 'ink' | 'danger'; disabled?: boolean; style?: StyleProp<ViewStyle>; big?: boolean; /** Dark words, on a solid block colour */ ink?: boolean }
 /** While its work runs, the button waits and cannot be pressed twice. */
 export const Button: React.FC<ButtonProps> = ({ label, onPress, icon, look = 'primary', disabled, style, big, ink }) => {
-  const { colors } = useTheme();
+  const { colors, glass } = useTheme();
   const [busy, setBusy] = useState(false);
   const [shine, setShine] = useState(0);
   const [back, plainFront] = { primary: [colors.fill, colors.onFill], plain: [colors.raised, colors.text], ink: [INK, '#ffffff'], danger: ['transparent', colors.danger] }[look];
@@ -59,6 +60,7 @@ export const Button: React.FC<ButtonProps> = ({ label, onPress, icon, look = 'pr
   };
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={press} onPressIn={() => look === 'primary' && setShine((n) => n + 1)} style={({ pressed }) => [{ minHeight: big ? 62 : 50, overflow: 'hidden', paddingHorizontal: 20, borderRadius: 31, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: back, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, look === 'danger' && { borderWidth: 1, borderColor: colors.border }, style]}>
+      {look === 'primary' && glass && <LinearGradient pointerEvents="none" colors={[`rgba(255,255,255,${colors.isDark || ink ? 0.55 : 0.22})`, 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0)']} locations={[0, 0.5, 1]} style={FILL} />}
       {look === 'primary' && <Shine run={shine} />}
       {busy ? <ActivityIndicator color={front} /> : icon && <Icon name={icon} size={22} color={front} />}
       <Text kind="strong" color={front} style={big && { fontSize: 18 }}>{label}</Text>
@@ -302,14 +304,14 @@ interface HeaderProps {
 const wide = (word: string) => [...word.toUpperCase()].reduce((sum, c) => sum + (c === 'W' ? 0.69 : c === 'M' ? 0.62 : /[I'.]/.test(c) ? 0.25 : c === ' ' ? 0.2 : 0.475), 0);
 
 const Stage: React.FC<HeaderProps & { athlete: Athlete }> = ({ title, note, stats, athlete, tone = 'lilac', tall, back, actions, onStage }) => {
-  const { top } = useSafeAreaInsets();
+  const { top } = useInsets();
   const { width } = useWindowDimensions();
   const wordDepth = useDepth(0.5);
   const personDepth = useDepth(0.22);
   const { source, ratio } = ATHLETES[athlete];
   const flex = athlete === 'flex';
-  // Next to the person a short word stays readable to its last letter.
-  const room = tall || flex ? 1 : 0.74;
+  // Next to the person a short word stays readable to its last letter. A narrow person leaves more room for it.
+  const room = tall || flex ? 1 : Math.min(0.9, Math.max(0.74, 1 - (0.6 * Math.min(0.62 * Math.min(width, 520), 194 * ratio)) / Math.min(width, 520)));
   const size = Math.min(((Math.min(width, 560) - 30) * room) / wide(title), tall ? 210 : 150);
   const height = (tall ? 440 : stats ? 300 : size < 105 ? 206 : 252) + (onStage ? 70 : 0);
   // Arms may leave the screen, the face may not.
@@ -347,13 +349,11 @@ export const BackButton: React.FC<{ color: string; background?: string }> = ({ c
 };
 
 export const ScreenHeader: React.FC<HeaderProps> = (header) => {
-  const { top } = useSafeAreaInsets();
+  const { top } = useInsets();
   const { title, note, stats, athlete, photo = 'full', art, tall, back, actions, onStage } = header;
-  const bar = useIsFocused() && <StatusBar style={athlete ? 'dark' : 'light'} />;
-  if (athlete) return <>{bar}<Stage {...header} athlete={athlete} /></>;
+  if (athlete) return <Stage {...header} athlete={athlete} />;
   return (
     <View style={{ backgroundColor: onFloor.background, paddingTop: top + 4, minHeight: (tall ? 400 : 300) + top, paddingHorizontal: 18, paddingBottom: 20, justifyContent: 'space-between', overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }}>
-      {bar}
       {art ? (
         <View pointerEvents="none" style={FILL}>
           <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} colors={['#4a3a8c', '#2a2342', '#1b1a1e']} style={FILL} />
@@ -378,7 +378,7 @@ export const ScreenHeader: React.FC<HeaderProps> = (header) => {
 /** The room the floating tab bar takes at the bottom. Nothing outside the tabs. */
 export const TAB_BAR = 66;
 export const useTabSpace = () => {
-  const { bottom } = useSafeAreaInsets();
+  const { bottom } = useInsets();
   return useContext(BottomTabBarHeightContext) === undefined ? 0 : TAB_BAR + Math.max(bottom, 12);
 };
 
@@ -389,29 +389,29 @@ interface ScreenProps extends HeaderProps {
   footer?: React.ReactNode;
   /** Instead of the usual header */
   top?: React.ReactNode;
-  /** There is a text box in the footer: it goes up with the keyboard */
-  typing?: boolean;
 }
-export const Screen: React.FC<ScreenProps> = ({ children, refresh, footer, top, typing, ...header }) => {
+export const Screen: React.FC<ScreenProps> = ({ children, refresh, footer, top, ...header }) => {
   const { colors } = useTheme();
-  const { bottom } = useSafeAreaInsets();
+  const { bottom } = useInsets();
   const tabs = useTabSpace();
   const [foot, setFoot] = useState(0);
+  const [head, setHead] = useState(220);
   const scroll = useRef(new Animated.Value(0)).current;
   const follow = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== 'web' }), [scroll]);
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' || typing ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardRoom>
       <Page over={<>
+        <ClockBand scroll={scroll} after={head} header={!top && header.athlete ? 'dark' : 'light'} />
         <ConnectionNote above={footer ? foot : tabs || bottom} />
         {footer && <View pointerEvents="box-none" onLayout={(e) => setFoot(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}><Glass round={34} solid={colors.background} style={{ margin: 10, marginBottom: Math.max(bottom, 10), padding: 8 }}>{footer}</Glass></View>}
       </>}>
       <ScrollContext.Provider value={scroll}>
       <Animated.ScrollView onScroll={follow} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={refresh && <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.refresh} tintColor={colors.primary} />} contentContainerStyle={{ paddingBottom: footer ? foot + 14 : (tabs || bottom) + 32 }}>
-        {top ?? <ScreenHeader {...header} />}
+        <View onLayout={(e) => setHead(e.nativeEvent.layout.height)}>{top ?? <ScreenHeader {...header} />}</View>
         <Enter style={{ padding: 18, gap: 22 }}>{children}</Enter>
       </Animated.ScrollView>
       </ScrollContext.Provider>
       </Page>
-    </KeyboardAvoidingView>
+    </KeyboardRoom>
   );
 };

@@ -44,7 +44,7 @@ const NewChatScreen: React.FC<Props<'NewChat'>> = ({ navigation, route }) => {
     navigation.replace('Group', { groupId: made.id, message: refused ? (refused.reason as Error).message : undefined });
   });
   return (
-    <Screen back photo={group ? 'full' : 'coach'} title={group ? 'New group' : 'New chat'} typing={group} footer={group ? <Button big label={chosen.length ? `Make the group and invite ${chosen.length}` : 'Make the group'} disabled={!name.trim()} onPress={create} /> : undefined}>
+    <Screen back photo={group ? 'full' : 'coach'} title={group ? 'New group' : 'New chat'} footer={group ? <Button big label={chosen.length ? `Make the group and invite ${chosen.length}` : 'Make the group'} disabled={!name.trim()} onPress={create} /> : undefined}>
       <Note note={note} />
       {group && <Field label="Name of the group" value={name} maxLength={80} onChangeText={setName} placeholder="Monday lifters" />}
       <Section title={group ? 'Who do you invite?' : 'Who do you write to?'}>

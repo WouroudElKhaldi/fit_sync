@@ -1,9 +1,10 @@
 import { categoriesOf, searchLibrary, type Library, type LibraryFilter, type LibraryItem } from '@fitsync/shared-types';
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useInsets } from '../ui/insets';
 import { FONT, useTheme } from '../theme';
 import { Button, Empty, Icon, IconButton, Text, useTabSpace } from '../ui';
+import { ClockBand, type Clock } from '../ui/clock';
 import { Chip, equipmentOf, namesOf, Thumb } from './parts';
 import { ScrollContext } from '../ui/motion';
 import Sheet from './Sheet';
@@ -27,6 +28,8 @@ interface Props {
   /** Shows a plus on every row */
   onAdd?: (item: LibraryItem) => void;
   header?: React.ReactElement;
+  /** Only where the list is the whole page */
+  clock?: Clock;
 }
 
 const Row = memo<{ library: Library; item: LibraryItem; onOpen: Props['onOpen']; onAdd?: Props['onAdd'] }>(({ library, item, onOpen, onAdd }) => {
@@ -47,9 +50,9 @@ const Row = memo<{ library: Library; item: LibraryItem; onOpen: Props['onOpen'];
 Row.displayName = 'Row';
 
 /** Searching happens on the phone: immediate, and also without internet. */
-const ExerciseList: React.FC<Props> = ({ library, filter, onFilter, onOpen, onAdd, header }) => {
+const ExerciseList: React.FC<Props> = ({ library, filter, onFilter, onOpen, onAdd, header, clock }) => {
   const { colors } = useTheme();
-  const { bottom } = useSafeAreaInsets();
+  const { bottom } = useInsets();
   const tabs = useTabSpace();
   const [choosing, setChoosing] = useState<Key | null>(null);
   const scroll = useRef(new Animated.Value(0)).current;
@@ -101,6 +104,7 @@ const ExerciseList: React.FC<Props> = ({ library, filter, onFilter, onOpen, onAd
           ))}
         </Sheet>
       )}
+      {clock && <ClockBand scroll={scroll} after={250} {...clock} />}
     </ScrollContext.Provider>
   );
 };

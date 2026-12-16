@@ -38,7 +38,7 @@ const EditProfileScreen: React.FC<Props<'EditProfile'>> = ({ navigation }) => {
     if (ok) navigation.goBack();
   };
   return (
-    <Screen back photo="equipment" title="Edit profile" typing footer={<Button big label="Save" disabled={form.fullName.trim().length < 2 || form.username.trim().length < 3} onPress={save} />}>
+    <Screen back photo="equipment" title="Edit profile" footer={<Button big label="Save" disabled={form.fullName.trim().length < 2 || form.username.trim().length < 3} onPress={save} />}>
       <Note note={note} />
       <View style={{ alignItems: 'center', gap: 12 }}>
         <Avatar name={form.fullName || '?'} photo={avatar} size={128} />

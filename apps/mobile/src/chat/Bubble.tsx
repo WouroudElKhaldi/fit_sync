@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Image } from 'expo-image';
 import React, { memo, useState } from 'react';
 import { Linking, Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useInsets } from '../ui/insets';
 import { mediaUrl } from '../lib/api';
 import { time } from '../lib/format';
 import type { ChatMessage } from '../lib/types';
@@ -17,7 +17,7 @@ export interface Place { own: boolean; /** First and last of a row of messages b
 const Bubble: React.FC<Place & { message: ChatMessage; onHold?: (message: ChatMessage) => void }> = ({ message, own, first, last, group, onHold }) => {
   const navigation = useNavigation();
   const { colors, glass } = useTheme();
-  const { top } = useSafeAreaInsets();
+  const { top } = useInsets();
   const [big, setBig] = useState(false);
   const { upload, workoutPlan, content, sender } = message;
   const photo = upload?.type.startsWith('image/');

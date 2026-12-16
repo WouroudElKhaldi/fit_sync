@@ -46,7 +46,7 @@ const PostScreen: React.FC<Props<'Post'>> = ({ navigation, route }) => {
     <Enter key={comment.id} from={{ y: 8 }}><Comment small={small} comment={comment} onReply={data.canComment ? () => setReply(thread) : undefined} onMore={() => setMore(comment)} onPerson={() => navigation.navigate('Profile', { userId: comment.user.id })} /></Enter>
   );
   return (
-    <Screen back photo="equipment" title={data.mine ? 'Your workout' : data.person.fullName.split(' ')[0]} refresh={{ refreshing, refresh }} typing footer={data.canComment ? (
+    <Screen back photo="equipment" title={data.mine ? 'Your workout' : data.person.fullName.split(' ')[0]} refresh={{ refreshing, refresh }} footer={data.canComment ? (
       <Composer
         label="Comment" placeholder={reply ? `Answer ${reply.user.fullName.split(' ')[0]}` : 'Say something nice'} max={1000}
         above={reply && <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 14 }}><Text kind="small" color="quiet" numberOfLines={1} style={{ flex: 1 }}>Answer to {reply.user.fullName}: {reply.text}</Text><IconButton size={36} icon="close" label="No answer" onPress={() => setReply(null)} /></View>}

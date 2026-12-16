@@ -1,7 +1,7 @@
 import type { Library, LibraryFilter, LibraryItem } from '@fitsync/shared-types';
 import React, { useState } from 'react';
 import { Modal, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useInsets } from '../ui/insets';
 import ExerciseDetails from '../library/ExerciseDetails';
 import ExerciseList from '../library/ExerciseList';
 import Sheet from '../library/Sheet';
@@ -11,7 +11,7 @@ import { SheetPage } from '../ui/glass';
 
 /** Find an exercise, look at it, choose the equipment. The plus takes it straight away. */
 const ExercisePicker: React.FC<{ open: boolean; onClose: () => void; onPick: (exercise: LibraryItem, library: Library) => void }> = ({ open, onClose, onPick }) => {
-  const { top } = useSafeAreaInsets();
+  const { top } = useInsets();
   const { library, error, reload } = useLibrary();
   const [filter, setFilter] = useState<LibraryFilter>({});
   const [shown, setShown] = useState<LibraryItem | null>(null);

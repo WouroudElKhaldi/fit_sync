@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useInsets } from './insets';
 import { useTheme } from '../theme';
 import { Icon, Text, type IconName } from './index';
 import { Shine } from './glass';
@@ -11,7 +11,7 @@ export interface MenuItem { label: string; note?: string; icon?: IconName; dange
 /** A few choices that come up from the bottom, near the thumb. */
 const Menu: React.FC<{ open: boolean; title?: string; items: MenuItem[]; onClose: () => void; children?: React.ReactNode }> = ({ open, title, items, onClose, children }) => {
   const { colors } = useTheme();
-  const { bottom } = useSafeAreaInsets();
+  const { bottom } = useInsets();
   const calm = useCalm();
   const [there, setThere] = useState(open);
   const up = useRef(new Animated.Value(0)).current;

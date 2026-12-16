@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useInsets } from '../ui/insets';
 import { useTheme } from '../theme';
 import { IconButton, Text } from '../ui';
 import { SheetPage } from '../ui/glass';
@@ -8,7 +8,7 @@ import { SheetPage } from '../ui/glass';
 /** A full page on top of the page. */
 const Sheet: React.FC<{ title: string; open: boolean; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }> = ({ title, open, onClose, children, footer }) => {
   const { colors } = useTheme();
-  const { top, bottom } = useSafeAreaInsets();
+  const { top, bottom } = useInsets();
   return (
     <Modal visible={open} animationType="slide" onRequestClose={onClose}>
       <SheetPage style={{ paddingTop: top + 6 }}>

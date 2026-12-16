@@ -6,6 +6,7 @@ import { Animated, Platform, Pressable, ScrollView, View } from 'react-native';
 import { mediaUrl } from '../lib/api';
 import { INK, LILAC, useTheme } from '../theme';
 import { Button, Card, Choice, Loading, Page, Problem, Screen, ScreenHeader, Text, useTabSpace } from '../ui';
+import { ClockBand, type Clock } from '../ui/clock';
 import { ScrollContext } from '../ui/motion';
 import BodyMap, { sideOf } from './BodyMap';
 import ExerciseList from './ExerciseList';
@@ -61,13 +62,14 @@ const MuscleStrip = memo<{ library: Library; chosen?: string; onChoose: (id: str
 MuscleStrip.displayName = 'MuscleStrip';
 
 /** A long list of cards under its own header. */
-function Cards<T extends { id: string }>({ data, header, render }: { data: T[]; header: React.ReactElement; render: (item: T) => React.ReactElement }) {
+function Cards<T extends { id: string }>({ data, header, clock, render }: { data: T[]; header: React.ReactElement; clock: Clock; render: (item: T) => React.ReactElement }) {
   const tabs = useTabSpace();
   const scroll = useRef(new Animated.Value(0)).current;
   const follow = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== 'web' }), [scroll]);
   return (
     <ScrollContext.Provider value={scroll}>
       <Animated.FlatList data={data as never[]} keyExtractor={(item: T) => item.id} onScroll={follow} scrollEventThrottle={16} initialNumToRender={3} maxToRenderPerBatch={4} windowSize={5} ListHeaderComponent={header} contentContainerStyle={{ paddingBottom: tabs + 24 }} renderItem={({ item }) => <View style={{ paddingHorizontal: 18, paddingTop: 14 }}>{render(item as T)}</View>} />
+      <ClockBand scroll={scroll} after={250} {...clock} />
     </ScrollContext.Provider>
   );
 }
@@ -96,9 +98,9 @@ const LibraryScreen: React.FC = () => {
   if (!library) return <Screen athlete="kettlebell" tone="mint" title="Library">{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</Screen>;
   const choice = <View style={{ padding: 18, paddingBottom: 0 }}><Choice options={TABS} value={tab} onChange={(value) => setTab(value as Tab)} /></View>;
   const pages: Record<Tab, React.ReactElement> = {
-    exercises: <ExerciseList library={library} filter={filter} onFilter={setFilter} onOpen={open} header={<><ScreenHeader athlete="kettlebell" tone="mint" title="Library" note={`${library.exercises.length} exercises, step by step`} />{choice}<MuscleStrip library={library} chosen={filter.muscleId} onChoose={chooseMuscle} /></>} />,
-    muscles: <Cards data={library.muscles} header={<><ScreenHeader athlete="flex" tone="lilac" title="Muscles" note={`${library.muscles.length} muscles and what they do`} />{choice}</>} render={(m) => <MuscleCard muscle={m} onShow={show} />} />,
-    equipment: <Cards data={library.equipment} header={<><ScreenHeader photo="equipment" title="Equipment" note={`${library.equipment.length} tools: what they are for, and their weights`} />{choice}</>} render={(e) => <EquipmentCard item={e} onShow={show} />} />,
+    exercises: <ExerciseList library={library} filter={filter} onFilter={setFilter} onOpen={open} clock={{ header: 'dark', on: tab === 'exercises' }} header={<><ScreenHeader athlete="kettlebell" tone="mint" title="Library" note={`${library.exercises.length} exercises, step by step`} />{choice}<MuscleStrip library={library} chosen={filter.muscleId} onChoose={chooseMuscle} /></>} />,
+    muscles: <Cards data={library.muscles} clock={{ header: 'dark', on: tab === 'muscles' }} header={<><ScreenHeader athlete="flex" tone="lilac" title="Muscles" />{choice}</>} render={(m) => <MuscleCard muscle={m} onShow={show} />} />,
+    equipment: <Cards data={library.equipment} clock={{ header: 'light', on: tab === 'equipment' }} header={<><ScreenHeader photo="equipment" title="Equipment" note={`${library.equipment.length} tools: what they are for, and their weights`} />{choice}</>} render={(e) => <EquipmentCard item={e} onShow={show} />} />,
   };
   return (
     <Page>

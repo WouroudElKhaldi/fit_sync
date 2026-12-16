@@ -1,11 +1,8 @@
 import { nextWeight } from '@fitsync/shared-types';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { clock, secondsSince, setText, weight } from '../lib/format';
 import { changeDraft, discardDraft, useOffline, type SetResult } from '../lib/offline';
 import type { Plan, PlanExercise, TrainingSet } from '../lib/types';
@@ -15,6 +12,9 @@ import { useLibrary } from '../library/useLibrary';
 import type { Props } from '../navigation';
 import { FONT, INK, ON_TONE, TONES, useTheme } from '../theme';
 import { Button, Card, confirm, ConnectionNote, Field, Icon, IconButton, Loading, Problem, Screen, Text } from '../ui';
+import { useClock } from '../ui/clock';
+import { useInsets } from '../ui/insets';
+import KeyboardRoom from '../ui/KeyboardRoom';
 import Dial, { useSeconds, useTiming, type Timing } from './SetTimer';
 
 const isDone = (set: TrainingSet) => set.status === 'COMPLETED' || set.status === 'MODIFIED';
@@ -63,16 +63,15 @@ interface StageProps {
 /** The first page: one exercise, one set, one clock. Nothing else. */
 const Stage: React.FC<StageProps> = ({ timing, startedAt, sets, lifted, exercise, equipment, number, move, onBack, onInfo, children }) => {
   const { colors } = useTheme();
-  const { top } = useSafeAreaInsets();
+  const { top } = useInsets();
   const { width, height } = useWindowDimensions();
   const { seconds, reached, tone } = useTiming(timing);
   const front = tone ? INK : colors.text;
   const quiet = tone ? ON_TONE.quiet : colors.quiet;
-  const focused = useIsFocused();
+  useClock(tone || !colors.isDark ? 'dark' : 'light');
   const dial = Math.max(190, Math.min(width - 90, (height - top) * 0.37, 330));
   return (
     <View style={{ minHeight: height - 34, paddingTop: top + 4, paddingHorizontal: 18, paddingBottom: 20, gap: 12, justifyContent: 'space-between', backgroundColor: tone ? TONES[tone] : colors.background, borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden' }}>
-      {focused && <StatusBar style={tone || !colors.isDark ? 'dark' : 'light'} />}
       {tone && <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.4)', 'rgba(255,255,255,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%' }} />}
       <View style={{ gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: -8 }}>
@@ -106,7 +105,7 @@ const Training: React.FC<{ plan: Plan; navigation: Props<'Train'>['navigation'] 
   const [finishing, setFinishing] = useState(false);
   const [notes, setNotes] = useState('');
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const { bottom } = useSafeAreaInsets();
+  const { bottom } = useInsets();
 
   useEffect(() => {
     void activateKeepAwakeAsync(AWAKE).catch(() => undefined);
@@ -194,7 +193,7 @@ const Training: React.FC<{ plan: Plan; navigation: Props<'Train'>['navigation'] 
   const [openReps, openKg] = [repsOf(open.set), kgOf(open.set)];
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.background }}>
+    <KeyboardRoom style={{ backgroundColor: colors.background }}>
     <ScrollView ref={scroll} contentContainerStyle={{ paddingBottom: bottom + 60 }}>
       <Stage timing={timing} startedAt={startedAt} sets={all.map((x) => isDone(x.set))} lifted={lifted} exercise={open.exercise} equipment={open.exercise.equipment?.name ?? open.exercise.exercise.equipment?.name} number={open.number} move={current?.move ?? open.exercise.exercise.move} onBack={() => navigation.goBack()} onInfo={() => navigation.navigate('Exercise', { exerciseId: open.exercise.exerciseId })}>
         {(onTone) => (
@@ -246,7 +245,7 @@ const Training: React.FC<{ plan: Plan; navigation: Props<'Train'>['navigation'] 
       </View>
     </ScrollView>
     <ConnectionNote above={bottom} />
-    </KeyboardAvoidingView>
+    </KeyboardRoom>
   );
 };
 

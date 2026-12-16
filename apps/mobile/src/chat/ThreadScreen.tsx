@@ -1,8 +1,5 @@
-import { useIsFocused } from '@react-navigation/native';
-import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlatList, Pressable, View } from 'react-native';
 import { api, upload, type LocalFile } from '../lib/api';
 import { useUser } from '../lib/auth';
 import { day, sameDay } from '../lib/format';
@@ -12,6 +9,9 @@ import type { Props } from '../navigation';
 import { FONT, useTheme } from '../theme';
 import { Avatar, confirm, Empty, IconButton, Loading, Problem, Text } from '../ui';
 import { Glass, Page } from '../ui/glass';
+import { useClock } from '../ui/clock';
+import { useInsets } from '../ui/insets';
+import KeyboardRoom from '../ui/KeyboardRoom';
 import Menu, { type MenuItem } from '../ui/Menu';
 import Bubble from './Bubble';
 import Composer from './Composer';
@@ -25,8 +25,8 @@ const ThreadScreen: React.FC<Props<'Thread'>> = ({ navigation, route }) => {
   const { id: userId } = useUser();
   const { id, name, isGroup, photo } = route.params;
   const { colors } = useTheme();
-  const { top, bottom } = useSafeAreaInsets();
-  const focused = useIsFocused();
+  const { top, bottom } = useInsets();
+  useClock(colors.isDark ? 'light' : 'dark');
   const { data, error, reload, setData } = useApi<ChatMessage[]>(isGroup ? `/messages/conversation/${userId}/group/${id}` : `/messages/conversation/${userId}?with=${id}`);
   const chats = useApi<Conversation[]>(`/messages/conversations/${userId}`);
   const chat = chats.data?.find((c) => c.id === id);
@@ -80,8 +80,7 @@ const ThreadScreen: React.FC<Props<'Thread'>> = ({ navigation, route }) => {
   const status = isGroup ? (chat?.members ? `${chat.members} members` : 'Group') : chat?.isOnline ? 'Online' : '';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-      {focused && <StatusBar style={colors.isDark ? 'light' : 'dark'} />}
+    <KeyboardRoom>
       <Page over={<>
         <Glass round={BAR / 2} solid={colors.card} style={{ position: 'absolute', left: 10, right: 10, top: top + 6, height: BAR, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }}>
           <IconButton icon="arrow-back" label="Back" onPress={() => navigation.goBack()} />
@@ -121,7 +120,7 @@ const ThreadScreen: React.FC<Props<'Thread'>> = ({ navigation, route }) => {
       </Page>
       <Menu open={menu} title={name} items={items} onClose={() => setMenu(false)} />
       <Menu open={!!held} onClose={() => setHeld(null)} items={held ? [{ label: 'Delete for everybody', icon: 'delete-outline', danger: true, onPress: () => remove(held) }] : []} />
-    </KeyboardAvoidingView>
+    </KeyboardRoom>
   );
 };
 
