@@ -98,9 +98,11 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return;
     }
     if (!message.receiverId) return;
+    const muted = await this.messages.isMuted(message.receiverId, message.senderId);
     this.server
       .to([message.senderId, message.receiverId])
       .emit('receive_message', message);
+    if (muted) return;
     await this.notify(
       {
         userId: message.receiverId,
@@ -153,15 +155,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   /** A notification that fails must not undo the message or request it is about. */
-  private async notify(
+  async notify(
     notification: NewNotification,
-    details: Record<string, string>,
+    details: Record<string, string> = {},
   ) {
     try {
       await this.notifications.createNotification(notification);
       this.server.to(notification.userId).emit('new_notification', {
         type: notification.type,
         message: notification.message,
+        data: notification.data,
         ...details,
       });
     } catch (error) {

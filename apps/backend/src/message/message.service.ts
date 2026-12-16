@@ -7,16 +7,31 @@ import {
 import { prisma } from '@fitsync/database';
 import type { SendMessageDto } from '@fitsync/shared-types';
 import type { AuthUser } from '../auth/token.service';
+import { FilesService } from '../files/files.service';
+import { PERSON_CARD, RelationsService } from '../social/relations.service';
+
+const FILE = { select: { id: true, file: true, name: true, type: true, size: true } } as const;
+const PERSON = { select: { id: true, fullName: true, role: true, avatar: true } } as const;
 
 @Injectable()
 export class MessageService {
+  constructor(
+    private readonly relations: RelationsService,
+    private readonly files: FilesService,
+  ) {}
+
   async sendMessage(senderId: string, payload: SendMessageDto) {
     if (payload.groupId) {
       if (!(await this.isGroupMember(payload.groupId, senderId))) {
         throw new ForbiddenException('You are not in this group');
       }
     } else if (payload.receiverId) {
-      await this.assertCanMessage(senderId, payload.receiverId);
+      await this.relations.assertCanMessage(senderId, payload.receiverId);
+    }
+    if (payload.uploadId) {
+      // Only a file you sent up yourself, and only once.
+      const file = await prisma.upload.findFirst({ where: { id: payload.uploadId, userId: senderId, message: null }, select: { id: true } });
+      if (!file) throw new BadRequestException('Choose the file again');
     }
 
     return prisma.message.create({
@@ -26,10 +41,12 @@ export class MessageService {
         groupId: payload.groupId || null,
         content: payload.content,
         workoutPlanId: payload.workoutPlanId || null,
+        uploadId: payload.uploadId || null,
       },
       include: {
-        sender: { select: { id: true, fullName: true, role: true } },
-        receiver: { select: { id: true, fullName: true, role: true } },
+        upload: FILE,
+        sender: PERSON,
+        receiver: PERSON,
         group: { select: { id: true, name: true } },
         workoutPlan: { select: { id: true, title: true } },
       },
@@ -44,181 +61,82 @@ export class MessageService {
     return member?.status === 'ACCEPTED';
   }
 
-  /** Two people can talk when they are connected, or trainer and client, and nobody blocked the other. */
-  private async assertCanMessage(senderId: string, receiverId: string) {
-    if (senderId === receiverId) {
-      throw new BadRequestException('You cannot send a message to yourself');
-    }
-    const eitherWay = <A extends string, B extends string>(a: A, b: B) =>
-      [
-        { [a]: senderId, [b]: receiverId },
-        { [a]: receiverId, [b]: senderId },
-      ] as Record<A | B, string>[];
-
-    const [coaching, connection, block] = await Promise.all([
-      prisma.user.findFirst({
-        where: { OR: eitherWay('id', 'trainerId') },
-        select: { id: true },
-      }),
-      prisma.connection.findFirst({
-        where: {
-          status: 'ACCEPTED',
-          OR: eitherWay('requesterId', 'addresseeId'),
-        },
-        select: { id: true },
-      }),
-      prisma.block.findFirst({
-        where: { OR: eitherWay('blockerId', 'blockedId') },
-        select: { id: true },
-      }),
+  /**
+   * A coach can only be in a group with their own clients, because other people may not know this coach.
+   * The same the other way round: with a coach inside, only clients of that coach can come in.
+   */
+  private async assertFits(groupId: string, newcomerId: string) {
+    const [newcomer, members] = await Promise.all([
+      prisma.user.findUniqueOrThrow({ where: { id: newcomerId }, select: { id: true, role: true, trainerId: true } }),
+      prisma.chatGroupMember.findMany({ where: { groupId, status: { not: 'REJECTED' }, userId: { not: newcomerId } }, select: { user: { select: { id: true, role: true, trainerId: true } } } }),
     ]);
-    if (block || (!coaching && !connection)) {
-      throw new ForbiddenException('You cannot message this person');
+    const others = members.map((m) => m.user);
+    if (newcomer.role === 'TRAINER' && others.some((u) => u.trainerId !== newcomer.id)) {
+      throw new BadRequestException('A coach can only join when they coach everybody in this group');
+    }
+    if (others.some((u) => u.role === 'TRAINER' && u.id !== newcomer.trainerId)) {
+      throw new BadRequestException('There is a coach in this group, so only their clients can join');
     }
   }
 
-  // Get unified list of active private chats and accepted group channels
+  /** My chats with the last message of each, newest first. The database picks the last ones, so a long history stays fast. */
   async getRecentConversations(userId: string) {
-    const memberships = await prisma.chatGroupMember.findMany({
-      where: { userId, status: 'ACCEPTED' },
-      select: { groupId: true },
-    });
-    const groupIds = memberships.map(m => m.groupId);
-
-    const [messages, chatClears] = await Promise.all([
-      prisma.message.findMany({
-        where: {
-          OR: [
-            { senderId: userId },
-            { receiverId: userId },
-            { groupId: { in: groupIds } },
-          ],
-        },
-        include: {
-          sender: { select: { id: true, fullName: true, role: true, isOnline: true, lastActiveAt: true } },
-          receiver: { select: { id: true, fullName: true, role: true, isOnline: true, lastActiveAt: true } },
-          group: { select: { id: true, name: true } },
-        },
-        orderBy: { createdAt: 'desc' },
-      }),
-      prisma.chatClear.findMany({
-        where: { userId }
-      })
+    const [memberships, clears, mutes, people] = await Promise.all([
+      prisma.chatGroupMember.findMany({ where: { userId, status: 'ACCEPTED' }, select: { groupId: true, lastReadAt: true, group: { select: { name: true, createdById: true, createdAt: true, _count: { select: { members: { where: { status: 'ACCEPTED' } } } } } } } }),
+      prisma.chatClear.findMany({ where: { userId } }),
+      prisma.chatMute.findMany({ where: { userId } }),
+      this.getChatCandidates(userId),
     ]);
-
-    const clearMap = new Map<string, Date>();
-    chatClears.forEach(c => {
-      if (c.groupId) clearMap.set(c.groupId, c.clearedAt);
-      if (c.otherUserId) clearMap.set(c.otherUserId, c.clearedAt);
-    });
-
-    const conversationsMap = new Map<string, any>();
-
-    const [activeGroups, activeConnections] = await Promise.all([
-      prisma.chatGroup.findMany({
-        where: { id: { in: groupIds } },
-      }),
-      prisma.connection.findMany({
-        where: {
-          status: 'ACCEPTED',
-          OR: [
-            { requesterId: userId },
-            { addresseeId: userId },
-          ]
-        },
-        include: {
-          requester: { select: { id: true, fullName: true, isOnline: true, lastActiveAt: true } },
-          addressee: { select: { id: true, fullName: true, isOnline: true, lastActiveAt: true } }
-        }
-      })
+    const groups = new Map(memberships.map((m) => [m.groupId, m]));
+    const cleared = new Map(clears.map((c) => [(c.groupId ?? c.otherUserId)!, c.clearedAt]));
+    const muted = new Set(mutes.map((m) => m.groupId ?? m.otherUserId));
+    const last = await prisma.$queryRaw<{ id: string; chat: string }[]>`
+      SELECT DISTINCT ON (chat) id, chat FROM (
+        SELECT id, "createdAt", COALESCE("groupId", CASE WHEN "senderId" = ${userId} THEN "receiverId" ELSE "senderId" END) AS chat
+        FROM "Message"
+        WHERE ("groupId" IS NULL AND ("senderId" = ${userId} OR "receiverId" = ${userId})) OR "groupId" = ANY(${[...groups.keys()]}::text[])
+      ) m ORDER BY chat, "createdAt" DESC`;
+    const [messages, unread, groupUnread] = await Promise.all([
+      prisma.message.findMany({ where: { id: { in: last.map((l) => l.id) } }, include: { upload: FILE, sender: { select: { ...PERSON.select, isOnline: true, lastActiveAt: true } }, receiver: { select: { ...PERSON.select, isOnline: true, lastActiveAt: true } } } }),
+      prisma.message.groupBy({ by: ['senderId'], where: { receiverId: userId, isRead: false }, _count: true }),
+      Promise.all(memberships.map(async (m) => [m.groupId, await prisma.message.count({ where: { groupId: m.groupId, senderId: { not: userId }, createdAt: { gt: m.lastReadAt } } })] as const)),
     ]);
+    const unreadOf = new Map([...unread.map((u) => [u.senderId, u._count] as const), ...groupUnread]);
 
-    // Seed groups
-    activeGroups.forEach(g => {
-      conversationsMap.set(g.id, {
-        id: g.id,
-        name: g.name,
-        avatar: `https://api.dicebear.com/7.x/identicon/svg?seed=${g.id}`,
-        isGroup: true,
-        createdById: g.createdById,
-        lastMessage: 'No messages yet',
-        lastMessageTime: '',
-        unread: false,
-        unreadCount: 0,
-        rawTime: g.createdAt,
-      });
+    const chatOf = (id: string, base: { name: string; avatar?: string | null; isGroup: boolean; rawTime: Date; isOnline?: boolean; lastActiveAt?: Date; createdById?: string; members?: number }) => ({
+      id, avatar: null, isOnline: false, lastActiveAt: null, ...base,
+      muted: muted.has(id), unreadCount: unreadOf.get(id) ?? 0, unread: (unreadOf.get(id) ?? 0) > 0, lastMessage: '', hasMessages: false, mine: false,
     });
+    const chats = new Map(memberships.map((m) => [m.groupId, chatOf(m.groupId, { name: m.group.name, isGroup: true, rawTime: m.group.createdAt, createdById: m.group.createdById, members: m.group._count.members })]));
+    // A coach and the accepted requests are there before the first message.
+    for (const p of people.filter((x) => x.close)) chats.set(p.id, chatOf(p.id, { name: p.fullName, avatar: p.avatar, isGroup: false, rawTime: new Date(0), isOnline: p.isOnline, lastActiveAt: p.lastActiveAt }));
+    const byId = new Map(messages.map((m) => [m.id, m]));
+    for (const { id, chat } of last) {
+      const message = byId.get(id);
+      if (!message || (cleared.get(chat) ?? 0) >= message.createdAt) continue;
+      const other = message.groupId ? null : message.senderId === userId ? message.receiver : message.sender;
+      const entry = chats.get(chat) ?? (other && chatOf(chat, { name: other.fullName, avatar: other.avatar, isGroup: false, rawTime: message.createdAt, isOnline: other.isOnline, lastActiveAt: other.lastActiveAt }));
+      if (!entry) continue;
+      const what = message.content || (message.upload?.type.startsWith('image/') ? 'Photo' : (message.upload?.name ?? ''));
+      chats.set(chat, { ...entry, hasMessages: true, mine: message.senderId === userId, rawTime: message.createdAt, lastMessage: message.groupId && message.senderId !== userId ? `${message.sender.fullName.split(' ')[0]}: ${what}` : what });
+    }
+    return [...chats.values()].sort((a, b) => b.rawTime.getTime() - a.rawTime.getTime());
+  }
 
-    // Seed direct connections
-    activeConnections.forEach(c => {
-      const otherUser = c.requesterId === userId ? c.addressee : c.requester;
-      conversationsMap.set(otherUser.id, {
-        id: otherUser.id,
-        name: otherUser.fullName,
-        avatar: `https://api.dicebear.com/7.x/adventurer/svg?seed=${otherUser.id}`,
-        isGroup: false,
-        lastMessage: 'No messages yet',
-        lastMessageTime: '',
-        unread: false,
-        unreadCount: 0,
-        rawTime: c.updatedAt,
-        isOnline: otherUser.isOnline,
-        lastActiveAt: otherUser.lastActiveAt,
-      });
-    });
+  async mute(userId: string, on: boolean, chat: { otherUserId?: string; groupId?: string }) {
+    const where = { userId, ...(chat.groupId ? { groupId: chat.groupId } : { otherUserId: chat.otherUserId }) };
+    await prisma.chatMute.deleteMany({ where });
+    if (on) await prisma.chatMute.create({ data: where });
+    return { muted: on };
+  }
 
-    messages.forEach(msg => {
-      const isGroup = !!msg.groupId;
-      const key = isGroup ? msg.groupId! : (msg.senderId === userId ? msg.receiverId! : msg.senderId);
+  async isMuted(userId: string, otherUserId: string) {
+    return !!(await prisma.chatMute.findFirst({ where: { userId, otherUserId }, select: { id: true } }));
+  }
 
-      if (!key) return;
-
-      const clearedAt = clearMap.get(key);
-      if (clearedAt && new Date(msg.createdAt) <= new Date(clearedAt)) {
-        return; // Ignore this message
-      }
-
-      const existing = conversationsMap.get(key);
-      const isRead = msg.isRead || msg.senderId === userId;
-
-      if (!existing || new Date(msg.createdAt) > new Date(existing.rawTime)) {
-        const name = isGroup
-          ? msg.group?.name || 'Group Chat'
-          : (msg.senderId === userId ? msg.receiver?.fullName : msg.sender?.fullName) || 'User';
-
-        const lastMessage = msg.content;
-        const lastMessageTime = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-        const prevUnreadCount = existing ? existing.unreadCount : 0;
-        const newUnreadCount = prevUnreadCount + (isRead ? 0 : 1);
-
-        const otherParticipant = isGroup ? null : (msg.senderId === userId ? msg.receiver : msg.sender);
-
-        conversationsMap.set(key, {
-          id: key,
-          name,
-          avatar: isGroup
-            ? `https://api.dicebear.com/7.x/identicon/svg?seed=${key}`
-            : `https://api.dicebear.com/7.x/adventurer/svg?seed=${key}`,
-          isGroup,
-          createdById: isGroup ? activeGroups.find(g => g.id === key)?.createdById : undefined,
-          lastMessage,
-          lastMessageTime,
-          unread: newUnreadCount > 0,
-          unreadCount: newUnreadCount,
-          rawTime: msg.createdAt,
-          isOnline: otherParticipant ? otherParticipant.isOnline : false,
-          lastActiveAt: otherParticipant ? otherParticipant.lastActiveAt : null,
-        });
-      } else {
-        if (!isRead) {
-          existing.unreadCount += 1;
-          existing.unread = true;
-        }
-      }
-    });
-
-    return Array.from(conversationsMap.values()).sort((a, b) => new Date(b.rawTime).getTime() - new Date(a.rawTime).getTime());
+  async readGroup(userId: string, groupId: string) {
+    await prisma.chatGroupMember.updateMany({ where: { userId, groupId }, data: { lastReadAt: new Date() } });
+    return { success: true };
   }
 
   // Create a new chat group
@@ -268,7 +186,8 @@ export class MessageService {
       throw new BadRequestException('You are not authorized to invite members to this group');
     }
 
-    await this.assertCanMessage(inviterId, inviteeId);
+    await this.relations.assertCanMessage(inviterId, inviteeId);
+    await this.assertFits(groupId, inviteeId);
 
     const existingMember = await prisma.chatGroupMember.findUnique({
       where: { groupId_userId: { groupId, userId: inviteeId } },
@@ -321,9 +240,13 @@ export class MessageService {
       throw new BadRequestException('You are not authorized to respond to this invitation');
     }
 
+    // The group may have changed since the invitation.
+    if (status === 'ACCEPTED') await this.assertFits(member.groupId, userId);
+
     return prisma.chatGroupMember.update({
       where: { id: membershipId },
       data: {
+        lastReadAt: new Date(),
         status,
         joinedAt: status === 'ACCEPTED' ? new Date() : null,
       },
@@ -333,100 +256,23 @@ export class MessageService {
     });
   }
 
-  // Get candidates for chat (only users with active accepted connections with the current user)
+  /** People I can start a chat with: my coach or clients, and everybody I follow who accepts messages. */
   async getChatCandidates(userId: string) {
-    const connections = await prisma.connection.findMany({
-      where: {
-        status: 'ACCEPTED',
-        OR: [
-          { requesterId: userId },
-          { addresseeId: userId },
-        ],
-      },
-      include: {
-        requester: {
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
-            username: true,
-            role: true,
-            isOnline: true,
-            lastActiveAt: true,
-          },
-        },
-        addressee: {
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
-            username: true,
-            role: true,
-            isOnline: true,
-            lastActiveAt: true,
-          },
-        },
-      },
-    });
-
-    const candidateList = connections.map(conn => {
-      const otherUser = conn.requesterId === userId ? conn.addressee : conn.requester;
-      return {
-        id: otherUser.id,
-        fullName: otherUser.fullName,
-        email: otherUser.email,
-        username: otherUser.username,
-        role: otherUser.role,
-        isOnline: otherUser.isOnline,
-        lastActiveAt: otherUser.lastActiveAt,
-      };
-    });
-
-    // Also fetch clients of this user (if this user is a trainer)
-    const clients = await prisma.user.findMany({
-      where: { trainerId: userId },
-      select: {
-        id: true,
-        fullName: true,
-        email: true,
-        username: true,
-        role: true,
-        isOnline: true,
-        lastActiveAt: true,
-      }
-    });
-
-    // Also fetch the trainer of this user (if this user has an assigned trainer)
-    const currentUser = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { trainerId: true }
-    });
-    
-    let trainer: any = null;
-    if (currentUser?.trainerId) {
-      trainer = await prisma.user.findUnique({
-        where: { id: currentUser.trainerId },
-        select: {
-          id: true,
-          fullName: true,
-          email: true,
-          username: true,
-          role: true,
-          isOnline: true,
-          lastActiveAt: true,
-        }
-      });
-    }
-
-    // Merge lists to avoid duplicates
-    const candidateMap = new Map();
-    candidateList.forEach(c => candidateMap.set(c.id, c));
-    clients.forEach(c => candidateMap.set(c.id, c));
-    if (trainer) {
-      candidateMap.set(trainer.id, trainer);
-    }
-
-    return Array.from(candidateMap.values());
+    const select = { ...PERSON_CARD, isOnline: true, lastActiveAt: true, messagesFrom: true } as const;
+    const [me, clients, connections, follows, apart, closed] = await Promise.all([
+      prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { trainer: { select } } }),
+      prisma.user.findMany({ where: { trainerId: userId }, select }),
+      prisma.connection.findMany({ where: { status: 'ACCEPTED', OR: [{ requesterId: userId }, { addresseeId: userId }] }, select: { requesterId: true, requester: { select }, addressee: { select } } }),
+      prisma.follow.findMany({ where: { followerId: userId, status: 'ACCEPTED', followed: { messagesFrom: { not: 'NO_ONE' } } }, select: { followed: { select } } }),
+      this.relations.apartFrom(userId),
+      prisma.restriction.findMany({ where: { restrictedId: userId }, select: { userId: true } }),
+    ]);
+    const close = [...(me.trainer ? [me.trainer] : []), ...clients, ...connections.map((c) => (c.requesterId === userId ? c.addressee : c.requester))];
+    const away = new Set([...apart, ...closed.map((c) => c.userId)]);
+    const all = new Map<string, (typeof close)[number] & { close: boolean }>();
+    for (const p of follows) all.set(p.followed.id, { ...p.followed, close: false });
+    for (const p of close) all.set(p.id, { ...p, close: true });
+    return [...all.values()].filter((p) => !away.has(p.id)).map(({ messagesFrom: _, ...p }) => p);
   }
 
   // Get conversation history for a group
@@ -448,7 +294,8 @@ export class MessageService {
         ...(clearRecord ? { createdAt: { gt: clearRecord.clearedAt } } : {})
       },
       include: {
-        sender: { select: { id: true, fullName: true, role: true } },
+        upload: FILE,
+        sender: PERSON,
         workoutPlan: { select: { id: true, title: true } },
       },
       orderBy: { createdAt: 'asc' },
@@ -471,8 +318,9 @@ export class MessageService {
         ...(clearRecord ? { createdAt: { gt: clearRecord.clearedAt } } : {})
       },
       include: {
-        sender: { select: { id: true, fullName: true, role: true } },
-        receiver: { select: { id: true, fullName: true, role: true } },
+        upload: FILE,
+        sender: PERSON,
+        receiver: PERSON,
         workoutPlan: { select: { id: true, title: true } },
       },
       orderBy: { createdAt: 'asc' },
@@ -537,6 +385,7 @@ export class MessageService {
 
   /** You can delete what you wrote. An admin can delete anything. */
   async deleteMessage(caller: AuthUser, messageId: string) {
+    const message = await prisma.message.findUnique({ where: { id: messageId }, select: { uploadId: true } });
     const { count } = await prisma.message.deleteMany({
       where: {
         id: messageId,
@@ -544,6 +393,7 @@ export class MessageService {
       },
     });
     if (!count) throw new NotFoundException('Message not found');
+    if (message?.uploadId) await this.files.remove({ id: message.uploadId });
     return { message: 'Message deleted', success: true };
   }
 
@@ -661,7 +511,7 @@ export class MessageService {
           select: {
             id: true,
             fullName: true,
-            email: true,
+            avatar: true,
             username: true,
             role: true,
           },
@@ -686,7 +536,7 @@ export class MessageService {
           select: {
             id: true,
             fullName: true,
-            email: true,
+            avatar: true,
             username: true,
             role: true,
             isOnline: true,
@@ -697,7 +547,7 @@ export class MessageService {
           select: {
             id: true,
             fullName: true,
-            email: true,
+            avatar: true,
             username: true,
             role: true,
             isOnline: true,
@@ -738,7 +588,6 @@ export class MessageService {
       whereClause.OR = [
         { fullName: { contains: search, mode: 'insensitive' } },
         { username: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
       ];
     }
 
@@ -748,7 +597,7 @@ export class MessageService {
         select: {
           id: true,
           fullName: true,
-          email: true,
+          avatar: true,
           username: true,
           role: true,
           isOnline: true,
@@ -785,7 +634,7 @@ export class MessageService {
       return {
         id: u.id,
         fullName: u.fullName,
-        email: u.email,
+        avatar: u.avatar,
         username: u.username,
         role: u.role,
         isOnline: u.isOnline,
@@ -830,11 +679,12 @@ export class MessageService {
     const group = await prisma.chatGroup.findUnique({ where: { id: groupId } });
     if (!group) throw new NotFoundException('Group not found');
     
-    if (group.createdById !== requesterId) {
+    // Everybody can leave. Only the person who made the group can remove somebody else.
+    if (group.createdById !== requesterId && memberId !== requesterId) {
       throw new BadRequestException('Only the group creator can remove members');
     }
-    if (memberId === requesterId) {
-      throw new BadRequestException('Creator cannot remove themselves');
+    if (memberId === group.createdById) {
+      throw new BadRequestException('You made this group: delete it instead');
     }
     
     const membership = await prisma.chatGroupMember.findUnique({
@@ -901,9 +751,12 @@ export class MessageService {
     
     if (existing) throw new BadRequestException('User is already blocked');
     
-    return prisma.block.create({
-      data: { blockerId, blockedId }
-    });
+    const [block] = await prisma.$transaction([
+      prisma.block.create({ data: { blockerId, blockedId } }),
+      prisma.follow.deleteMany({ where: { OR: [{ followerId: blockerId, followedId: blockedId }, { followerId: blockedId, followedId: blockerId }] } }),
+      prisma.challenge.updateMany({ where: { status: { in: ['PENDING', 'ACCEPTED'] }, OR: [{ challengerId: blockerId, challengedId: blockedId }, { challengerId: blockedId, challengedId: blockerId }] }, data: { status: 'DECLINED' } }),
+    ]);
+    return block;
   }
 
   async unblockUser(blockerId: string, blockedId: string) {

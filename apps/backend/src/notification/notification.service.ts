@@ -9,7 +9,14 @@ export interface NewNotification {
     | 'CONNECTION_REQUEST'
     | 'GROUP_INVITATION'
     | 'NEW_MESSAGE'
-    | 'TRAINER_REQUEST';
+    | 'TRAINER_REQUEST'
+    | 'FOLLOW'
+    | 'FOLLOW_REQUEST'
+    | 'POST_LIKE'
+    | 'POST_COMMENT'
+    | 'CHALLENGE';
+  /** What to open when you tap it */
+  data?: { userId?: string; postId?: string; challengeId?: string };
 }
 
 @Injectable()

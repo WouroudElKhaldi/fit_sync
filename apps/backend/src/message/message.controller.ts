@@ -115,9 +115,10 @@ export class MessageController {
   markAllAsRead(
     @CurrentUser() caller: AuthUser,
     @Param('receiverId') receiverId: string,
-    @Body() payload: { senderId?: string },
+    @Body() payload: { senderId?: string; groupId?: string },
   ) {
     this.access.self(caller, receiverId);
+    if (payload?.groupId) return this.messages.readGroup(caller.id, String(payload.groupId));
     return this.messages.markAllAsRead(
       receiverId,
       required(payload?.senderId, 'senderId'),
@@ -130,6 +131,15 @@ export class MessageController {
     @Param('messageId') messageId: string,
   ) {
     return this.messages.markAsRead(messageId, caller.id);
+  }
+
+  @Post('mute')
+  mute(
+    @CurrentUser() caller: AuthUser,
+    @Body() payload: { otherUserId?: string; groupId?: string; on?: boolean },
+  ) {
+    required(payload?.otherUserId ?? payload?.groupId, 'otherUserId or groupId');
+    return this.messages.mute(caller.id, payload.on !== false, payload);
   }
 
   @Post('clear')
