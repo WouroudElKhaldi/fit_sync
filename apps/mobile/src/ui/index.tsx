@@ -194,6 +194,9 @@ export const Empty: React.FC<{ icon: IconName; title: string; note?: string; act
 export const Problem: React.FC<{ message: string | null; onRetry?: () => unknown }> = ({ message, onRetry }) =>
   message ? <Card style={{ gap: 12 }}><Text accessibilityRole="alert" color="danger">{message}</Text>{onRetry && <Button look="plain" label="Try again" onPress={onRetry} />}</Card> : null;
 
+/** What happened after you pressed something */
+export const Note: React.FC<{ note: { text: string; good: boolean } | null }> = ({ note }) => (note ? <Text accessibilityRole="alert" color={note.good ? 'good' : 'danger'}>{note.text}</Text> : null);
+
 /** Yes or no, before something that cannot be undone. */
 export const confirm = (title: string, message: string, yes: string) =>
   new Promise<boolean>((answer) => {
@@ -305,7 +308,9 @@ const Stage: React.FC<HeaderProps & { athlete: Athlete }> = ({ title, note, stat
   const personDepth = useDepth(0.22);
   const { source, ratio } = ATHLETES[athlete];
   const flex = athlete === 'flex';
-  const size = Math.min((Math.min(width, 560) - 30) / wide(title), tall ? 210 : 150);
+  // Next to the person a short word stays readable to its last letter.
+  const room = tall || flex ? 1 : 0.74;
+  const size = Math.min(((Math.min(width, 560) - 30) * room) / wide(title), tall ? 210 : 150);
   const height = (tall ? 440 : stats ? 300 : size < 105 ? 206 : 252) + (onStage ? 70 : 0);
   // Arms may leave the screen, the face may not.
   const person = flex ? Math.max(height + top, (width * 0.98) / ratio) : Math.min(height - (tall ? 92 : 58), ((tall ? 0.98 : 0.62) * Math.min(width, 520)) / ratio);
@@ -335,8 +340,8 @@ const Stage: React.FC<HeaderProps & { athlete: Athlete }> = ({ title, note, stat
   );
 };
 /** Glass under buttons on a photo. It lies inside the page, so it is see-through and not blurred. */
-const Veil: React.FC<{ children: React.ReactNode }> = ({ children }) => <View style={{ flexDirection: 'row', borderRadius: 24, backgroundColor: 'rgba(20,19,23,0.5)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' }}>{children}</View>;
-const BackButton: React.FC<{ color: string; background?: string }> = ({ color, background }) => {
+export const Veil: React.FC<{ children: React.ReactNode }> = ({ children }) => <View style={{ flexDirection: 'row', borderRadius: 24, backgroundColor: 'rgba(20,19,23,0.5)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' }}>{children}</View>;
+export const BackButton: React.FC<{ color: string; background?: string }> = ({ color, background }) => {
   const navigation = useNavigation();
   return <IconButton icon="arrow-back" label="Back" color={color} background={background} onPress={() => navigation.goBack()} />;
 };
