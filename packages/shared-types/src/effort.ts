@@ -87,6 +87,18 @@ export function daysOf(facts: DayFact[]): Map<string, Day> {
   const top = Math.max(24, ...[...found.values()].map(score));
   return new Map([...found].map(([key, d]) => [key, { key, sets: d.sets, exercises: d.exercises.size, muscles: d.muscles, level: (d.sets ? clamp(Math.ceil((score(d) / top) * 4), 1, 4) : 0) as Day['level'] }]));
 }
+/** Nothing, then four steps. On a dark page more is lighter, on a light page more is deeper. */
+export const STEP_COLORS = {
+  dark: ['rgba(255,255,255,0.09)', '#4a3b80', '#7a62c4', '#b09af7', '#ece5ff'],
+  light: ['rgba(96,74,170,0.12)', '#d3c5f7', '#a78bec', '#7650d8', '#40208f'],
+} as const;
+/** Only the part of each workout that trained one muscle. */
+export const onlyMuscle = (facts: DayFact[], id: string, trains: (exerciseId: string) => boolean): DayFact[] =>
+  facts.flatMap((f) => (f.muscles[id] ? [{ ...f, sets: Math.ceil(f.muscles[id]), exercises: f.exercises.filter(trains), muscles: { [id]: f.muscles[id] } }] : []));
+/** The last weeks as columns from Monday to Sunday. The last column is this week. */
+export function weeksBack(count: number, now = new Date()): Date[][] {
+  return Array.from({ length: count }, (_, week) => Array.from({ length: 7 }, (_, day) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) - (count - 1 - week) * 7 + day, 12)));
+}
 /** The same five steps for the muscles on the body map. */
 export const levelsOf = (sets: Record<string, number>): Record<string, 0 | 1 | 2 | 3 | 4> => {
   const top = Math.max(1, ...Object.values(sets));

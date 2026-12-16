@@ -4,6 +4,7 @@ export * from './focus';
 export * from './body';
 export * from './library';
 export * from './effort';
+export * from './social';
 
 export enum Role {
   USER = 'USER',
