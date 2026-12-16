@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { prisma, Prisma } from '@fitsync/database';
-import { CommentSchema, ReportSchema } from '@fitsync/shared-types';
+import { ALBUM_PAGE, CommentSchema, ReportSchema } from '@fitsync/shared-types';
 import type { AuthUser } from '../auth/token.service';
 import { parse } from '../common/validate';
 import { ChatGateway } from '../message/chat.gateway';
@@ -35,9 +35,11 @@ export class PostsService {
     return this.page(me, { userId: { in: [me, ...follows.map((f) => f.followedId)], notIn: await this.relations.apartFrom(me) } }, before);
   }
 
-  async of(me: string, userId: string, before?: string) {
+  /** One page of somebody's posts. The first page is 0. How many there are is in the profile. */
+  async of(me: string, userId: string, page = 0) {
     if (!(await this.relations.between(me, userId)).canSee) throw new ForbiddenException('This profile is private');
-    return this.page(me, { userId }, before);
+    const posts = await prisma.post.findMany({ where: { userId }, include: shape(me), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: page * ALBUM_PAGE, take: ALBUM_PAGE });
+    return posts.map((p) => this.view(me, p));
   }
 
   private async page(me: string, where: Prisma.PostWhereInput, before?: string) {

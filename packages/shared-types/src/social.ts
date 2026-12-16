@@ -34,6 +34,8 @@ export interface WorkoutFacts {
   cover: { image?: { url: string; small: string } | null; move?: string | null; equipment?: string | null };
 }
 export interface PostView { id: string; createdAt: string; person: PersonCard; mine: boolean; liked: boolean; likes: number; comments: number; facts: WorkoutFacts }
+/** Posts on one page of a profile */
+export const ALBUM_PAGE = 6;
 export interface CommentView { id: string; text: string; parentId: string | null; createdAt: string; user: PersonCard; canDelete: boolean; replies?: CommentView[] }
 export interface PostPage extends PostView { canComment: boolean; thread: CommentView[] }
 

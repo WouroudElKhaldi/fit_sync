@@ -72,6 +72,8 @@ describe('people, posts and challenges', () => {
       expect(body).toMatchObject({ person: { isPublic: false }, counts: { workouts: null, posts: null }, relation: { canSee: false, canMessage: false }, own: null });
       expect(JSON.stringify(body)).not.toContain('@social.dev');
       await call('get', `/social/people/${mia.id}/posts`, zoe).expect(403);
+      expect((await call('get', `/social/people/${mia.id}/posts?page=0`, mia).expect(200)).body.map((p: { id: string }) => p.id)).toContain(post);
+      expect((await call('get', `/social/people/${mia.id}/posts?page=1`, mia).expect(200)).body).toEqual([]);
       await call('get', `/social/people/${mia.id}/followers`, zoe).expect(403);
       for (const [method, path] of [['get', ''], ['post', '/like'], ['post', '/comments']] as const) await call(method, `/social/posts/${post}${path}`, zoe, { text: 'x' }).expect(404);
       await write(zoe, mia).expect(403);

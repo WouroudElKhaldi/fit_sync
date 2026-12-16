@@ -22,7 +22,7 @@ export class SocialController {
   // ─── People ─────────────────────────────────────────────
   @Get('people') find(@CurrentUser() me: AuthUser, @Query('q') q?: string) { return this.people.find(me, q); }
   @Get('people/:id') profile(@CurrentUser() me: AuthUser, @Id() id: string) { return this.people.profile(me, id); }
-  @Get('people/:id/posts') postsOf(@CurrentUser() me: AuthUser, @Id() id: string, @Query('before') before?: string) { return this.posts.of(me.id, id, before); }
+  @Get('people/:id/posts') postsOf(@CurrentUser() me: AuthUser, @Id() id: string, @Query('page') page?: string) { return this.posts.of(me.id, id, Math.min(10_000, Math.max(0, Math.trunc(Number(page)) || 0))); }
   @Get('people/:id/followers') followers(@CurrentUser() me: AuthUser, @Id() id: string) { return this.people.list(me, id, 'followers'); }
   @Get('people/:id/following') following(@CurrentUser() me: AuthUser, @Id() id: string) { return this.people.list(me, id, 'following'); }
   @Post('follow/:id') follow(@CurrentUser() me: AuthUser, @Id() id: string) { return this.people.follow(me, id); }
