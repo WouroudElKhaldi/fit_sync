@@ -1,16 +1,17 @@
-import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View, type TextInputProps } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, Pressable, ScrollView, TextInput, useWindowDimensions, View, type TextInputProps } from 'react-native';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import type { Role } from '../lib/types';
 import type { Props } from '../navigation';
 import { FONT, INK, LILAC, onFloor } from '../theme';
 import { Button, Icon, IconButton, PhotoFill, Text } from '../ui';
-import { Drop, Glass, Page } from '../ui/glass';
+import { useClock } from '../ui/clock';
+import { Drop, FILL, Glass, Page, Shine } from '../ui/glass';
+import { useInsets } from '../ui/insets';
+import KeyboardRoom from '../ui/KeyboardRoom';
 import type { Photo } from '../ui/media';
 import { Enter } from '../ui/motion';
 
@@ -26,10 +27,11 @@ const Logo: React.FC = () => (
 
 interface FormProps { title?: string; note?: string; photo?: Photo; back?: boolean; button: string; onSubmit: () => Promise<void>; children: React.ReactNode; links?: { label: string; onPress: () => unknown }[] }
 
-/** Every screen before signing in: one photo as tall as the phone, the name on top, the form on glass under the thumbs. */
-const Form: React.FC<FormProps> = ({ title, note, photo = 'shoulders', back, button, onSubmit, children, links = [] }) => {
+/** Every screen before signing in: one photo as tall as the phone, the name on top, the form on glass in the middle. */
+const Form: React.FC<FormProps> = ({ title, note, photo = 'equipment', back, button, onSubmit, children, links = [] }) => {
   const navigation = useNavigation();
-  const { top, bottom } = useSafeAreaInsets();
+  const { top, bottom } = useInsets();
+  useClock('light');
   const low = useWindowDimensions().height < 700;
   const [problem, setProblem] = useState('');
   const run = async (work: () => unknown) => {
@@ -42,17 +44,22 @@ const Form: React.FC<FormProps> = ({ title, note, photo = 'shoulders', back, but
   };
   return (
     <Page style={{ backgroundColor: onFloor.background }} over={
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}>
-        <StatusBar style="light" />
-        <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', gap: 18, paddingTop: top + (back ? 4 : 26), paddingBottom: Math.max(bottom, 12), paddingHorizontal: 12 }}>
+      <View style={FILL}>
+      <KeyboardRoom>
+        <ScrollView bounces={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, paddingTop: top + 4, paddingBottom: Math.max(bottom, 12), paddingHorizontal: 16 }}>
+          {/* The same room above and below keeps the box in the middle. On a small phone it shrinks. */}
+          <View style={{ flexGrow: 1, flexShrink: 0, flexBasis: 0, minHeight: back ? 138 : 98, justifyContent: back ? 'flex-start' : 'center', paddingVertical: 12 }}>
           {back ? (
             <View style={{ gap: 2 }}>
               <IconButton icon="arrow-back" label="Back" color="#ffffff" background="rgba(20,19,23,0.5)" onPress={() => navigation.goBack()} />
               <Enter from={{ x: -24 }}><Text kind="wall" color="#ffffff" accessibilityRole="header" style={{ fontSize: 60, lineHeight: 60, marginTop: 6, marginLeft: 6, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 16 }}>{title}</Text></Enter>
             </View>
           ) : <Logo />}
+          </View>
           <Enter from={{ y: 40 }} delay={160} style={{ width: '100%', maxWidth: 480, alignSelf: 'center' }}>
-            <Glass dark round={32} solid="rgba(27,26,30,0.96)" style={{ padding: 16, gap: 11 }}>
+            <View style={{ borderRadius: 36, shadowColor: '#8f6bff', shadowOpacity: 0.55, shadowRadius: 38, shadowOffset: { width: 0, height: 14 } }}>
+            <Glass dark gloss round={36} solid="rgba(27,26,30,0.96)" style={{ padding: 18, gap: 12 }}>
+              <Shine run={1} delay={900} strength={0.3} />
               {!!note && !(low && note === SLOGAN) && <Text kind="strong" color="#ffffff" style={{ textAlign: 'center', marginBottom: 2 }}>{note}</Text>}
               {children}
               {!!problem && <Text color={onFloor.danger} accessibilityRole="alert">{problem}</Text>}
@@ -67,9 +74,12 @@ const Form: React.FC<FormProps> = ({ title, note, photo = 'shoulders', back, but
                 </View>
               )}
             </Glass>
+            </View>
           </Enter>
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }} />
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardRoom>
+      </View>
     }>
       <PhotoFill photo={photo} shade={['rgba(16,13,26,0.72)', 'rgba(16,13,26,0.12)', 'rgba(16,13,26,0.9)']} />
       <LinearGradient pointerEvents="none" colors={['rgba(120,92,240,0.32)', 'rgba(120,92,240,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '45%' }} />
@@ -82,7 +92,7 @@ const Field: React.FC<TextInputProps & { label: string; hint?: string }> = ({ la
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 58, borderRadius: 18, borderWidth: 1.5, borderColor: focused ? LILAC : 'rgba(255,255,255,0.22)', backgroundColor: 'rgba(12,10,20,0.5)' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 58, borderRadius: 18, borderWidth: 1.5, borderColor: focused ? LILAC : 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(14,10,28,0.42)' }}>
       <View style={{ flex: 1, paddingTop: 8 }}>
         <Text kind="small" color={focused ? LILAC : onFloor.quiet} style={{ fontSize: 12, lineHeight: 15, paddingHorizontal: 15 }}>{label}{hint ? ` · ${hint}` : ''}</Text>
         <TextInput accessibilityLabel={label} {...input} secureTextEntry={secureTextEntry && !shown} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[{ color: '#ffffff', paddingHorizontal: 15, paddingTop: 1, paddingBottom: 8, fontFamily: FONT.medium, fontSize: 17, minHeight: 32 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object), style]} />

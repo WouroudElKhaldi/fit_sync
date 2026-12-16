@@ -73,7 +73,7 @@ export const SheetPage: React.FC<{ children: React.ReactNode; style?: StyleProp<
 
 // ─── The glass itself ────────────────────────────────────
 /** Real blur of what is behind it. For the few things that float: bars, buttons over a photo. Cards use a see-through colour, which costs nothing. */
-export const Glass: React.FC<{ children?: React.ReactNode; style?: StyleProp<ViewStyle>; /** What it looks like without glass */ solid?: string; /** Always dark, on a photo */ dark?: boolean; round?: number }> = ({ children, style, solid, dark, round = 24 }) => {
+export const Glass: React.FC<{ children?: React.ReactNode; style?: StyleProp<ViewStyle>; /** What it looks like without glass */ solid?: string; /** Always dark, on a photo */ dark?: boolean; /** Wet and shiny: clearer, with a bright top edge. For one big piece on a photo. */ gloss?: boolean; round?: number }> = ({ children, style, solid, dark, gloss, round = 24 }) => {
   const { colors, glass, look } = useTheme();
   const page = React.useContext(PageContext);
   const current = useFront();
@@ -82,10 +82,17 @@ export const Glass: React.FC<{ children?: React.ReactNode; style?: StyleProp<Vie
   const shape: ViewStyle = { borderRadius: round, overflow: 'hidden' };
   if (!glass) return <View style={[shape, { backgroundColor: solid ?? colors.card }, style]}>{children}</View>;
   return (
-    <View style={[shape, { borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.95)' }, style]}>
-      {(Platform.OS !== 'android' || target) && <BlurView intensity={Math.max(1, look.blur)} tint={isDark ? 'dark' : 'light'} blurTarget={target ?? undefined} blurMethod="dimezisBlurViewSdk31Plus" style={FILL} />}
-      <View pointerEvents="none" style={[FILL, { backgroundColor: isDark ? 'rgba(28,24,40,0.42)' : 'rgba(255,255,255,0.42)' }]} />
+    <View style={[shape, { borderWidth: 1, borderColor: gloss ? 'rgba(255,255,255,0.42)' : isDark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.95)' }, style]}>
+      {(Platform.OS !== 'android' || target) && <BlurView intensity={Math.max(1, gloss ? Math.max(75, look.blur) : look.blur)} tint={isDark ? 'dark' : 'light'} blurTarget={target ?? undefined} blurMethod="dimezisBlurViewSdk31Plus" style={FILL} />}
+      <View pointerEvents="none" style={[FILL, { backgroundColor: gloss ? 'rgba(38,26,78,0.34)' : isDark ? 'rgba(28,24,40,0.42)' : 'rgba(255,255,255,0.42)' }]} />
       <LinearGradient pointerEvents="none" colors={isDark ? ['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.01)'] : ['rgba(255,255,255,0.75)', 'rgba(255,255,255,0.1)']} style={FILL} />
+      {gloss && (
+        <View pointerEvents="none" style={FILL}>
+          <LinearGradient colors={['rgba(255,255,255,0.4)', 'rgba(255,255,255,0.06)', 'rgba(255,255,255,0)']} locations={[0, 0.7, 1]} style={{ height: 92 }} />
+          <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} colors={['rgba(255,255,255,0.16)', 'rgba(255,255,255,0)', 'rgba(255,255,255,0)', 'rgba(205,191,255,0.26)']} locations={[0, 0.34, 0.66, 1]} style={FILL} />
+          <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.95)', 'rgba(255,255,255,0)']} style={{ position: 'absolute', left: round, right: round, top: 0, height: 1.5 }} />
+        </View>
+      )}
       {children}
     </View>
   );
