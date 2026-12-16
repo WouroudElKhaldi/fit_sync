@@ -41,7 +41,7 @@ const CoachScreen: React.FC<Props<'CoachProfile'>> = ({ navigation, route }) => 
   else if (me.data && user.role === 'USER') footer = <Button big label={asked ? 'Request sent' : 'Train with this coach'} disabled={asked} onPress={ask} />;
 
   return (
-    <Screen back tall photo="curls" title={coach.user.fullName} note={[coach.reviewCount ? `${coach.rating} of 5, ${count(coach.reviewCount, 'rating')}` : 'No ratings yet', priceOf(coach)].filter(Boolean).join(' · ')} footer={footer}>
+    <Screen back tall photo="coach" title={coach.user.fullName} note={[coach.reviewCount ? `${coach.rating} of 5, ${count(coach.reviewCount, 'rating')}` : 'No ratings yet', priceOf(coach)].filter(Boolean).join(' · ')} footer={footer}>
       {message && !!message.text && <Text accessibilityRole="alert" color={message.good ? 'good' : 'danger'}>{message.text}</Text>}
       {!!coach.bio && <Text>{coach.bio}</Text>}
       {coach.specialties.length > 0 && <Section title="Good at"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{coach.specialties.map((s) => <Pill key={s} label={s} />)}</View></Section>}

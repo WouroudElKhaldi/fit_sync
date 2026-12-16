@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loading, PageHeader, Problem } from '../components/Page';
+import PhotoCard from '../components/PhotoCard';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { time } from '../lib/format';
+import { photoOf } from '../lib/media';
 import type { Person, Plan } from '../lib/types';
 import { useApi } from '../lib/useApi';
 
@@ -61,7 +63,7 @@ const WorkoutPlanner: React.FC = () => {
   if (!data) return <Loading />;
   return (
     <>
-      <PageHeader compact photo="rack" title="Planner" note={`${dayAndMonth(start)} to ${dayAndMonth(days[6])} ${days[6].getFullYear()}`}>
+      <PageHeader compact athlete="curls" tone="peach" title="Planner" note={`${dayAndMonth(start)} to ${dayAndMonth(days[6])} ${days[6].getFullYear()}`}>
         {coach && (
           <select aria-label="Client" className="field !w-auto" value={clientId} onChange={(e) => setClientId(e.target.value)}>
             <option value="">All clients</option>
@@ -69,8 +71,8 @@ const WorkoutPlanner: React.FC = () => {
           </select>
         )}
         <button type="button" className="btn-secondary" onClick={() => setStart(monday(new Date()))}>This week</button>
-        <button type="button" className="icon-button border border-outline-variant !bg-surface-container" aria-label="Week before" onClick={() => setStart(addDays(start, -7))}><span className="material-symbols-outlined" aria-hidden>chevron_left</span></button>
-        <button type="button" className="icon-button border border-outline-variant !bg-surface-container" aria-label="Week after" onClick={() => setStart(addDays(start, 7))}><span className="material-symbols-outlined" aria-hidden>chevron_right</span></button>
+        <button type="button" className="btn-secondary !px-2.5" aria-label="Week before" onClick={() => setStart(addDays(start, -7))}><span className="material-symbols-outlined" aria-hidden>chevron_left</span></button>
+        <button type="button" className="btn-secondary !px-2.5" aria-label="Week after" onClick={() => setStart(addDays(start, 7))}><span className="material-symbols-outlined" aria-hidden>chevron_right</span></button>
       </PageHeader>
       {problem && <div className="mb-4"><Problem message={problem} /></div>}
 
@@ -95,7 +97,7 @@ const WorkoutPlanner: React.FC = () => {
               className={`flex min-w-0 flex-col p-3 xl:min-h-[28rem] ${over === i ? 'bg-primary-container' : 'bg-surface-container-low'}`}
             >
               <h2 className="mb-3 flex items-center gap-2 !text-sm">
-                <span className={`flex size-8 items-center justify-center rounded-full text-base ${today ? 'bg-primary text-on-primary' : ''}`}>{day.getDate()}</span>
+                <span className={`flex size-8 items-center justify-center rounded-full text-base ${today ? 'bg-fill text-on-fill' : ''}`}>{day.getDate()}</span>
                 <span className="font-medium text-on-surface-variant">{today ? 'Today' : day.toLocaleDateString([], { weekday: 'long' })}</span>
               </h2>
               <ul className="flex flex-col gap-2">
@@ -103,11 +105,9 @@ const WorkoutPlanner: React.FC = () => {
                   const movable = coach && !plan.session;
                   return (
                     <li key={plan.id} draggable={movable} onDragStart={() => setDragged(plan.id)} onDragEnd={() => { setDragged(null); setOver(null); }} className={movable ? 'cursor-grab' : ''}>
-                      <Link to={`/workout-builder?planId=${plan.id}`} draggable={false} className={`block rounded-md border-l-3 bg-surface-container-high px-3 py-2 hover:bg-surface-container-highest ${plan.session?.completedAt ? 'border-good' : 'border-primary'}`}>
-                        <span className="block truncate font-semibold">{plan.title}</span>
-                        {coach && <span className="block truncate">{plan.client?.fullName}</span>}
-                        <span className="block text-xs text-on-surface-variant">{time(plan.scheduledDate!)}{plan.session?.completedAt && ', done'}</span>
-                      </Link>
+                      <PhotoCard to={`/workout-builder?planId=${plan.id}`} draggable={false} photo={photoOf(plan)} title={plan.title} className="photo-card-small h-36" top={<><span className="pill">{time(plan.scheduledDate!)}</span>{plan.session?.completedAt && <span className="pill pill-done"><span className="material-symbols-outlined !text-[14px]" role="img" aria-label="Done">check</span></span>}</>}>
+                        {coach && plan.client?.fullName}
+                      </PhotoCard>
                     </li>
                   );
                 })}

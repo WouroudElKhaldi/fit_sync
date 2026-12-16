@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -66,6 +67,7 @@ const ThreadScreen: React.FC<Props<'Thread'>> = ({ navigation, route }) => {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.background }}>
+      <StatusBar style="light" />
       <Floor style={{ paddingTop: top + 8, paddingBottom: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <IconButton icon="arrow-back" label="Back" color={onFloor.text} onPress={() => navigation.goBack()} />
         <Avatar name={name} size={42} />

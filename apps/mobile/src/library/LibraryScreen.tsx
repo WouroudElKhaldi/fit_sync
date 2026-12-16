@@ -1,9 +1,9 @@
 import type { LibraryFilter } from '@fitsync/shared-types';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { Image, View } from 'react-native';
+import { Image, Pressable, ScrollView, View } from 'react-native';
 import { mediaUrl } from '../lib/api';
-import { useTheme } from '../theme';
+import { INK, LILAC, useTheme } from '../theme';
 import { Button, Card, Choice, Loading, Problem, Screen, ScreenHeader, Text } from '../ui';
 import BodyMap, { sideOf } from './BodyMap';
 import ExerciseList from './ExerciseList';
@@ -18,7 +18,7 @@ const LibraryScreen: React.FC = () => {
   const { library, error, reload } = useLibrary();
   const [tab, setTab] = useState('exercises');
   const [filter, setFilter] = useState<LibraryFilter>({});
-  if (!library) return <Screen photo="rack" title="Library">{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</Screen>;
+  if (!library) return <Screen athlete="kettlebell" tone="mint" title="Library">{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</Screen>;
 
   const show = (next: LibraryFilter) => {
     setFilter(next);
@@ -29,12 +29,23 @@ const LibraryScreen: React.FC = () => {
   if (tab === 'exercises') {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <ExerciseList library={library} filter={filter} onFilter={setFilter} onOpen={(item) => navigation.navigate('Exercise', { exerciseId: item.id })} header={<><ScreenHeader photo="rack" title="Library" stats={stats} /><View style={{ padding: 18, paddingBottom: 0 }}>{choice}</View></>} />
+        <ExerciseList library={library} filter={filter} onFilter={setFilter} onOpen={(item) => navigation.navigate('Exercise', { exerciseId: item.id })} header={<><ScreenHeader athlete="kettlebell" tone="mint" title="Library" stats={stats} /><View style={{ padding: 18, paddingBottom: 0 }}>{choice}</View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 18, paddingTop: 16 }}>
+            {library.muscles.map((m) => {
+              const on = filter.muscleId === m.id;
+              return (
+                <Pressable key={m.id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${m.name} exercises`} onPress={() => setFilter({ ...filter, muscleId: on ? undefined : m.id })} style={{ width: 92, alignItems: 'center', gap: 6, paddingTop: 10, paddingBottom: 10, borderRadius: 22, backgroundColor: on ? LILAC : colors.card }}>
+                  <BodyMap height={104} side={sideOf(m.map)} levels={Object.fromEntries(m.map.map((part) => [part, 1]))} label={m.name} onTone={on} />
+                  <Text kind="small" color={on ? INK : 'text'} numberOfLines={1} style={{ fontFamily: 'Archivo_700Bold' }}>{m.name}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView></>} />
       </View>
     );
   }
   return (
-    <Screen photo="rack" title="Library" stats={stats}>
+    <Screen athlete="kettlebell" tone="mint" title="Library" stats={stats}>
       {choice}
       {tab === 'muscles' && library.muscles.map((m) => (
         <Card key={m.id} style={{ flexDirection: 'row', gap: 16 }}>

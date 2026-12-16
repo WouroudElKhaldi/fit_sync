@@ -5,7 +5,7 @@ import { useUser } from '../lib/auth';
 import { day, sameDay, time } from '../lib/format';
 import type { Conversation, PendingConnection, PendingInvitation } from '../lib/types';
 import { useApi } from '../lib/useApi';
-import { INK, LILAC, onFloor } from '../theme';
+import { INK, LILAC } from '../theme';
 import { Card, Empty, IconButton, Line, Loading, PersonRow, Problem, Screen, Text } from '../ui';
 import { useLiveChat } from './useLiveChat';
 
@@ -19,7 +19,7 @@ const ChatsScreen: React.FC = () => {
   const waiting = (connections.data?.length ?? 0) + (invitations.data?.length ?? 0);
 
   return (
-    <Screen photo="curls" title="Chat" refresh={{ refreshing, refresh }} actions={<IconButton icon="person-add-alt" label="People" color={onFloor.text} onPress={() => navigation.navigate('People')} />}>
+    <Screen athlete="curls" tone="lilac" title="Chat" refresh={{ refreshing, refresh }} actions={<IconButton icon="person-add-alt" label="People" color={INK} onPress={() => navigation.navigate('People')} />}>
       {waiting > 0 && <Card onPress={() => navigation.navigate('People')} style={{ backgroundColor: LILAC, borderWidth: 0 }}><Text kind="strong" color={INK}>{waiting === 1 ? 'Someone is waiting for your answer' : `${waiting} people are waiting for your answer`}</Text></Card>}
       <Problem message={error} onRetry={reload} />
       {!data && !error && <Loading />}

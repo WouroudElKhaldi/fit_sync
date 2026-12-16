@@ -13,6 +13,7 @@ const EmailVerification: React.FC = () => {
 
   return (
     <AuthPage
+      wall={{ word: 'Inbox', athlete: 'curls', tone: 'mint' }}
       title="Check your email"
       note={`We sent 6 digits to ${email}. They work for 15 minutes.`}
       button="Verify"

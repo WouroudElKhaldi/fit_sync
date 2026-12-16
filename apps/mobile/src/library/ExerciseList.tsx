@@ -3,7 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONT, useTheme } from '../theme';
-import { Button, Empty, Icon, IconButton, Text } from '../ui';
+import { Button, Empty, Icon, IconButton, Text, useTabSpace } from '../ui';
 import { Chip, equipmentOf, namesOf, Thumb } from './parts';
 import Sheet from './Sheet';
 
@@ -32,6 +32,7 @@ interface Props {
 const ExerciseList: React.FC<Props> = ({ library, filter, onFilter, onOpen, onAdd, header }) => {
   const { colors } = useTheme();
   const { bottom } = useSafeAreaInsets();
+  const tabs = useTabSpace();
   const [choosing, setChoosing] = useState<Key | null>(null);
   const found = useMemo(() => searchLibrary(library, filter), [library, filter]);
   const labelOf = (key: Key) => groupsOf(library, key).flatMap((g) => g.options).find((o) => o.value === filter[key])?.label;
@@ -44,12 +45,12 @@ const ExerciseList: React.FC<Props> = ({ library, filter, onFilter, onOpen, onAd
         keyboardShouldPersistTaps="handled"
         initialNumToRender={8}
         windowSize={7}
-        contentContainerStyle={{ paddingBottom: bottom + 24 }}
+        contentContainerStyle={{ paddingBottom: (tabs || bottom) + 24 }}
         ListHeaderComponent={
           <View>
             {header}
             <View style={{ paddingHorizontal: 18, paddingTop: 14, gap: 12 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 52, borderRadius: 14, paddingHorizontal: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 54, borderRadius: 27, paddingHorizontal: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
                 <Icon name="search" color={colors.faint} />
                 <TextInput accessibilityLabel="Find an exercise" placeholder="Find an exercise" placeholderTextColor={colors.faint} value={filter.text ?? ''} onChangeText={(text) => onFilter({ ...filter, text })} autoCorrect={false} style={{ flex: 1, minWidth: 0, height: 50, color: colors.text, fontFamily: FONT.regular, fontSize: 16 }} />
                 {!!filter.text && <IconButton size={36} icon="close" label="Clear the search" onPress={() => onFilter({ ...filter, text: '' })} />}

@@ -21,7 +21,7 @@ const NotificationsScreen: React.FC = () => {
   }, [loaded, id]);
 
   return (
-    <Screen back photo="deadlift" title="News" refresh={{ refreshing, refresh }}>
+    <Screen back athlete="curls" tone="chalk" title="News" refresh={{ refreshing, refresh }}>
       <Problem message={error} onRetry={reload} />
       {!data && !error && <Loading />}
       {data?.length === 0 && <Card><Empty icon="notifications-none" title="You're all caught up" /></Card>}

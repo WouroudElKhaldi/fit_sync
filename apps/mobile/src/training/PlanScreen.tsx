@@ -4,9 +4,10 @@ import { View } from 'react-native';
 import { day, startOfDay } from '../lib/format';
 import type { Plan } from '../lib/types';
 import { usePlans } from '../lib/usePlans';
-import { onFloor } from '../theme';
+import { INK } from '../theme';
 import { Button, Card, Choice, Empty, IconButton, Loading, Problem, Screen, Text } from '../ui';
 import { byDate, PlanRow } from './plans';
+import Week from './Week';
 
 const PAGE = 15;
 const labelOf = (plan?: Plan) => plan && (plan.scheduledDate ? day(plan.scheduledDate) : 'No date');
@@ -24,7 +25,8 @@ const PlanScreen: React.FC = () => {
   if (show === 'past') plans.reverse();
 
   return (
-    <Screen photo="deadlift" title="Your plan" back={route.name === 'MyPlan'} refresh={{ refreshing, refresh }} actions={<IconButton icon="add" label="Plan a workout" color={onFloor.text} onPress={() => navigation.navigate('Builder')} />}>
+    <Screen athlete="hammer" tone="peach" title="Plan" back={route.name === 'MyPlan'} refresh={{ refreshing, refresh }} actions={<IconButton icon="add" label="Plan a workout" color="#ffffff" background={INK} onPress={() => navigation.navigate('Builder')} />}>
+      {data && <Week plans={data} />}
       <Choice
         options={[{ value: 'next', label: 'Coming up' }, { value: 'past', label: 'Past' }]}
         value={show}

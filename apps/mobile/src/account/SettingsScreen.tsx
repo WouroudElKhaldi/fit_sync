@@ -51,7 +51,7 @@ const SettingsScreen: React.FC = () => {
   };
 
   return (
-    <Screen back photo="squat" title="Settings" note={data?.email}>
+    <Screen back athlete="barbell" tone="chalk" title="Settings" note={data?.email}>
       <Problem message={error} onRetry={reload} />
       {!form && !error && <Loading />}
       {message && <Text accessibilityRole="alert" color={message.good ? 'good' : 'danger'}>{message.text}</Text>}

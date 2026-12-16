@@ -47,7 +47,7 @@ const ClientScreen: React.FC<Props<'Client'>> = ({ navigation, route }) => {
   };
 
   return (
-    <Screen back photo="deadlift" title={client.fullName} refresh={{ refreshing, refresh }} actions={<IconButton icon="forum" label="Write a message" color={onFloor.text} onPress={() => navigation.navigate('Thread', { id: clientId, name: client.fullName })} />} footer={<Button big icon="add" label="Plan a workout" onPress={() => navigation.navigate('Builder', { clientId })} />}>
+    <Screen back photo="push" title={client.fullName} refresh={{ refreshing, refresh }} actions={<IconButton icon="forum" label="Write a message" color={onFloor.text} onPress={() => navigation.navigate('Thread', { id: clientId, name: client.fullName })} />} footer={<Button big icon="add" label="Plan a workout" onPress={() => navigation.navigate('Builder', { clientId })} />}>
       <Problem message={problem} />
       {!!client.bio && <Text color="quiet">{client.bio}</Text>}
       <Choice options={[{ value: 'overview', label: 'Overview' }, { value: 'analysis', label: 'Analysis' }]} value={tab} onChange={setTab} />

@@ -12,6 +12,7 @@ const Login: React.FC = () => {
 
   return (
     <AuthPage
+      wall={{ word: 'Stronger', athlete: 'press', tone: 'lilac' }}
       title="Sign in"
       note={message}
       button="Sign in"

@@ -54,7 +54,7 @@ const EquipmentManagement: React.FC = () => {
   const shown = data.filter((item) => item.name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <>
-      <PageHeader photo="rack" title="Equipment" note={count(data.length, 'item')}>
+      <PageHeader athlete="kettlebell" tone="peach" title="Equipment" note={count(data.length, 'item')}>
         <button type="button" className="btn-primary" onClick={() => setEditing('new')}><span className="material-symbols-outlined" aria-hidden>add</span>New equipment</button>
       </PageHeader>
       {problem && <div className="mb-4"><Problem message={problem} /></div>}

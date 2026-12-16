@@ -114,7 +114,7 @@ const Sidebar: React.FC = () => {
       <aside
         id="menu"
         inert={!isOpen}
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col floor transition-transform duration-200 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`floor fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-transform duration-200 max-lg:rounded-r-2xl lg:inset-y-3 lg:left-3 lg:rounded-2xl ${isOpen ? 'translate-x-0' : '-translate-x-[110%]'}`}
       >
         <div className="flex items-center gap-3 px-5 pb-5 pt-6">
           <span className="brand-mark" aria-hidden><i /><i /><i /></span>

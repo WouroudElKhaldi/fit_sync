@@ -1,5 +1,6 @@
 import { z } from 'zod';
 export * from './movement';
+export * from './focus';
 export * from './body';
 export * from './library';
 

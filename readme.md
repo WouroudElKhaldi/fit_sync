@@ -8,6 +8,7 @@ Training plans for coaches and the people they train. Coaches plan workouts, fol
 | `apps/web` dashboard for coaches and admins | React 19, Vite, Tailwind CSS 4 |
 | `apps/mobile` app for athletes and coaches | React Native 0.88, Expo SDK 58 |
 | `packages/shared-types` | Zod rules: every request is checked with them. Also the search, the figure and the body map both apps use |
+| `packages/media` | The photos both apps use ([who made them](packages/media/CREDITS.md)) |
 | `packages/database` | Prisma schema, migrations, demo data, and the exercise library ([sources and licenses](packages/database/library/CREDITS.md)) |
 
 ## What it does

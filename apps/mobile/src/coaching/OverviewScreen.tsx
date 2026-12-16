@@ -6,8 +6,8 @@ import { useUser } from '../lib/auth';
 import { day, dayInText, perWeek, startOfDay, time } from '../lib/format';
 import type { PendingConnection, Plan } from '../lib/types';
 import { useApi } from '../lib/useApi';
-import { INK, LILAC } from '../theme';
-import { Card, Empty, Loading, PersonRow, Problem, Screen, Section, Text } from '../ui';
+import { INK, onFloor, TONES } from '../theme';
+import { Button, Card, CountUp, Empty, Loading, PersonRow, Problem, Screen, Section, Text } from '../ui';
 import { BarbellChart } from '../ui/Barbell';
 import type { ReviewSession } from './ReviewScreen';
 
@@ -28,10 +28,16 @@ const OverviewScreen: React.FC = () => {
   const error = sessions.error ?? plans.error;
 
   return (
-    <Screen tall photo="curls" title={`Hi, ${user.fullName.split(' ')[0]}`} note={new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })} actions={<HeaderActions />} refresh={{ refreshing: sessions.refreshing, refresh }}>
+    <Screen tall athlete="barbell" tone="lilac" title={new Date().toLocaleDateString([], { weekday: 'long' })} note={`Hi, ${user.fullName.split(' ')[0]}`} onStage={sessions.data && (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 28, padding: 16, backgroundColor: onFloor.background }}>
+        {waiting.length > 0 && <CountUp value={waiting.length} color={TONES.lilac} size={58} />}
+        <Text kind="heading" color="#ffffff" style={{ flex: 1 }}>{waiting.length ? (waiting.length === 1 ? 'workout waits for your review' : 'workouts wait for your review') : 'Everything is reviewed'}</Text>
+        {waiting.length > 0 && <Button ink label="Review" onPress={() => navigation.navigate('Review', { sessionId: waiting[0].id })} style={{ backgroundColor: TONES.lilac }} />}
+      </View>
+    )} actions={<HeaderActions />} refresh={{ refreshing: sessions.refreshing, refresh }}>
       <Problem message={error} onRetry={refresh} />
       {!sessions.data && !error && <Loading />}
-      {requests.data && requests.data.length > 0 && <Card onPress={() => navigation.navigate('People')} style={{ backgroundColor: LILAC, borderWidth: 0 }}><Text kind="strong" color={INK}>{requests.data.length === 1 ? `${requests.data[0].requester.fullName} wants to train with you` : `${requests.data.length} people want to train with you`}</Text></Card>}
+      {requests.data && requests.data.length > 0 && <Card tone="peach" onPress={() => navigation.navigate('People')}><Text kind="strong" color={INK}>{requests.data.length === 1 ? `${requests.data[0].requester.fullName} wants to train with you` : `${requests.data.length} people want to train with you`}</Text></Card>}
       {sessions.data && (
         <Section title={waiting.length ? `To review (${waiting.length})` : 'To review'}>
           <Card style={{ paddingVertical: 10 }}>

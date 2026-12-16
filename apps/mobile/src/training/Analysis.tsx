@@ -6,8 +6,8 @@ import type { Analysis as Data } from '../lib/types';
 import { useApi } from '../lib/useApi';
 import BodyMap from '../library/BodyMap';
 import { useLibrary } from '../library/useLibrary';
-import { useTheme } from '../theme';
-import { Card, Empty, Icon, Line, Loading, Problem, Section, Text } from '../ui';
+import { INK, ON_TONE, useTheme, type Tone } from '../theme';
+import { Card, CountUp, Empty, Icon, Line, Loading, Problem, Section, Text } from '../ui';
 import { BarbellChart } from '../ui/Barbell';
 
 const ENOUGH = 10; // Sets a week where most people grow well
@@ -40,6 +40,7 @@ const Calendar: React.FC<{ days: string[] }> = ({ days }) => {
     </View>
   );
 };
+const Block: React.FC<{ tone: Tone; value: number; digits?: number; unit?: string; label: string }> = ({ tone, value, digits, unit, label }) => <Card tone={tone} style={{ flex: 1, paddingHorizontal: 14 }}><CountUp value={value} digits={digits} unit={unit} color={INK} size={32} /><Text kind="small" color={ON_TONE.quiet} numberOfLines={2}>{label}</Text></Card>;
 const Number: React.FC<{ value: string; label: string }> = ({ value, label }) => <View style={{ flex: 1 }}><Text kind="figure" style={{ fontSize: 36, lineHeight: 40 }}>{value}</Text><Text kind="small" color="quiet">{label}</Text></View>;
 
 const Analysis: React.FC<{ userId: string }> = ({ userId }) => {
@@ -56,6 +57,11 @@ const Analysis: React.FC<{ userId: string }> = ({ userId }) => {
 
   return (
     <>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Block tone="lilac" value={data.streak} label={data.streak === 1 ? 'week' : 'weeks in a row'} />
+        <Block tone="peach" value={data.total.volume / 1000} digits={1} unit="t" label="lifted" />
+        <Block tone="chalk" value={data.total.sessions} label="workouts" />
+      </View>
       {data.advice.length > 0 && <Section title="What stands out">{data.advice.map((text) => <Card key={text} style={{ flexDirection: 'row', gap: 12, paddingVertical: 14 }}><Icon name="lightbulb-outline" color={colors.bronze} /><Text style={{ flex: 1 }}>{text}</Text></Card>)}</Section>}
       <Section title="Weight lifted"><Card><BarbellChart weeks={data.weeks.slice(-5).map((w, i, all) => ({ volume: w.volume, label: i === all.length - 1 ? 'This week' : new Date(w.endsAt).toLocaleDateString([], { day: 'numeric', month: 'short' }) }))} /></Card></Section>
       <Section title="Muscles">

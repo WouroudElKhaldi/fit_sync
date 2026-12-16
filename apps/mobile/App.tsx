@@ -3,7 +3,6 @@ import { Archivo_500Medium } from '@expo-google-fonts/archivo/500Medium';
 import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
 import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed/800ExtraBold';
 import { useFonts } from 'expo-font';
-import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -46,8 +45,6 @@ export default function App() {
       <ThemeProvider>
         <Catch>
           <AuthProvider>
-            {/* The top of every screen is dark: the floor or a photo. */}
-            <StatusBar style="light" />
             <Start />
           </AuthProvider>
         </Catch>

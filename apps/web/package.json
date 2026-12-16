@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fitsync/media": "*",
     "@fitsync/shared-types": "*",
     "@fontsource-variable/archivo": "^5.3.1",
     "react": "19.3.0",

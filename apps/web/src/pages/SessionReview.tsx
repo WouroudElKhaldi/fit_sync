@@ -127,7 +127,7 @@ const SessionReview: React.FC = () => {
   if (!data) return <Loading />;
   return (
     <>
-      <PageHeader photo="squat" title="Session review" note={waiting.length ? `${count(waiting.length, 'session')} waiting for your feedback` : 'Every session has feedback'}>
+      <PageHeader athlete="hammer" tone="peach" title="Review" note={waiting.length ? `${count(waiting.length, 'session')} waiting for your feedback` : 'Every session has feedback'}>
         <select aria-label="Show" className="field !w-auto" value={show} onChange={(e) => setShow(e.target.value as typeof show)}>
           <option value="waiting">Waiting for feedback</option>
           <option value="all">All sessions</option>

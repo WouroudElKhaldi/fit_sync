@@ -99,7 +99,7 @@ const AccountSettings: React.FC = () => {
   const { data, error, reload } = useApi<UserDetails>(`/users/${user?.id}`);
   return (
     <>
-      <PageHeader photo="squat" title="Settings" note="Your account, reminders and password" />
+      <PageHeader athlete="barbell" tone="chalk" title="Settings" note="Your account, reminders and password" />
       {error ? <Problem message={error} onRetry={reload} /> : data ? <Settings account={data} /> : <Loading />}
     </>
   );

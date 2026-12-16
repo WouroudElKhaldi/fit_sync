@@ -18,19 +18,6 @@ const Bar: React.FC<{ plates: number; size?: number; color: string; children?: R
   );
 };
 
-/** One plate for each workout this week. The empty ones are still to do. */
-export const GoalBar: React.FC<{ done: number; goal: number }> = ({ done, goal }) => {
-  const { colors } = useTheme();
-  const slots = Math.max(goal, done, 1);
-  return (
-    <View accessibilityLabel={`${done} of ${goal} workouts this week`} style={{ height: 54, flexDirection: 'row', alignItems: 'center', gap: 5, paddingLeft: 20 }}>
-      <View style={{ position: 'absolute', left: 0, right: 0, height: 8, borderRadius: 4, backgroundColor: colors.border }} />
-      <View style={{ position: 'absolute', left: 11, width: 6, height: 22, borderRadius: 2, backgroundColor: colors.faint }} />
-      {Array.from({ length: slots }, (_, i) => <View key={i} style={{ flex: 1, maxWidth: 34, height: 54, borderRadius: 6, backgroundColor: i < done ? colors.primary : colors.card, borderWidth: i < done ? 0 : 2, borderColor: colors.border }} />)}
-    </View>
-  );
-};
-
 const STEPS = [50, 100, 250, 500, 1000, 1500, 2500, 5000, 10000, 25000];
 export const BarbellChart: React.FC<{ weeks: Week[] }> = ({ weeks }) => {
   const most = Math.max(...weeks.map((w) => w.volume));

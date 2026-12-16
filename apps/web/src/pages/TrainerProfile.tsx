@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import Avatar from '../components/Avatar';
 import { Empty, Loading, PageHeader, Problem } from '../components/Page';
 import TagInput from '../components/TagInput';
 import { useAuth } from '../context/AuthContext';
@@ -106,14 +105,14 @@ const TrainerProfile: React.FC = () => {
   if (editing && account.data) {
     return (
       <>
-        <PageHeader compact photo="rack" title="Edit profile" />
+        <PageHeader compact athlete="band" tone="mint" title="Edit profile" />
         <EditProfile person={account.data} onDone={done} />
       </>
     );
   }
   return (
-    <div className="flex flex-col gap-6 [&>header]:mb-0">
-      <PageHeader photo="rack" title={name} note={rating} lead={<Avatar name={name} large />}>
+    <div className="flex flex-col gap-6 [&>header]:!mb-0">
+      <PageHeader athlete="band" tone="mint" title={name} note={rating}>
         {full && <button type="button" className="btn-primary" onClick={() => setEditing(true)}>Edit profile</button>}
       </PageHeader>
       {profile && !profile.marketplaceActive && <p className="card">Hidden: athletes cannot find this profile in the app.</p>}

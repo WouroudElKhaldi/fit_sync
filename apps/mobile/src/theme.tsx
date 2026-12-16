@@ -14,6 +14,9 @@ const dark = {
   faint: '#8b8794',
   primary: '#c3b1ff',
   onPrimary: '#1d1037',
+  /** Buttons and everything chosen */
+  fill: '#cdbfff',
+  onFill: '#1f1a2b',
   bronze: '#e3a65c',
   good: '#7bd6a6',
   danger: '#ff9d92',
@@ -29,6 +32,8 @@ const light: typeof dark = {
   faint: '#7a7684',
   primary: '#7150d6',
   onPrimary: '#ffffff',
+  fill: '#1f1a2b',
+  onFill: '#ffffff',
   bronze: '#8a5410',
   good: '#146c43',
   danger: '#b3261e',
@@ -37,8 +42,13 @@ export type Colors = typeof dark;
 
 /** The floor and the photos are always dark, so what stands on them uses these. */
 export const onFloor = { ...dark, background: '#1b1a1e', text: '#f7f5fb', quiet: '#cfcbd8' };
-export const LILAC = '#cdbfff';
 export const INK = '#1f1a2b';
+/** Solid blocks of colour. What stands on them is always INK, in both themes. */
+export const TONES = { lilac: '#cdbfff', peach: '#ffc892', mint: '#b4e8cf', chalk: '#f1ece1' } as const;
+export type Tone = keyof typeof TONES;
+export const LILAC = TONES.lilac;
+/** Quiet things on a solid block */
+export const ON_TONE = { quiet: 'rgba(31,26,43,0.72)', raised: 'rgba(31,26,43,0.1)', line: 'rgba(31,26,43,0.16)', accent: '#8467e6' } as const;
 
 export const FONT = {
   regular: 'Archivo_400Regular',

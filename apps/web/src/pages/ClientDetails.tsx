@@ -1,25 +1,29 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { focusOf } from '@fitsync/shared-types';
 import Analysis from '../analysis/Analysis';
-import Avatar from '../components/Avatar';
 import NotificationModal from '../components/NotificationModal';
 import { Empty, Loading, PageHeader, Problem } from '../components/Page';
+import PhotoCard from '../components/PhotoCard';
 import ProgressLine from '../components/ProgressLine';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { count, fullDate, kg, shortDate, time } from '../lib/format';
+import { PHOTOS } from '../lib/media';
 import { useApi } from '../lib/useApi';
 
 interface Progress {
   client: { id: string; fullName: string; email: string; bio: string | null; becameTraineeAt: string };
   biometricsTimeline: { loggedAt: string; weight: number; height: number | null; bodyFat: number | null; leanMass: number | null }[];
   trainingSessions: { planId: string; title: string; completedAt: string; totalVolume: number; clientNotes: string | null }[];
-  futureWorkouts: { planId: string; title: string; scheduledDate: string | null; exerciseCount: number }[];
+  futureWorkouts: { planId: string; title: string; scheduledDate: string | null; exerciseCount: number; moves: (string | null)[] }[];
 }
 interface RecordItem { id: string; weight: number; reps: number | null; achievedAt: string; exercise: { name: string } }
 
-const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <section className="card">
+const when = (date: string | null) => (date ? `${shortDate(date)}, ${time(date)}` : 'No date');
+
+const Section: React.FC<{ title: string; look?: string; children: React.ReactNode }> = ({ title, look = 'card', children }) => (
+  <section className={look}>
     <h2 className="mb-4">{title}</h2>
     {children}
   </section>
@@ -58,8 +62,8 @@ const ClientDetails: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-6 [&>header]:mb-0">
-      <PageHeader photo="deadlift" title={client.fullName} note={`${client.email} · with you since ${fullDate(client.becameTraineeAt)}`} lead={<Avatar name={client.fullName} large />} stats={[{ value: trainingSessions.length, label: 'workouts done' }, { value: Math.round(trainingSessions.reduce((n, s) => n + s.totalVolume, 0) / 100) / 10, digits: 1, unit: 't', label: 'lifted' }, { value: futureWorkouts.length, label: 'coming up' }]}>
+    <div className="flex flex-col gap-6 [&>header]:!mb-0">
+      <PageHeader athlete="band" tone="mint" title={client.fullName} note={`${client.email} · with you since ${fullDate(client.becameTraineeAt)}`} stats={[{ value: trainingSessions.length, label: 'workouts done' }, { value: Math.round(trainingSessions.reduce((n, s) => n + s.totalVolume, 0) / 100) / 10, digits: 1, unit: 't', label: 'lifted' }, { value: futureWorkouts.length, label: 'coming up' }]}>
         {user?.role === 'TRAINER' && <button type="button" className="btn-secondary" onClick={() => setEnding(true)}>End coaching</button>}
         <Link to={`/workout-builder?clientId=${client.id}`} className="btn-primary"><span className="material-symbols-outlined" aria-hidden>add</span>Plan a workout</Link>
       </PageHeader>
@@ -105,13 +109,17 @@ const ClientDetails: React.FC = () => {
         <div className="flex min-w-0 flex-col gap-6">
           <Section title="Coming up">
             {futureWorkouts.length ? (
-              <ul className="divide-y divide-outline-variant">
-                {futureWorkouts.map((w) => (
+              <ul className="flex flex-col gap-1.5">
+                {futureWorkouts.map((w, i) => (
                   <li key={w.planId}>
-                    <Link to={`/workout-builder?planId=${w.planId}`} className="-mx-2 flex justify-between gap-4 rounded-md px-2 py-3 hover:bg-surface-container-high">
-                      <span><span className="font-semibold">{w.title}</span><span className="block text-on-surface-variant">{count(w.exerciseCount, 'exercise')}</span></span>
-                      <span className="text-right text-on-surface-variant">{w.scheduledDate ? <>{shortDate(w.scheduledDate)}<span className="block">{time(w.scheduledDate)}</span></> : 'No date'}</span>
-                    </Link>
+                    {i === 0 ? (
+                      <PhotoCard to={`/workout-builder?planId=${w.planId}`} photo={PHOTOS[focusOf(w.moves)]} title={w.title} className="h-52" top={<span className="pill">{when(w.scheduledDate)}</span>}>{count(w.exerciseCount, 'exercise')}</PhotoCard>
+                    ) : (
+                      <Link to={`/workout-builder?planId=${w.planId}`} className="-mx-1.5 flex items-center gap-3 rounded-lg p-1.5 hover:bg-surface-container-high">
+                        <img src={PHOTOS[focusOf(w.moves)]} alt="" className="thumb" />
+                        <span className="min-w-0"><span className="block truncate font-semibold">{w.title}</span><span className="block text-on-surface-variant">{when(w.scheduledDate)}</span></span>
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -119,7 +127,7 @@ const ClientDetails: React.FC = () => {
               <Empty icon="event" title="Nothing planned" />
             )}
           </Section>
-          <Section title="Personal records">
+          <Section title="Personal records" look="block-card tone tone-lilac">
             {records.data?.length ? (
               <ul className="divide-y divide-outline-variant">
                 {records.data.map((r) => (

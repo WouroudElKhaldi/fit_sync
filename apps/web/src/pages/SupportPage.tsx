@@ -28,7 +28,7 @@ const SupportPage: React.FC = () => {
 
   return (
     <>
-      <PageHeader photo="curls" title="Support" note={`The answer comes to ${user?.email}`} />
+      <PageHeader athlete="curls" tone="peach" title="Support" note={`The answer comes to ${user?.email}`} />
       <form onSubmit={send} className="card flex max-w-2xl flex-col gap-4">
         <label className="label">
           What is it about?

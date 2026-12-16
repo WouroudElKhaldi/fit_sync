@@ -46,7 +46,7 @@ const ReviewScreen: React.FC<Props<'Review'>> = ({ navigation, route }) => {
   };
 
   return (
-    <Screen back photo="squat" title={session.workoutPlan.title} note={`${session.workoutPlan.client.fullName}, ${dayInText(session.completedAt)} · ${weight(session.totalVolume)} in ${minutesBetween(session.startedAt, session.completedAt)} min`}>
+    <Screen back photo="legs" title={session.workoutPlan.title} note={`${session.workoutPlan.client.fullName}, ${dayInText(session.completedAt)} · ${weight(session.totalVolume)} in ${minutesBetween(session.startedAt, session.completedAt)} min`}>
       {!!session.clientNotes && <Card><Text>“{session.clientNotes}”</Text></Card>}
       {[...exercises.values()].map((sets) => (
         <Card key={sets[0].workoutExercise.id} style={{ gap: 10 }}>

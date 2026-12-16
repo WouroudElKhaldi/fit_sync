@@ -60,9 +60,9 @@ const Analysis: React.FC<{ userId: string }> = ({ userId }) => {
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-      <section className="card xl:col-span-2">
+      <section className="block-card tone tone-lilac xl:col-span-2">
         <h2 className="mb-3">What stands out</h2>
-        <ul className="grid gap-3 md:grid-cols-3">{data.advice.length ? data.advice.map((text) => <li key={text} className="rounded-lg bg-surface-container-high p-4">{text}</li>) : <li>Well balanced. Keep going.</li>}</ul>
+        <ul className="grid gap-3 md:grid-cols-3">{data.advice.length ? data.advice.map((text) => <li key={text} className="rounded-lg bg-surface-container-high p-4 font-medium">{text}</li>) : <li>Well balanced. Keep going.</li>}</ul>
       </section>
       <section className="card">
         <h2>Muscles</h2>
@@ -85,7 +85,7 @@ const Analysis: React.FC<{ userId: string }> = ({ userId }) => {
           <h2 className="mb-4">Weight lifted</h2>
           <BarbellChart weeks={data.weeks.slice(-6).map((w, i, all) => ({ volume: w.volume, label: i === all.length - 1 ? 'This week' : new Date(w.endsAt).toLocaleDateString([], { day: 'numeric', month: 'short' }) }))} />
         </section>
-        <section className="card">
+        <section className="block-card tone tone-peach">
           <h2 className="mb-4">Time</h2>
           <dl className="grid grid-cols-3 gap-4">
             {([['One set', data.time.set !== null && clock(data.time.set)], ['Rest', data.time.rest !== null && clock(data.time.rest)], ['Workout', data.time.workout !== null && `${data.time.workout} min`]] as const).map(([label, value]) => <div key={label}><dd className="figure !text-4xl">{value || '–'}</dd><dt className="mt-1 text-on-surface-variant">{label}</dt></div>)}
@@ -119,7 +119,7 @@ const Analysis: React.FC<{ userId: string }> = ({ userId }) => {
         {sides > 0 && (
           <div className="mt-6">
             <div className="mb-1.5 flex justify-between font-medium"><span>Push, {data.balance.push} sets</span><span>Pull, {data.balance.pull} sets</span></div>
-            <div className="flex h-3 gap-1"><span className="rounded-full bg-primary" style={{ width: `${(data.balance.push / sides) * 100}%` }} /><span className="flex-1 rounded-full bg-[#d69440]" /></div>
+            <div className="flex h-3 gap-1"><span className="rounded-full bg-primary" style={{ width: `${(data.balance.push / sides) * 100}%` }} /><span className="flex-1 rounded-full bg-[#ffc892]" /></div>
           </div>
         )}
       </section>

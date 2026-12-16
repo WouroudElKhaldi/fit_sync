@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import type { ApiError } from '../lib/api';
+import type { Athlete } from '../lib/media';
 import AuthPreview from './AuthPreview';
+import type { Tone } from './Page';
 
 interface AuthPageProps {
   title: string;
+  /** The giant word, and who stands in front of it */
+  wall: { word: string; athlete: Athlete; tone: Tone };
   note?: React.ReactNode;
   button: string;
   onSubmit: () => Promise<unknown>;
@@ -13,7 +17,7 @@ interface AuthPageProps {
 }
 
 /** The shape of every page you see before signing in: one form, one button, one place for problems. */
-const AuthPage: React.FC<AuthPageProps> = ({ title, note, button, onSubmit, onProblem, children, footer }) => {
+const AuthPage: React.FC<AuthPageProps> = ({ title, wall, note, button, onSubmit, onProblem, children, footer }) => {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
 
@@ -31,10 +35,10 @@ const AuthPage: React.FC<AuthPageProps> = ({ title, note, button, onSubmit, onPr
   };
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-[minmax(26rem,5fr)_6fr]">
-      <div className="flex flex-col px-6 py-8 sm:px-12">
+    <main className="grid min-h-dvh max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(26rem,5fr)_6fr]">
+      <div className="order-2 flex flex-col px-6 py-8 sm:px-12 lg:order-none">
         <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight"><span className="brand-mark" aria-hidden><i /><i /><i /></span>FitSync</p>
-        <div className="m-auto w-full max-w-sm py-12">
+        <div className="m-auto w-full max-w-sm py-8 lg:py-12">
           <h1>{title}</h1>
           {note && <p className="mt-2 text-on-surface-variant">{note}</p>}
           <form onSubmit={submit} className="mt-8 flex flex-col gap-5">
@@ -45,7 +49,7 @@ const AuthPage: React.FC<AuthPageProps> = ({ title, note, button, onSubmit, onPr
           {footer && <div className="mt-6 text-on-surface-variant">{footer}</div>}
         </div>
       </div>
-      <AuthPreview />
+      <AuthPreview {...wall} />
     </main>
   );
 };

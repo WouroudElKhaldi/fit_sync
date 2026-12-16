@@ -34,7 +34,7 @@ const PeopleScreen: React.FC<Props<'People'>> = ({ navigation }) => {
   const waiting = (connections.data?.length ?? 0) + (invitations.data?.length ?? 0) > 0;
 
   return (
-    <Screen back photo="rack" title="People">
+    <Screen back athlete="kettlebell" tone="mint" title="People">
       <Problem message={problem ?? people.error} onRetry={people.reload} />
       {waiting && (
         <Section title="Waiting for you">

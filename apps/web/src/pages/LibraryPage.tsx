@@ -33,7 +33,7 @@ const LibraryPage: React.FC = () => {
 
   return (
     <>
-      <PageHeader photo="rack" title="Library" stats={[{ value: library.exercises.length, label: 'exercises' }, { value: library.equipment.length, label: 'kinds of equipment' }, { value: library.muscles.length, label: 'muscles' }]} />
+      <PageHeader athlete="kettlebell" tone="mint" title="Library" stats={[{ value: library.exercises.length, label: 'exercises' }, { value: library.equipment.length, label: 'kinds of gear' }, { value: library.muscles.length, label: 'muscles' }]} />
       <div role="tablist" aria-label="Library" className="mb-5 flex flex-wrap gap-2">
         {(['exercises', 'muscles', 'equipment'] as const).map((name) => <button key={name} type="button" role="tab" aria-selected={tab === name} className="choice capitalize" onClick={() => go({ tab: name })}>{name}</button>)}
       </div>

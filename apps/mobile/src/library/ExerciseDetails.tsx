@@ -2,7 +2,7 @@ import { variantsOf, videoSearchUrl, type Credit, type Library, type LibraryItem
 import React, { useState } from 'react';
 import { Image, Linking, View } from 'react-native';
 import { mediaUrl } from '../lib/api';
-import { useTheme } from '../theme';
+import { LILAC, useTheme } from '../theme';
 import { Button, Card, Pill, Section, Text } from '../ui';
 import BodyMap from './BodyMap';
 import Figure from './Figure';
@@ -33,7 +33,7 @@ const ExerciseDetails: React.FC<{ library: Library; item: LibraryItem; onSwitch:
     <>
       {item.move && (
         <View style={{ gap: 6 }}>
-          <View style={{ alignItems: 'center', borderRadius: 20, paddingTop: 8, backgroundColor: colors.raised }}><Figure move={item.move} equipment={equipment?.slug} height={240} /></View>
+          <View style={{ alignItems: 'center', borderRadius: 28, paddingTop: 10, backgroundColor: LILAC }}><Figure onTone move={item.move} equipment={equipment?.slug} height={250} /></View>
           <Text kind="small" color="faint">The figure shows the movement in general. Follow the steps for the details.</Text>
         </View>
       )}

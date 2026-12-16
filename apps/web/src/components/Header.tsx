@@ -126,7 +126,7 @@ const Header: React.FC = () => {
   const { isOpen, toggle } = useSidebar();
   if (!user) return null;
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-outline-variant bg-background px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       <button type="button" onClick={toggle} aria-expanded={isOpen} aria-controls="menu" aria-label="Menu" className="icon-button -ml-2">
         <span className="material-symbols-outlined" aria-hidden>{isOpen ? 'menu_open' : 'menu'}</span>
       </button>

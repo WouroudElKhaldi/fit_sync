@@ -75,7 +75,7 @@ const ExerciseManagement: React.FC = () => {
   if (!data) return <Loading />;
   return (
     <>
-      <PageHeader photo="squat" title="Exercises" note={`${count(data.total, 'exercise')}${search ? ` for “${search}”` : ' coaches can choose from'}`}>
+      <PageHeader athlete="press" tone="mint" title="Exercises" note={`${count(data.total, 'exercise')}${search ? ` for “${search}”` : ' coaches can choose from'}`}>
         <button type="button" className="btn-primary" onClick={() => setEditing('new')}><span className="material-symbols-outlined" aria-hidden>add</span>New exercise</button>
       </PageHeader>
       {problem && <div className="mb-4"><Problem message={problem} /></div>}

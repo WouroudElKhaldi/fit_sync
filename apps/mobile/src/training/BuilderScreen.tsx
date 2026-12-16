@@ -125,7 +125,7 @@ const BuilderScreen: React.FC<Props<'Builder'>> = ({ navigation, route }) => {
   const equipped = rows.find((r) => r.key === equipping);
 
   return (
-    <Screen back photo="rack" title={planId ? 'Edit workout' : 'New workout'} footer={<View style={{ gap: 10 }}>{!!problem && <Text color="danger" accessibilityRole="alert">{problem}</Text>}<Button big label="Save workout" onPress={save} /></View>}>
+    <Screen back athlete="swing" tone="chalk" title={planId ? 'Edit' : 'Build'} footer={<View style={{ gap: 10 }}>{!!problem && <Text color="danger" accessibilityRole="alert">{problem}</Text>}<Button big label="Save workout" onPress={save} /></View>}>
       {loading ? <Loading /> : (
         <>
           <Field label="Name" placeholder="Lower body" value={title} onChangeText={setTitle} maxLength={120} />
@@ -166,7 +166,7 @@ const BuilderScreen: React.FC<Props<'Builder'>> = ({ navigation, route }) => {
                   </View>
                 ))}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Button look="plain" icon="add" label="Add a set" onPress={() => replace({ ...row, sets: [...row.sets, { ...row.sets[row.sets.length - 1] }] })} style={{ flex: 1 }} />
+                  <Button look="plain" icon="add" label="Add set" onPress={() => replace({ ...row, sets: [...row.sets, { ...row.sets[row.sets.length - 1] }] })} style={{ flex: 1 }} />
                   <Text kind="small" color="quiet">Rest, sec</Text>
                   <View style={{ width: 74, flexDirection: 'row' }}><NumberBox label={`${row.name}, rest in seconds`} value={row.rest} onChange={(rest) => replace({ ...row, rest })} /></View>
                 </View>

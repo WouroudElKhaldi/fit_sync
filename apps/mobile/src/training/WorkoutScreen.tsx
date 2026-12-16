@@ -8,7 +8,9 @@ import type { TrainingSet } from '../lib/types';
 import { usePlan } from '../lib/usePlans';
 import Figure from '../library/Figure';
 import type { Props } from '../navigation';
-import { FONT, onFloor } from '../theme';
+import { FONT, INK, onFloor, TONES, useTheme } from '../theme';
+import { photoOf } from '../ui/media';
+import { focusName, minutesOf } from './plans';
 import { Button, Card, confirm, IconButton, Line, Loading, Problem, Screen, Section, Stars, Text } from '../ui';
 
 /** Before training: the plan. After it: what was really lifted. */
@@ -29,6 +31,7 @@ const SetLine: React.FC<{ set: TrainingSet; number: number; finished: boolean }>
 };
 
 const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
+  const { colors } = useTheme();
   const user = useUser();
   const { planId } = route.params;
   const { data: plan, error, reload, isLocal } = usePlan(planId);
@@ -60,17 +63,17 @@ const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
   const start = plan.clientId === user.id && !finished && <Button big icon="play-arrow" label={session ? 'Continue training' : 'Start training'} onPress={() => navigation.navigate('Train', { planId })} />;
 
   return (
-    <Screen back photo="squat" title={plan.title} note={note} actions={actions} footer={start}>
+    <Screen back tall photo={photoOf(plan)} title={plan.title} note={note} actions={actions} footer={start} onStage={!finished && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>{[focusName(plan), `${plan.exercises.reduce((sum, e) => sum + e.sets.length, 0)} sets`, `about ${minutesOf(plan)} min`].map((fact, i) => <View key={fact} style={{ paddingHorizontal: 13, paddingVertical: 6, borderRadius: 18, backgroundColor: [TONES.lilac, TONES.mint, TONES.chalk][i] }}><Text kind="small" color={INK} style={{ fontFamily: FONT.bold }}>{fact}</Text></View>)}</View>}>
       <Problem message={problem} />
       {session?.completedAt && (
-        <Card style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-          <View style={{ alignItems: 'center' }}><Text kind="figure">{weight(session.totalVolume)}</Text><Text kind="small" color="quiet">lifted</Text></View>
-          <View style={{ alignItems: 'center' }}><Text kind="figure">{minutesBetween(session.startedAt, session.completedAt)}</Text><Text kind="small" color="quiet">minutes</Text></View>
-        </Card>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <Card tone="mint" style={{ flex: 1 }}><Text kind="figure" color={INK}>{weight(session.totalVolume)}</Text><Text kind="small" color={INK}>lifted</Text></Card>
+          <Card tone="chalk" style={{ flex: 1 }}><Text kind="figure" color={INK}>{minutesBetween(session.startedAt, session.completedAt)}</Text><Text kind="small" color={INK}>minutes</Text></Card>
+        </View>
       )}
       {session?.trainerFeedback && (
         <Section title="Your coach says">
-          <Card style={{ gap: 8 }}><Stars value={session.trainerRating ?? 0} /><Text>“{session.trainerFeedback}”</Text></Card>
+          <Card tone="lilac" style={{ gap: 8 }}><Stars value={session.trainerRating ?? 0} color={INK} /><Text kind="heading" color={INK}>“{session.trainerFeedback}”</Text></Card>
         </Section>
       )}
       {!!plan.description && <Text color="quiet">{plan.description}</Text>}
@@ -81,7 +84,7 @@ const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
               <Text kind="heading">{exercise.exercise.name}</Text>
               <Text kind="small" color="quiet">{exercise.equipment?.name ?? exercise.exercise.equipment?.name ?? 'No equipment'}</Text>
             </View>
-            <Figure still move={exercise.exercise.move} equipment={exercise.exercise.equipment?.slug} height={72} />
+            {exercise.exercise.move && <View style={{ borderRadius: 18, paddingHorizontal: 4, backgroundColor: colors.raised }}><Figure still move={exercise.exercise.move} equipment={exercise.exercise.equipment?.slug} height={78} /></View>}
           </Pressable>
           {!!exercise.notes && <Text kind="small" color="quiet">{exercise.notes}</Text>}
           {exercise.sets.map((set, i) => <SetLine key={set.id} set={set} number={i + 1} finished={finished} />)}

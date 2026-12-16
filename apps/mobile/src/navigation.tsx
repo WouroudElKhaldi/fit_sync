@@ -1,7 +1,8 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack';
 import React from 'react';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import NotificationsScreen from './account/NotificationsScreen';
 import SettingsScreen from './account/SettingsScreen';
@@ -18,7 +19,7 @@ import ReviewScreen from './coaching/ReviewScreen';
 import { useAuth, useUser } from './lib/auth';
 import ExerciseScreen from './library/ExerciseScreen';
 import LibraryScreen from './library/LibraryScreen';
-import { FONT, useTheme } from './theme';
+import { FONT, INK, LILAC, useTheme } from './theme';
 import BuilderScreen from './training/BuilderScreen';
 import PlanScreen from './training/PlanScreen';
 import ProgressScreen from './training/ProgressScreen';
@@ -26,7 +27,7 @@ import SummaryScreen from './training/SummaryScreen';
 import TodayScreen from './training/TodayScreen';
 import TrainScreen from './training/TrainScreen';
 import WorkoutScreen from './training/WorkoutScreen';
-import { Icon, type IconName } from './ui';
+import { Icon, TAB_BAR, Text, type IconName } from './ui';
 
 export interface OpenChat { id: string; name: string; isGroup?: boolean }
 export type Screens = {
@@ -65,15 +66,36 @@ const Tab = createBottomTabNavigator();
 
 type TabItem = [name: string, icon: IconName, component: React.ComponentType];
 const ATHLETE: TabItem[] = [['Today', 'bolt', TodayScreen], ['Plan', 'event-note', PlanScreen], ['Progress', 'show-chart', ProgressScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
-const COACH: TabItem[] = [['Overview', 'dashboard', OverviewScreen], ['Clients', 'groups', ClientsScreen], ['My training', 'fitness-center', TodayScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
+const COACH: TabItem[] = [['Overview', 'dashboard', OverviewScreen], ['Clients', 'groups', ClientsScreen], ['Training', 'fitness-center', TodayScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
+
+/** Floats over the page. Always dark, so it stands out on both themes. */
+const TabBar: React.FC<BottomTabBarProps & { icons: Record<string, IconName> }> = ({ state, navigation, icons }) => {
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <View accessibilityRole="tablist" style={{ position: 'absolute', left: 14, right: 14, bottom: Math.max(bottom, 12), height: TAB_BAR, flexDirection: 'row', padding: 6, borderRadius: TAB_BAR / 2, backgroundColor: '#2a2733', elevation: 12, shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
+      {state.routes.map((route, i) => {
+        const on = state.index === i;
+        const press = () => {
+          const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          if (!on && !event.defaultPrevented) navigation.navigate(route.name);
+        };
+        return (
+          <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={route.name} accessibilityState={{ selected: on }} onPress={press} style={({ pressed }) => ({ flex: on ? 1.25 : 1, alignItems: 'center', justifyContent: 'center', borderRadius: 27, backgroundColor: on ? LILAC : 'transparent', opacity: pressed ? 0.7 : 1 })}>
+            <Icon name={icons[route.name]} size={24} color={on ? INK : '#c4bfd0'} />
+            <Text color={on ? INK : '#c4bfd0'} numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontFamily: FONT.bold, fontSize: 11, lineHeight: 14 }}>{route.name}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+};
 
 const Tabs = () => {
-  const { colors } = useTheme();
-  const { bottom } = useSafeAreaInsets();
   const tabs = useUser().role === 'USER' ? ATHLETE : COACH;
+  const icons = Object.fromEntries(tabs.map(([name, icon]) => [name, icon]));
   return (
-    <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: colors.faint, tabBarLabelStyle: { fontFamily: FONT.bold, fontSize: 12, lineHeight: 17 }, tabBarStyle: { height: 70 + bottom, paddingTop: 7, paddingBottom: bottom + 7, backgroundColor: colors.card, borderTopColor: colors.border, elevation: 0 } }}>
-      {tabs.map(([name, icon, component]) => <Tab.Screen key={name} name={name} component={component} options={{ tabBarIcon: ({ color }) => <Icon name={icon} size={26} color={color as string} /> }} />)}
+    <Tab.Navigator screenOptions={{ headerShown: false }} tabBar={(props) => <TabBar {...props} icons={icons} />}>
+      {tabs.map(([name, , component]) => <Tab.Screen key={name} name={name} component={component} />)}
     </Tab.Navigator>
   );
 };

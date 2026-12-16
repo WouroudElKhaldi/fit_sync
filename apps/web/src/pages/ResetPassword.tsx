@@ -14,6 +14,7 @@ const ResetPassword: React.FC = () => {
 
   return (
     <AuthPage
+      wall={{ word: 'Reset', athlete: 'kettlebell', tone: 'chalk' }}
       title="Choose a new password"
       note={`If ${email} has an account, a code is in its inbox.`}
       button="Change password"

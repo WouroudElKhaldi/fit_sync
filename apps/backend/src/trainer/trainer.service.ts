@@ -48,7 +48,10 @@ export class TrainerService {
         },
         workoutPlans: {
           include: {
-            exercises: true,
+            exercises: {
+              orderBy: { orderIndex: 'asc' },
+              include: { exercise: { select: { move: true } } },
+            },
             session: {
               include: {
                 loggedSets: {
@@ -111,7 +114,8 @@ export class TrainerService {
           planId: p.id,
           title: p.title,
           scheduledDate: p.scheduledDate,
-          exerciseCount: p.exercises?.length ?? 0,
+          exerciseCount: p.exercises.length,
+          moves: p.exercises.map((e) => e.exercise.move),
         })),
     };
   }

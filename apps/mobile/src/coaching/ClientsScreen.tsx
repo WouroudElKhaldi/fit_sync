@@ -13,7 +13,7 @@ const ClientsScreen: React.FC = () => {
   const [query, setQuery] = useState('');
   const shown = (data ?? []).filter((c) => c.fullName.toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <Screen photo="rack" title="Clients" refresh={{ refreshing, refresh }}>
+    <Screen athlete="barbell" tone="peach" title="Clients" refresh={{ refreshing, refresh }}>
       <Problem message={error} onRetry={reload} />
       {!data && !error && <Loading />}
       {data && data.length > 5 && <Field label="Find a client" value={query} onChangeText={setQuery} autoCorrect={false} />}

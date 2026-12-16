@@ -1,23 +1,18 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useNavigation } from '@react-navigation/native';
+import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text as RNText, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import React, { useContext, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { count, initials } from '../lib/format';
 import { useOffline, waiting } from '../lib/offline';
-import { FONT, INK, LILAC, onFloor, useTheme, type Colors } from '../theme';
+import { FONT, INK, LILAC, onFloor, TONES, useTheme, type Colors, type Tone } from '../theme';
+import { ATHLETES, PHOTOS, type Athlete, type Photo } from './media';
 import { Enter, useCalm, useDrift } from './motion';
 
 export type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
-export const PHOTOS = {
-  curls: require('../../assets/photos/curls.jpg'),
-  rack: require('../../assets/photos/rack.jpg'),
-  deadlift: require('../../assets/photos/deadlift.jpg'),
-  squat: require('../../assets/photos/squat.jpg'),
-} as const;
-/** Every header shows a woman and a man. */
-const PARTNER = { curls: 'squat', rack: 'deadlift', deadlift: 'rack', squat: 'curls' } as const;
 const FLOOR = require('../../assets/floor.png');
 const FILL = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const;
 
@@ -43,12 +38,13 @@ export const Icon: React.FC<{ name: IconName; size?: number; color?: string }> =
 };
 
 // ─── Buttons ─────────────────────────────────────────────
-interface ButtonProps { label: string; onPress: () => unknown; icon?: IconName; look?: 'primary' | 'plain' | 'ink' | 'danger'; disabled?: boolean; style?: StyleProp<ViewStyle>; big?: boolean }
+interface ButtonProps { label: string; onPress: () => unknown; icon?: IconName; look?: 'primary' | 'plain' | 'ink' | 'danger'; disabled?: boolean; style?: StyleProp<ViewStyle>; big?: boolean; /** Dark words, on a solid block colour */ ink?: boolean }
 /** While its work runs, the button waits and cannot be pressed twice. */
-export const Button: React.FC<ButtonProps> = ({ label, onPress, icon, look = 'primary', disabled, style, big }) => {
+export const Button: React.FC<ButtonProps> = ({ label, onPress, icon, look = 'primary', disabled, style, big, ink }) => {
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
-  const [back, front] = { primary: [colors.primary, colors.onPrimary], plain: [colors.raised, colors.text], ink: [INK, '#ffffff'], danger: ['transparent', colors.danger] }[look];
+  const [back, plainFront] = { primary: [colors.fill, colors.onFill], plain: [colors.raised, colors.text], ink: [INK, '#ffffff'], danger: ['transparent', colors.danger] }[look];
+  const front = ink ? INK : plainFront;
   const press = async () => {
     setBusy(true);
     try {
@@ -58,7 +54,7 @@ export const Button: React.FC<ButtonProps> = ({ label, onPress, icon, look = 'pr
     }
   };
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={press} style={({ pressed }) => [{ minHeight: big ? 58 : 48, paddingHorizontal: 18, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: back, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 }, look === 'danger' && { borderWidth: 1, borderColor: colors.border }, style]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={press} style={({ pressed }) => [{ minHeight: big ? 62 : 50, paddingHorizontal: 20, borderRadius: 31, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: back, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, look === 'danger' && { borderWidth: 1, borderColor: colors.border }, style]}>
       {busy ? <ActivityIndicator color={front} /> : icon && <Icon name={icon} size={22} color={front} />}
       <Text kind="strong" color={front} style={big && { fontSize: 18 }}>{label}</Text>
     </Pressable>
@@ -71,11 +67,11 @@ export const IconButton: React.FC<{ icon: IconName; label: string; onPress: () =
 );
 
 // ─── Boxes and rows ──────────────────────────────────────
-export const Card: React.FC<{ children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }> = ({ children, style, onPress }) => {
+export const Card: React.FC<{ children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; tone?: Tone; label?: string }> = ({ children, style, onPress, tone, label }) => {
   const { colors } = useTheme();
-  const look: ViewStyle = { backgroundColor: colors.card, borderRadius: 20, padding: 18, ...(!colors.isDark && { borderWidth: 1, borderColor: colors.border }) };
+  const look: ViewStyle = { backgroundColor: colors.card, borderRadius: 24, padding: 18, ...(!colors.isDark && { borderWidth: 1, borderColor: colors.border }), ...(tone && { backgroundColor: TONES[tone], borderWidth: 0 }) };
   if (!onPress) return <View style={[look, style]}>{children}</View>;
-  return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [look, pressed && { opacity: 0.8 }, style]}>{children}</Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [look, pressed && { transform: [{ scale: 0.98 }] }, style]}>{children}</Pressable>;
 };
 export const Section: React.FC<{ title: string; action?: { label: string; onPress: () => void }; children: React.ReactNode }> = ({ title, action, children }) => (
   <View style={{ gap: 10 }}>
@@ -136,19 +132,19 @@ export const Field: React.FC<TextInputProps & { label: string; hint?: string }> 
 export const Choice: React.FC<{ options: { value: string; label: string }[]; value: string; onChange: (value: string) => void }> = ({ options, value, onChange }) => {
   const { colors } = useTheme();
   return (
-    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8 }}>
+    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', padding: 5, borderRadius: 30, backgroundColor: colors.card }}>
       {options.map((option) => {
         const on = option.value === value;
-        return <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(option.value)} style={{ flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.primary : colors.raised }}><Text kind="strong" color={on ? colors.onPrimary : colors.text}>{option.label}</Text></Pressable>;
+        return <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(option.value)} style={{ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.fill : 'transparent' }}><Text kind="strong" color={on ? colors.onFill : colors.text}>{option.label}</Text></Pressable>;
       })}
     </View>
   );
 };
 
 const STAR = '#d69440';
-export const Stars: React.FC<{ value: number }> = ({ value }) => (
+export const Stars: React.FC<{ value: number; color?: string }> = ({ value, color = STAR }) => (
   <View accessible accessibilityLabel={`${value} of 5 stars`} style={{ flexDirection: 'row' }}>
-    {[1, 2, 3, 4, 5].map((star) => <Icon key={star} name={star <= value ? 'star' : 'star-border'} size={20} color={STAR} />)}
+    {[1, 2, 3, 4, 5].map((star) => <Icon key={star} name={star <= value ? 'star' : 'star-border'} size={22} color={color} />)}
   </View>
 );
 export const StarPicker: React.FC<{ value: number; onChange: (value: number) => void }> = ({ value, onChange }) => (
@@ -188,25 +184,24 @@ export const confirm = (title: string, message: string, yes: string) =>
   });
 
 // ─── Screens ─────────────────────────────────────────────
-const Poster: React.FC<{ photo: keyof typeof PHOTOS; time?: number; style: ViewStyle; from: { y: number } }> = ({ photo, time, style, from }) => {
-  const drift = useDrift(time);
-  return <Enter from={from} style={[{ overflow: 'hidden' }, style]}><Animated.Image source={PHOTOS[photo]} resizeMode="cover" style={[{ width: '100%', height: '100%' }, drift]} /></Enter>;
-};
-
-/** The rubber floor of the gym, with two posters on it when there is a photo. */
-export const Floor: React.FC<{ children?: React.ReactNode; style?: StyleProp<ViewStyle>; photo?: keyof typeof PHOTOS }> = ({ children, style, photo }) => (
+/** The rubber floor of the gym. */
+export const Floor: React.FC<{ children?: React.ReactNode; style?: StyleProp<ViewStyle> }> = ({ children, style }) => (
   <View style={[{ backgroundColor: onFloor.background, overflow: 'hidden' }, style]}>
     <Image source={FLOOR} resizeMode="repeat" style={FILL} />
-    {photo && (
-      <View pointerEvents="none" style={FILL}>
-        <Poster photo={photo} from={{ y: -24 }} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '62%' }} />
-        <Poster photo={PARTNER[photo]} time={23_000} from={{ y: 24 }} style={{ position: 'absolute', right: 0, top: '20%', bottom: 0, width: '36%', borderTopLeftRadius: 18 }} />
-        <LinearGradient colors={['rgba(27,26,30,0.5)', 'rgba(27,26,30,0.12)', 'rgba(27,26,30,0.97)']} locations={[0, 0.4, 0.94]} style={FILL} />
-      </View>
-    )}
     {children}
   </View>
 );
+
+/** Photo, darker where the words are. */
+export const PhotoFill: React.FC<{ photo: Photo; still?: boolean; shade?: readonly [string, string, string] }> = ({ photo, still, shade = ['rgba(21,20,23,0.45)', 'rgba(21,20,23,0.05)', 'rgba(21,20,23,0.94)'] }) => {
+  const drift = useDrift();
+  return (
+    <View pointerEvents="none" style={[FILL, { overflow: 'hidden' }]}>
+      <Animated.Image source={PHOTOS[photo]} resizeMode="cover" style={[{ width: '100%', height: '100%' }, !still && drift]} />
+      <LinearGradient colors={shade} locations={[0, 0.35, 1]} style={FILL} />
+    </View>
+  );
+};
 
 /** Counts up to its value. A screen reader hears only the value. */
 export const CountUp: React.FC<{ value: number; digits?: number; unit?: string; color?: string; size?: number }> = ({ value, digits = 0, unit, color = 'primary', size = 32 }) => {
@@ -230,23 +225,23 @@ export const CountUp: React.FC<{ value: number; digits?: number; unit?: string; 
 
 export interface Score { value: number; label: string; digits?: number; unit?: string }
 const Scoreboard: React.FC<{ stats: Score[] }> = ({ stats }) => (
-  <View style={{ flexDirection: 'row', gap: 18, marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+  <View style={{ gap: 8, alignItems: 'flex-start' }}>
     {stats.map((s) => (
-      <View key={s.label} style={{ flex: 1 }}>
-        <CountUp value={s.value} digits={s.digits} unit={s.unit} color={LILAC} />
-        <Text kind="small" color={onFloor.quiet} numberOfLines={1}>{s.label}</Text>
+      <View key={s.label} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 16, backgroundColor: INK }}>
+        <CountUp value={s.value} digits={s.digits} unit={s.unit} color="#ffffff" size={23} />
+        <Text kind="small" color="#ffffff">{s.label}</Text>
       </View>
     ))}
   </View>
 );
 
 /** Only there when it matters: no internet, or something still to send. */
-const ConnectionNote = () => {
+export const ConnectionNote: React.FC<{ above?: number }> = ({ above }) => {
   const offline = useOffline();
   const left = waiting(offline);
   if (offline.online || !offline.owner) return null;
   return (
-    <View accessibilityRole="alert" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingVertical: 10, backgroundColor: onFloor.bronze }}>
+    <View accessibilityRole="alert" style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 14, marginBottom: 8, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 22, backgroundColor: TONES.peach }, above !== undefined && { position: 'absolute', left: 0, right: 0, bottom: above }]}>
       <Icon name="cloud-off" size={20} color={INK} />
       <Text kind="small" color={INK} style={{ flex: 1, fontFamily: FONT.bold }}>{left ? `Offline. ${count(left, 'workout')} will be sent later.` : 'Offline. You can still train.'}</Text>
     </View>
@@ -256,30 +251,82 @@ const ConnectionNote = () => {
 interface HeaderProps {
   title: string;
   note?: string;
-  /** The scoreboard under the title */
   stats?: Score[];
-  photo?: keyof typeof PHOTOS;
-  /** A tall picture for the main screens, a low one everywhere else */
+  /** Main screens: a person in front of a word as wide as the screen */
+  athlete?: Athlete;
+  tone?: Tone;
+  /** Everywhere else: one photo with the title on it */
+  photo?: Photo;
   tall?: boolean;
   back?: boolean;
   actions?: React.ReactNode;
+  /** On the stage, under the person */
+  onStage?: React.ReactNode;
 }
-export const ScreenHeader: React.FC<HeaderProps> = ({ title, note, stats, photo = 'deadlift', tall, back, actions }) => {
+/** Width of the wall lettering for a height of 1, so that a word fills the screen on every phone. */
+const wide = (word: string) => [...word.toUpperCase()].reduce((sum, c) => sum + (c === 'W' ? 0.69 : c === 'M' ? 0.62 : /[I'.]/.test(c) ? 0.25 : c === ' ' ? 0.2 : 0.475), 0);
+
+const Stage: React.FC<HeaderProps & { athlete: Athlete }> = ({ title, note, stats, athlete, tone = 'lilac', tall, back, actions, onStage }) => {
   const { top } = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const { width } = useWindowDimensions();
+  const { source, ratio } = ATHLETES[athlete];
+  const size = Math.min((Math.min(width, 560) - 30) / wide(title), tall ? 210 : 150);
+  const height = (tall ? 440 : stats ? 300 : 252) + (onStage ? 70 : 0);
+  // Arms may leave the screen, the face may not.
+  const person = Math.min(height - (tall ? 92 : 58), ((tall ? 0.98 : 0.62) * Math.min(width, 520)) / ratio);
   return (
-    <Floor photo={photo} style={{ paddingTop: top + 8, minHeight: tall ? 310 : 196, paddingHorizontal: 18, paddingBottom: 16, justifyContent: 'space-between', borderBottomLeftRadius: 26, borderBottomRightRadius: 26 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, marginHorizontal: -8 }}>
-        {back ? <IconButton icon="arrow-back" label="Back" color={onFloor.text} background="rgba(20,19,23,0.45)" onPress={() => navigation.goBack()} /> : <View />}
+    <View style={{ backgroundColor: TONES[tone], height: height + top, paddingTop: top, overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }}>
+      <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.42)', 'rgba(255,255,255,0)']} style={[FILL, { height: '70%' }]} />
+      <Enter from={{ y: 40 }} style={{ position: 'absolute', left: 14, right: 0, top: top + 46 }}>
+        <Text kind="wall" color={INK} accessibilityRole="header" allowFontScaling={false} numberOfLines={1} style={{ fontSize: size, lineHeight: size * 1.02, letterSpacing: -size * 0.012 }}>{title}</Text>
+      </Enter>
+      <Enter from={{ x: 60 }} delay={120} style={{ position: 'absolute', right: tall ? (Math.min(width, 900) - person * ratio) / 2 : -8, bottom: 0 }}>
+        <Image source={source} resizeMode="contain" accessible={false} style={{ height: person, width: person * ratio }} />
+      </Enter>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+          {back && <BackButton color={INK} />}
+          {!!note && <Text kind="strong" color={INK} numberOfLines={1} style={{ marginLeft: 8, flexShrink: 1 }}>{note}</Text>}
+        </View>
         <View style={{ flexDirection: 'row' }}>{actions}</View>
       </View>
-      <Enter from={{ x: -24 }}>
-        <Text kind="wall" color={onFloor.text} accessibilityRole="header" numberOfLines={3}>{title}</Text>
-        {!!note && <Text color={onFloor.quiet} style={{ marginTop: 4 }}>{note}</Text>}
-        {stats && <Scoreboard stats={stats} />}
-      </Enter>
-    </Floor>
+      {(stats || onStage) && <Enter from={{ x: -24 }} delay={200} style={{ position: 'absolute', left: 14, right: 14, bottom: 14, gap: 12 }}>{stats && <Scoreboard stats={stats} />}{onStage}</Enter>}
+    </View>
   );
+};
+const BackButton: React.FC<{ color: string; background?: string }> = ({ color, background }) => {
+  const navigation = useNavigation();
+  return <IconButton icon="arrow-back" label="Back" color={color} background={background} onPress={() => navigation.goBack()} />;
+};
+
+export const ScreenHeader: React.FC<HeaderProps> = (header) => {
+  const { top } = useSafeAreaInsets();
+  const { title, note, stats, athlete, photo = 'full', tall, back, actions, onStage } = header;
+  const bar = useIsFocused() && <StatusBar style={athlete ? 'dark' : 'light'} />;
+  if (athlete) return <>{bar}<Stage {...header} athlete={athlete} /></>;
+  return (
+    <View style={{ backgroundColor: onFloor.background, paddingTop: top + 4, minHeight: (tall ? 400 : 270) + top, paddingHorizontal: 18, paddingBottom: 20, justifyContent: 'space-between', overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }}>
+      {bar}
+      <PhotoFill photo={photo} />
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, marginHorizontal: -8 }}>
+        {back ? <BackButton color="#ffffff" background="rgba(20,19,23,0.5)" /> : <View />}
+        <View style={{ flexDirection: 'row', borderRadius: 24, backgroundColor: actions ? 'rgba(20,19,23,0.5)' : undefined }}>{actions}</View>
+      </View>
+      <Enter from={{ x: -24 }} style={{ gap: 8 }}>
+        <Text kind="wall" color={onFloor.text} accessibilityRole="header" numberOfLines={3}>{title}</Text>
+        {!!note && <Text color={onFloor.quiet}>{note}</Text>}
+        {stats && <Scoreboard stats={stats} />}
+        {onStage}
+      </Enter>
+    </View>
+  );
+};
+
+/** The room the floating tab bar takes at the bottom. Nothing outside the tabs. */
+export const TAB_BAR = 66;
+export const useTabSpace = () => {
+  const { bottom } = useSafeAreaInsets();
+  return useContext(BottomTabBarHeightContext) === undefined ? 0 : TAB_BAR + Math.max(bottom, 12);
 };
 
 interface ScreenProps extends HeaderProps {
@@ -291,14 +338,15 @@ interface ScreenProps extends HeaderProps {
 export const Screen: React.FC<ScreenProps> = ({ children, refresh, footer, ...header }) => {
   const { colors } = useTheme();
   const { bottom } = useSafeAreaInsets();
+  const tabs = useTabSpace();
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refresh && <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.refresh} tintColor={colors.primary} />} contentContainerStyle={{ paddingBottom: footer ? 24 : bottom + 32 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refresh && <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.refresh} tintColor={colors.primary} />} contentContainerStyle={{ paddingBottom: footer ? 24 : (tabs || bottom) + 32 }}>
         <ScreenHeader {...header} />
         <Enter style={{ padding: 18, gap: 22 }}>{children}</Enter>
       </ScrollView>
-      <ConnectionNote />
-      {footer && <View style={{ padding: 14, paddingBottom: Math.max(bottom, 14), borderTopWidth: 1, borderColor: colors.border, backgroundColor: colors.background }}>{footer}</View>}
+      <ConnectionNote above={footer ? undefined : tabs || bottom} />
+      {footer && <View style={{ padding: 14, paddingBottom: Math.max(bottom, 14), backgroundColor: colors.background }}>{footer}</View>}
     </KeyboardAvoidingView>
   );
 };

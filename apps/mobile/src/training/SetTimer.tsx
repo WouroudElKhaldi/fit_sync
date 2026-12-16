@@ -1,9 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform } from 'react-native';
 import { clock, secondsSince } from '../lib/format';
-import { useTheme } from '../theme';
-import { Button, Text } from '../ui';
+import Figure from '../library/Figure';
+import { INK, ON_TONE, useTheme, type Tone } from '../theme';
+import { Icon, Text } from '../ui';
+import Ring from '../ui/Ring';
 
 const buzz = () => {
   if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
@@ -20,25 +22,14 @@ export function useSeconds(since: string | undefined) {
   return since ? secondsSince(since) : 0;
 }
 
-export const TotalClock: React.FC<{ since: string }> = ({ since }) => {
-  const seconds = useSeconds(since);
-  return <Text kind="figure" style={{ fontSize: 34, lineHeight: 38 }} accessibilityLabel={`Training for ${Math.floor(seconds / 60)} minutes`}>{clock(seconds)}</Text>;
-};
-
-interface Props {
+export interface Timing {
   phase: 'ready' | 'running' | 'resting';
   since?: string;
   /** Seconds to hold, or to rest */
   goal: number | null;
-  /** "Barbell Squat, set 2" */
-  label: string;
-  onStart: () => void;
-  onDone: () => void;
 }
-
-/** Always at the bottom: one big clock and one big button. Start the set, end the set, rest. */
-const SetTimer: React.FC<Props> = ({ phase, since, goal, label, onStart, onDone }) => {
-  const { colors } = useTheme();
+/** The whole screen takes the colour of the moment: you see it from the floor, without reading. */
+export function useTiming({ phase, since, goal }: Timing) {
   const seconds = useSeconds(since);
   const reached = goal !== null && phase !== 'ready' && seconds >= goal;
   const buzzed = useRef<string | null>(null);
@@ -48,26 +39,26 @@ const SetTimer: React.FC<Props> = ({ phase, since, goal, label, onStart, onDone 
     if (seconds - goal! < 3) buzz();
     buzzed.current = since;
   }, [reached, since, seconds, goal]);
+  const tone: Tone | undefined = phase === 'ready' ? undefined : phase === 'running' ? 'lilac' : reached ? 'mint' : 'peach';
+  return { seconds, reached, tone };
+}
 
-  const running = phase === 'running';
-  const color = running ? 'primary' : reached ? 'good' : 'bronze';
+/** One big clock in a ring. */
+const Dial: React.FC<Timing & { seconds: number; reached: boolean; size: number; move?: string | null; equipment?: string | null }> = ({ phase, goal, seconds, reached, size, move, equipment }) => {
+  const { colors } = useTheme();
+  const ready = phase === 'ready';
   const left = goal === null ? 0 : goal - seconds;
-  const title = phase === 'ready' ? 'Next' : running ? (goal ? (reached ? 'Goal reached, go on or stop' : 'Hold') : 'This set') : reached ? 'Rested. Ready?' : 'Rest';
-  const shown = phase === 'ready' ? null : goal === null ? clock(seconds) : reached ? `+${clock(-left)}` : clock(left);
-
+  const title = ready ? 'Next set' : phase === 'running' ? (goal ? (reached ? 'Goal reached' : 'Hold') : 'This set') : reached ? 'Rested. Ready?' : 'Rest';
+  const shown = goal === null ? clock(seconds) : reached ? `+${clock(-left)}` : clock(left);
+  // Without a goal the ring goes round once a minute. A rest runs empty, a hold fills up.
+  const value = ready ? 0 : goal === null ? (seconds % 60) / 60 : phase === 'resting' ? (reached ? 1 : left / Math.max(1, goal)) : seconds / Math.max(1, goal);
   return (
-    <View style={{ gap: 12 }}>
-      {goal !== null && phase !== 'ready' && <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.raised, overflow: 'hidden' }}><View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, (seconds / Math.max(1, goal)) * 100)}%`, backgroundColor: colors[color] }} /></View>}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View style={{ flex: 1 }}>
-          <Text kind="small" color="quiet">{title}</Text>
-          {shown ? <Text kind="figure" color={color} style={{ fontSize: 58, lineHeight: 60, fontVariant: ['tabular-nums'] }} accessibilityLabel={`${title}: ${shown}`}>{shown}</Text> : null}
-          <Text kind={shown ? 'small' : 'strong'} color={shown ? 'quiet' : 'text'} numberOfLines={2}>{label}</Text>
-        </View>
-        {running ? <Button big icon="check" label="Set done" onPress={onDone} /> : <Button big icon="play-arrow" label="Start set" onPress={onStart} />}
-      </View>
-    </View>
+    <Ring size={size} width={18} value={value} color={INK} track={ready ? colors.raised : ON_TONE.raised}>
+      {move ? <Figure move={move} equipment={equipment} height={size * (ready ? 0.62 : 0.34)} onTone={!ready} still={phase === 'resting'} /> : <Icon name="fitness-center" size={size * (ready ? 0.3 : 0.18)} color={ready ? colors.primary : INK} />}
+      {!ready && <Text kind="figure" color={INK} allowFontScaling={false} style={{ fontSize: size * 0.33, lineHeight: size * 0.34, fontVariant: ['tabular-nums'] }} accessibilityLabel={`${title}: ${shown}`}>{shown}</Text>}
+      <Text kind="small" color={ready ? 'quiet' : INK} style={{ fontFamily: 'Archivo_700Bold', maxWidth: size * 0.7, textAlign: 'center' }}>{title}</Text>
+    </Ring>
   );
 };
 
-export default SetTimer;
+export default Dial;

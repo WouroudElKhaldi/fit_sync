@@ -1,46 +1,44 @@
 import React from 'react';
-import { PARTNER, PHOTOS, type PhotoName } from '../lib/photos';
+import { ATHLETES, type Athlete } from '../lib/media';
 import CountUp from './CountUp';
 
 export interface Score { value: number; label: string; digits?: number; unit?: string }
+/** A block of colour. Everything inside uses dark letters, in both themes. */
+export type Tone = 'lilac' | 'peach' | 'mint' | 'chalk';
 
 interface PageHeaderProps {
   title: string;
   note?: React.ReactNode;
-  photo?: PhotoName;
-  /** Before the title, for example a picture of the person */
-  lead?: React.ReactNode;
+  athlete?: Athlete;
+  tone?: Tone;
   /** Lower, for pages where you need the space */
   compact?: boolean;
-  /** The scoreboard under the title */
   stats?: Score[];
   children?: React.ReactNode;
 }
 
-const Poster: React.FC<{ name: PhotoName; second?: boolean }> = ({ name, second }) => (
-  <span className={`poster ${second ? 'poster-second' : ''}`}><img src={PHOTOS[name].src} alt="" style={{ objectPosition: PHOTOS[name].focus }} /></span>
+/** Width of the lettering for a height of 1, so that every word is as wide as the header. */
+const wide = (text: string) => [...text.toUpperCase()].reduce((sum, c) => sum + (c === 'W' ? 0.69 : c === 'M' ? 0.62 : /[I'.]/.test(c) ? 0.25 : c === ' ' ? 0.2 : 0.475), 0);
+
+/** One giant word on a wall of colour. */
+export const Wall: React.FC<{ as?: 'h1' | 'span'; children: string }> = ({ as: Tag = 'h1', children }) => (
+  <Tag className="stage-word" style={{ '--w': wide(children) } as React.CSSProperties}>{children}</Tag>
 );
 
-/** The top of every page: gym floor, two posters of people training, big wall lettering and a scoreboard. */
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, note, photo = 'deadlift', lead, compact, stats, children }) => (
-  <header className={`floor page-header ${compact ? 'page-header-compact' : ''}`}>
-    <span className="posters" aria-hidden><Poster name={photo} /><Poster name={PARTNER[photo]} second /></span>
-    <span className="wall-ghost" aria-hidden>{title}</span>
-    <div className="relative flex flex-1 flex-wrap items-end justify-between gap-x-6 gap-y-4 p-5 sm:p-7">
-      <div className="flex min-w-0 items-center gap-4">
-        {lead}
-        <div className="min-w-0">
-          <h1 className="wall">{title}</h1>
-          {note && <p className="mt-1.5 max-w-xl text-[0.9375rem] text-on-surface/90">{note}</p>}
-        </div>
-      </div>
-      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+/** The top of every page: an athlete in front of a word as wide as the page. */
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, note, athlete = 'barbell', tone = 'lilac', compact, stats, children }) => (
+  <header className={`stage tone tone-${tone} ${compact ? 'stage-compact' : ''}`}>
+    <Wall>{title}</Wall>
+    <img className="stage-athlete" src={ATHLETES[athlete]} alt="" />
+    {note && <p className="stage-note">{note}</p>}
+    <div className="relative mt-auto flex flex-wrap items-center gap-2">
+      {stats && stats.length > 0 && (
+        <dl className="flex flex-wrap gap-2">
+          {stats.map((s) => <div key={s.label} className="score"><dd><CountUp value={s.value} digits={s.digits} />{s.unit && <small> {s.unit}</small>}</dd><dt>{s.label}</dt></div>)}
+        </dl>
+      )}
+      {children}
     </div>
-    {stats && stats.length > 0 && (
-      <dl className="scoreboard">
-        {stats.map((s) => <div key={s.label}><dd><CountUp value={s.value} digits={s.digits} />{s.unit && <small> {s.unit}</small>}</dd><dt>{s.label}</dt></div>)}
-      </dl>
-    )}
   </header>
 );
 
@@ -61,7 +59,7 @@ export const Problem: React.FC<{ message: string; onRetry?: () => void }> = ({ m
 
 export const Loading: React.FC<{ rows?: number }> = ({ rows = 2 }) => (
   <div role="status" aria-label="Loading" className="flex flex-col gap-4">
-    <div className="h-52 animate-pulse rounded-2xl bg-surface-container-high" />
+    <div className="h-80 animate-pulse rounded-2xl bg-surface-container-high" />
     {Array.from({ length: rows }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-lg bg-surface-container-high" />)}
   </div>
 );

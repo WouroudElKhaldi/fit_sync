@@ -58,7 +58,7 @@ const ProgressScreen: React.FC = () => {
   const change = latest && first ? Math.round((latest.weight - first.weight) * 10) / 10 : 0;
 
   return (
-    <Screen photo="rack" title="Progress" refresh={{ refreshing: body.refreshing, refresh }}>
+    <Screen athlete="band" tone="mint" title="Progress" refresh={{ refreshing: body.refreshing, refresh }}>
       <Choice options={[{ value: 'training', label: 'Training' }, { value: 'body', label: 'Body and records' }]} value={tab} onChange={setTab} />
       {tab === 'training' && <Analysis userId={id} />}
       {tab === 'body' && <Problem message={error} onRetry={refresh} />}

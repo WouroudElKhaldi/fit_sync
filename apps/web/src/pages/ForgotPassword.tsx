@@ -9,6 +9,7 @@ const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState((useLocation().state as { email?: string } | null)?.email ?? '');
   return (
     <AuthPage
+      wall={{ word: 'Reset', athlete: 'kettlebell', tone: 'chalk' }}
       title="Forgot your password?"
       note="We send a code to your email so you can choose a new one."
       button="Send the code"

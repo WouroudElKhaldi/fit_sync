@@ -16,6 +16,7 @@ const SignUp: React.FC = () => {
 
   return (
     <AuthPage
+      wall={{ word: 'Join', athlete: 'hammer', tone: 'peach' }}
       title="Create an account"
       button="Create account"
       onSubmit={async () => {

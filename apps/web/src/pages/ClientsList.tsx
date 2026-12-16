@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Avatar from '../components/Avatar';
 import Dialog from '../components/Dialog';
 import NotificationModal from '../components/NotificationModal';
-import { Empty, Loading, PageHeader, Problem } from '../components/Page';
+import { Empty, Loading, PageHeader, Problem, type Tone } from '../components/Page';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { fullDate, kg } from '../lib/format';
@@ -18,6 +18,7 @@ interface Client extends Person {
 interface Request { id: string; createdAt: string; requester: Person & { role: string } }
 interface Account extends Person { username: string; role: 'USER' | 'TRAINER' | 'ADMIN'; isVerified: boolean; createdAt: string }
 
+const TONES: Tone[] = ['lilac', 'peach', 'mint', 'chalk'];
 const ROLES = { USER: 'Athlete', TRAINER: 'Coach', ADMIN: 'Admin' };
 
 const matches = (query: string, person: Person) =>
@@ -57,7 +58,7 @@ const CoachClients: React.FC<{ userId: string }> = ({ userId }) => {
   return (
     <div className="flex flex-col gap-6">
       {asking.length > 0 && (
-        <section className="card" aria-labelledby="asking">
+        <section className="block-card tone tone-mint" aria-labelledby="asking">
           <h2 id="asking" className="mb-3">Want you as their coach</h2>
           <ul className="divide-y divide-outline-variant">
             {asking.map((r) => (
@@ -76,35 +77,32 @@ const CoachClients: React.FC<{ userId: string }> = ({ userId }) => {
         </section>
       )}
       {clients.data.length ? (
-        <section className="card !p-0">
-          <div className="border-b border-outline-variant p-4"><SearchField value={query} onChange={setQuery} /></div>
-          <ul className="divide-y divide-outline-variant">
-            {shown.map((client) => {
+        <section>
+          <div className="mb-5"><SearchField value={query} onChange={setQuery} /></div>
+          <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+            {shown.map((client, i) => {
               const last = lastSession(client);
               return (
                 <li key={client.id}>
-                  <Link to={`/clients/${client.id}`} className="grid items-center gap-x-4 gap-y-1 px-4 py-3.5 hover:bg-surface-container-high sm:grid-cols-[2fr_1fr_1fr]">
-                    <span className="flex min-w-0 items-center gap-3">
-                      <Avatar name={client.fullName} />
-                      <span className="min-w-0">
-                        <span className="block font-semibold">{client.fullName}</span>
-                        <span className="block truncate text-on-surface-variant">{client.email}</span>
-                      </span>
+                  <Link to={`/clients/${client.id}`} className={`block-card tone tone-${TONES[i % TONES.length]} h-full min-h-48 justify-between gap-5 transition-transform duration-200 hover:-translate-y-1`}>
+                    <span className="flex items-start justify-between gap-3">
+                      <span className="client-name min-w-0">{client.fullName}</span>
+                      <span className="material-symbols-outlined block-icon" aria-hidden>arrow_outward</span>
                     </span>
-                    <span className="max-sm:pl-13">
+                    <span className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
                       {last ? (
-                        <>Trained {fullDate(last.at)}<span className="block text-on-surface-variant">{kg(last.volume)} lifted</span></>
+                        <><span>Last trained<b className="block text-base">{fullDate(last.at)}</b></span><span>Lifted<b className="block text-base">{kg(last.volume)}</b></span></>
                       ) : (
-                        <span className="text-on-surface-variant">No session yet</span>
+                        <b className="text-base">No session yet</b>
                       )}
+                      {client.biometrics[0] && <span>Weighs<b className="block text-base">{client.biometrics[0].weight} kg</b></span>}
                     </span>
-                    <span className="text-on-surface-variant max-sm:hidden">{client.biometrics[0] && `Weighs ${client.biometrics[0].weight} kg`}</span>
                   </Link>
                 </li>
               );
             })}
-            {!shown.length && <li><Empty icon="search_off" title={`Nobody matches “${query}”`} /></li>}
           </ul>
+          {!shown.length && <div className="card"><Empty icon="search_off" title={`Nobody matches “${query}”`} /></div>}
         </section>
       ) : (
         <div className="card"><Empty icon="group_add" title="No clients yet">Athletes find you in the mobile app and send a request. It will show up here.</Empty></div>
@@ -215,7 +213,7 @@ const ClientsList: React.FC = () => {
   const admin = user.role === 'ADMIN';
   return (
     <>
-      <PageHeader photo="rack" title={admin ? 'People' : 'Clients'} note={admin ? 'Every account in FitSync' : 'Who trains with you, and when they were last here'} />
+      <PageHeader athlete="kettlebell" tone="peach" title={admin ? 'People' : 'Clients'} note={admin ? 'Every account in FitSync' : 'Who trains with you, and when they were last here'} />
       {admin ? <AllAccounts userId={user.id} /> : <CoachClients userId={user.id} />}
     </>
   );
