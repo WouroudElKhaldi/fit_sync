@@ -30,14 +30,16 @@ if (firstTime) {
   run('initdb', '-D', DATA, '-U', 'fitsync', '-A', 'trust', '-E', 'UTF8', '--no-locale');
 }
 
-const server = spawn(bin('postgres'), ['-D', DATA, '-p', PORT, '-c', 'listen_addresses=127.0.0.1'], { stdio: ['ignore', 'ignore', 'ignore'] });
+// The helper processes of version 18 can stay behind on Windows after Ctrl+C and keep the port. It works without them.
+const alone = parseInt(fs.readFileSync(path.join(DATA, 'PG_VERSION'), 'utf8')) >= 18 ? ['-c', 'io_method=sync'] : [];
+const server = spawn(bin('postgres'), ['-D', DATA, '-p', PORT, '-c', 'listen_addresses=127.0.0.1', ...alone], { stdio: ['ignore', 'ignore', 'ignore'] });
 server.on('error', () => {
   console.error('PostgreSQL was not found. Install it from https://www.postgresql.org/download/');
   process.exit(1);
 });
 let ready = false;
 server.on('exit', (code) => {
-  if (!ready) console.error('The database did not start. Is it already running in another terminal?');
+  if (!ready) console.error('The database did not start. Is it already running in another terminal? Something uses port ' + PORT + '.');
   process.exit(code ?? 0);
 });
 
