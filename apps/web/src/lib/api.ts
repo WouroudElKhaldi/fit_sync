@@ -14,7 +14,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   const headers = new Headers(init.headers);
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
   const response = await fetch(`${API_URL}${path}`, { ...init, headers });
   if (response.status === 401 && token) window.dispatchEvent(new Event(SIGNED_OUT));
@@ -40,7 +40,7 @@ export async function api<T = unknown>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  const response = await apiFetch(path, { method, body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => {
+  const response = await apiFetch(path, { method, body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body) }).catch(() => {
     throw new ApiError('The server cannot be reached. Check your connection.', 0);
   });
   const data = await response.json().catch(() => null);
@@ -48,4 +48,10 @@ export async function api<T = unknown>(
     throw new ApiError(data?.message ?? 'Something went wrong', response.status, data?.code, data?.email);
   }
   return data as T;
+}
+
+export function upload<T>(path: string, file: File): Promise<T> {
+  const form = new FormData();
+  form.append('file', file);
+  return api<T>('POST', path, form);
 }
