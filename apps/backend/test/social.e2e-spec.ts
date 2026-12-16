@@ -206,6 +206,10 @@ describe('people, posts and challenges', () => {
       await (await answer(coach)).status;
       await call('get', `/messages/conversation/${coach.id}/group/${id}`, coach).expect(200);
 
+      const group = (await call('get', `/messages/groups/${id}`, mia).expect(200)).body;
+      expect(group.members.some((m: { user: { id: string } }) => m.user.id === mia.id)).toBe(true);
+      expect(JSON.stringify(group)).not.toContain('@'); // no emails
+      await call('get', `/messages/groups/${id}`, zoe).expect(404); // not a member
       const other = (await call('post', '/messages/groups', mia, { name: 'Friends' }).expect(201)).body.id;
       await invite(other, zoe, mia).expect(201);
       await invite(other, coach, mia).expect(400); // zoe does not have this coach
