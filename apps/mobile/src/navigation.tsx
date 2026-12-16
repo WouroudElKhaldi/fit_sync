@@ -1,7 +1,7 @@
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator, type NativeStackScreenProps } from '@react-navigation/native-stack';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import NotificationsScreen from './account/NotificationsScreen';
@@ -28,6 +28,7 @@ import TodayScreen from './training/TodayScreen';
 import TrainScreen from './training/TrainScreen';
 import WorkoutScreen from './training/WorkoutScreen';
 import { Icon, TAB_BAR, Text, type IconName } from './ui';
+import { Drop, Glass } from './ui/glass';
 
 export interface OpenChat { id: string; name: string; isGroup?: boolean }
 export type Screens = {
@@ -42,7 +43,8 @@ export type Screens = {
   Summary: { planId: string };
   Exercise: { exerciseId: string };
   FindCoach: undefined;
-  Builder: { planId?: string; clientId?: string } | undefined;
+  /** `date`: the day you were looking at */
+  Builder: { planId?: string; clientId?: string; date?: string } | undefined;
   MyPlan: undefined;
   CoachProfile: { userId: string };
   Client: { clientId: string };
@@ -68,24 +70,32 @@ type TabItem = [name: string, icon: IconName, component: React.ComponentType];
 const ATHLETE: TabItem[] = [['Today', 'bolt', TodayScreen], ['Plan', 'event-note', PlanScreen], ['Progress', 'show-chart', ProgressScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
 const COACH: TabItem[] = [['Overview', 'dashboard', OverviewScreen], ['Clients', 'groups', ClientsScreen], ['Training', 'fitness-center', TodayScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
 
-/** Floats over the page. Always dark, so it stands out on both themes. */
+/** Floats over the page: glass that shows the page through, with a drop that glides to the chosen tab. */
 const TabBar: React.FC<BottomTabBarProps & { icons: Record<string, IconName> }> = ({ state, navigation, icons }) => {
   const { bottom } = useSafeAreaInsets();
+  const { colors, glass } = useTheme();
+  const [width, setWidth] = useState(0);
+  const chosen = glass ? colors.text : INK;
   return (
-    <View accessibilityRole="tablist" style={{ position: 'absolute', left: 14, right: 14, bottom: Math.max(bottom, 12), height: TAB_BAR, flexDirection: 'row', padding: 6, borderRadius: TAB_BAR / 2, backgroundColor: '#2a2733', elevation: 12, shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } }}>
-      {state.routes.map((route, i) => {
-        const on = state.index === i;
-        const press = () => {
-          const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!on && !event.defaultPrevented) navigation.navigate(route.name);
-        };
-        return (
-          <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={route.name} accessibilityState={{ selected: on }} onPress={press} style={({ pressed }) => ({ flex: on ? 1.25 : 1, alignItems: 'center', justifyContent: 'center', borderRadius: 27, backgroundColor: on ? LILAC : 'transparent', opacity: pressed ? 0.7 : 1 })}>
-            <Icon name={icons[route.name]} size={24} color={on ? INK : '#c4bfd0'} />
-            <Text color={on ? INK : '#c4bfd0'} numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontFamily: FONT.bold, fontSize: 11, lineHeight: 14 }}>{route.name}</Text>
-          </Pressable>
-        );
-      })}
+    <View style={{ position: 'absolute', left: 14, right: 14, bottom: Math.max(bottom, 12), borderRadius: TAB_BAR / 2, elevation: glass ? 0 : 10, shadowColor: '#000000', shadowOpacity: colors.isDark ? 0.4 : 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, ...(!glass && { backgroundColor: colors.card }) }}>
+      <Glass round={TAB_BAR / 2} style={{ height: TAB_BAR, padding: 5, ...(!glass && { borderWidth: 1, borderColor: colors.border }) }}>
+        <View accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flex: 1, flexDirection: 'row' }}>
+          <Drop index={state.index} count={state.routes.length} width={width} style={glass ? { borderRadius: 27, backgroundColor: colors.isDark ? 'rgba(195,177,255,0.3)' : 'rgba(113,80,214,0.16)', borderWidth: 1, borderColor: colors.isDark ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.95)' } : { borderRadius: 27, backgroundColor: LILAC }} />
+          {state.routes.map((route, i) => {
+            const on = state.index === i;
+            const press = () => {
+              const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+              if (!on && !event.defaultPrevented) navigation.navigate(route.name);
+            };
+            return (
+              <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={route.name} accessibilityState={{ selected: on }} onPress={press} style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }] })}>
+                <Icon name={icons[route.name]} size={24} color={on ? chosen : colors.quiet} />
+                <Text color={on ? chosen : colors.quiet} numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontFamily: FONT.bold, fontSize: 11, lineHeight: 14 }}>{route.name}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Glass>
     </View>
   );
 };
