@@ -8,7 +8,7 @@ import { time } from '../lib/format';
 import type { ChatMessage } from '../lib/types';
 import { INK, TONES, useTheme } from '../theme';
 import { Avatar, Icon, IconButton, Text } from '../ui';
-import { onlyEmoji } from './emoji';
+import { onlyEmoji } from '@fitsync/shared-types';
 
 const size = (bytes: number) => (bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`);
 export interface Place { own: boolean; /** First and last of a row of messages by one person */ first: boolean; last: boolean; group?: boolean }

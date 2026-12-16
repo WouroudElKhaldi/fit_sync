@@ -6,7 +6,7 @@ import type { LocalFile } from '../lib/api';
 import { FONT, useTheme } from '../theme';
 import { IconButton, Text } from '../ui';
 import Menu from '../ui/Menu';
-import { EMOJI } from './emoji';
+import { EMOJI } from '@fitsync/shared-types';
 
 const fromPhoto = (a: ImagePicker.ImagePickerAsset): LocalFile => ({ uri: a.uri, name: a.fileName ?? `photo.${a.uri.split('.').pop()?.slice(0, 4) ?? 'jpg'}`, type: a.mimeType, file: a.file });
 export async function choosePhoto(camera = false, square = false): Promise<LocalFile | null> {

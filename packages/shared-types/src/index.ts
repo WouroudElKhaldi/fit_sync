@@ -5,6 +5,7 @@ export * from './body';
 export * from './library';
 export * from './effort';
 export * from './social';
+export * from './emoji';
 
 export enum Role {
   USER = 'USER',
