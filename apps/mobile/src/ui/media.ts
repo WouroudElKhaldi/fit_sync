@@ -10,6 +10,8 @@ export const ATHLETES = {
   band: { source: require('@fitsync/media/athletes/band.webp'), ratio: 0.476 },
   kettlebell: { source: require('@fitsync/media/athletes/kettlebell.webp'), ratio: 0.502 },
   hammer: { source: require('@fitsync/media/athletes/hammer.webp'), ratio: 0.586 },
+  /** Cut at the top of the photo: it has to touch the top of the stage */
+  flex: { source: require('@fitsync/media/athletes/flex.webp'), ratio: 1.506 },
   swing: { source: require('@fitsync/media/athletes/swing.webp'), ratio: 1.022 },
 } as const;
 export type Athlete = keyof typeof ATHLETES;
@@ -26,6 +28,7 @@ export const PHOTOS = {
   cardio: require('@fitsync/media/photos/cardio.webp'),
   kettlebell: require('@fitsync/media/photos/kettlebell.webp'),
   full: require('@fitsync/media/photos/full.webp'),
+  equipment: require('@fitsync/media/photos/equipment.webp'),
   coach: require('@fitsync/media/photos/coach.webp'),
 } as const satisfies Record<string, ImageSourcePropType>;
 export type Photo = keyof typeof PHOTOS;

@@ -40,6 +40,17 @@ const light: typeof dark = {
 };
 export type Colors = typeof dark;
 
+/**
+ * Glass: cards let the colours behind them through. More blur makes them more frosted, so words stay easy to read.
+ * The text colours do not change, only what is behind them.
+ */
+const glassOf = (isDark: boolean, blur: number): typeof dark => {
+  const frost = blur / 100;
+  return isDark
+    ? { ...dark, background: '#110f17', card: `rgba(255,255,255,${(0.06 + frost * 0.06).toFixed(3)})`, raised: `rgba(255,255,255,${(0.1 + frost * 0.05).toFixed(3)})`, border: 'rgba(255,255,255,0.15)', quiet: '#c2bdcc', faint: '#a09bab' }
+    : { ...light, background: '#eae5f6', card: `rgba(255,255,255,${(0.5 + frost * 0.28).toFixed(3)})`, raised: 'rgba(96,74,170,0.1)', border: 'rgba(255,255,255,0.9)', quiet: '#4f4b58', faint: '#67627a' };
+};
+
 /** The floor and the photos are always dark, so what stands on them uses these. */
 export const onFloor = { ...dark, background: '#1b1a1e', text: '#f7f5fb', quiet: '#cfcbd8' };
 export const INK = '#1f1a2b';
@@ -57,27 +68,43 @@ export const FONT = {
   wall: 'BarlowCondensed_800ExtraBold',
 } as const;
 
-const KEY = 'theme_preference';
-const ThemeContext = createContext<{ colors: Colors; toggle: () => void }>({ colors: dark, toggle: () => {} });
+export interface Look {
+  /** Glass, or the plain look without see-through parts */
+  style: 'glass' | 'solid';
+  /** How strong the blur is, 0 to 100. Only for glass. */
+  blur: number;
+  mode: 'system' | 'light' | 'dark';
+}
+const DEFAULT: Look = { style: 'glass', blur: 60, mode: 'system' };
+const KEY = 'look';
+interface Theme { colors: Colors; look: Look; glass: boolean; setLook: (change: Partial<Look>) => void }
+const ThemeContext = createContext<Theme>({ colors: dark, look: DEFAULT, glass: true, setLook: () => {} });
 
+/** The look belongs to this phone. Nobody else sees it and it is not sent anywhere. */
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const system = useColorScheme();
-  const [choice, setChoice] = useState<string | null>(null);
+  const [look, set] = useState<Look>(DEFAULT);
   useEffect(() => {
-    AsyncStorage.getItem(KEY).then(setChoice, () => null);
+    void (async () => {
+      const [saved, before] = await Promise.all([AsyncStorage.getItem(KEY), AsyncStorage.getItem('theme_preference')]);
+      if (saved) set({ ...DEFAULT, ...(JSON.parse(saved) as Partial<Look>) });
+      else if (before === 'light' || before === 'dark') set({ ...DEFAULT, mode: before });
+    })().catch(() => undefined);
   }, []);
-  const isDark = (choice ?? system) !== 'light';
-  const value = useMemo(
-    () => ({
-      colors: isDark ? dark : light,
-      toggle: () => {
-        const next = isDark ? 'light' : 'dark';
-        setChoice(next);
-        void AsyncStorage.setItem(KEY, next);
+  const isDark = (look.mode === 'system' ? system : look.mode) !== 'light';
+  const value = useMemo<Theme>(() => {
+    const glass = look.style === 'glass';
+    return {
+      look,
+      glass,
+      colors: glass ? glassOf(isDark, look.blur) : isDark ? dark : light,
+      setLook: (change) => {
+        const next = { ...look, ...change };
+        set(next);
+        void AsyncStorage.setItem(KEY, JSON.stringify(next));
       },
-    }),
-    [isDark],
-  );
+    };
+  }, [isDark, look]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 

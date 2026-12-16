@@ -6,6 +6,7 @@ import { useOffline, waiting } from '../lib/offline';
 import type { User } from '../lib/types';
 import { useApi } from '../lib/useApi';
 import { useTheme } from '../theme';
+import LookSettings from './LookSettings';
 import { Button, Card, confirm, Field, IconButton, Loading, Problem, Screen, Section, Text } from '../ui';
 
 interface Account extends User { weeklyGoalDays: number }
@@ -13,7 +14,7 @@ interface Account extends User { weeklyGoalDays: number }
 const SettingsScreen: React.FC = () => {
   const { id } = useUser();
   const { signOut, updateUser } = useAuth();
-  const { colors, toggle } = useTheme();
+  const { colors } = useTheme();
   const unsent = waiting(useOffline());
   const leave = async () => {
     if (unsent && !(await confirm('Sign out now?', 'This phone still has training that was not sent. It will be lost. Go online first to keep it.', 'Sign out'))) return;
@@ -52,6 +53,7 @@ const SettingsScreen: React.FC = () => {
 
   return (
     <Screen back athlete="barbell" tone="chalk" title="Settings" note={data?.email}>
+      <LookSettings />
       <Problem message={error} onRetry={reload} />
       {!form && !error && <Loading />}
       {message && <Text accessibilityRole="alert" color={message.good ? 'good' : 'danger'}>{message.text}</Text>}
@@ -79,11 +81,10 @@ const SettingsScreen: React.FC = () => {
         </>
       )}
       <View style={{ gap: 10 }}>
-        <Button look="plain" icon={colors.isDark ? 'light-mode' : 'dark-mode'} label={colors.isDark ? 'Light theme' : 'Dark theme'} onPress={toggle} />
         <Button look="plain" icon="logout" label="Sign out" onPress={leave} />
         <Button look="danger" label="Delete account" onPress={remove} />
       </View>
-      <Text kind="small" color="faint">Photos by Shixart1985 and Nenad Stojkovic, Wikimedia Commons, CC BY 2.0, cropped.</Text>
+      <Text kind="small" color="faint">Photos by Shixart1985, Nenad Stojkovic, stoermchen, Semtrio (CC BY 2.0, cropped), InfoWire.dk, rawpixel and The Lazy Artist Gallery. Exercise photos name their photographer under the exercise.</Text>
     </Screen>
   );
 };

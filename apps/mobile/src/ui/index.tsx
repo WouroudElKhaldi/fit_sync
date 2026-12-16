@@ -3,18 +3,19 @@ import { BottomTabBarHeightContext } from '@react-navigation/bottom-tabs';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import React, { useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, Text as RNText, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { count, initials } from '../lib/format';
 import { useOffline, waiting } from '../lib/offline';
 import { FONT, INK, LILAC, onFloor, TONES, useTheme, type Colors, type Tone } from '../theme';
 import { ATHLETES, PHOTOS, type Athlete, type Photo } from './media';
-import { Enter, useCalm, useDrift } from './motion';
+import { Drop, FILL, Glass, Page, Shine } from './glass';
+import { Enter, ScrollContext, useCalm, useDrift, useScroll } from './motion';
 
 export type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
 const FLOOR = require('../../assets/floor.png');
-const FILL = { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' } as const;
+export { Glass, Page } from './glass';
 
 // ─── Text ────────────────────────────────────────────────
 const KINDS: Record<string, TextStyle> = {
@@ -43,6 +44,7 @@ interface ButtonProps { label: string; onPress: () => unknown; icon?: IconName; 
 export const Button: React.FC<ButtonProps> = ({ label, onPress, icon, look = 'primary', disabled, style, big, ink }) => {
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
+  const [shine, setShine] = useState(0);
   const [back, plainFront] = { primary: [colors.fill, colors.onFill], plain: [colors.raised, colors.text], ink: [INK, '#ffffff'], danger: ['transparent', colors.danger] }[look];
   const front = ink ? INK : plainFront;
   const press = async () => {
@@ -54,7 +56,8 @@ export const Button: React.FC<ButtonProps> = ({ label, onPress, icon, look = 'pr
     }
   };
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={press} style={({ pressed }) => [{ minHeight: big ? 62 : 50, paddingHorizontal: 20, borderRadius: 31, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: back, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, look === 'danger' && { borderWidth: 1, borderColor: colors.border }, style]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={press} onPressIn={() => look === 'primary' && setShine((n) => n + 1)} style={({ pressed }) => [{ minHeight: big ? 62 : 50, overflow: 'hidden', paddingHorizontal: 20, borderRadius: 31, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: back, opacity: disabled ? 0.45 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, look === 'danger' && { borderWidth: 1, borderColor: colors.border }, style]}>
+      {look === 'primary' && <Shine run={shine} />}
       {busy ? <ActivityIndicator color={front} /> : icon && <Icon name={icon} size={22} color={front} />}
       <Text kind="strong" color={front} style={big && { fontSize: 18 }}>{label}</Text>
     </Pressable>
@@ -68,10 +71,18 @@ export const IconButton: React.FC<{ icon: IconName; label: string; onPress: () =
 
 // ─── Boxes and rows ──────────────────────────────────────
 export const Card: React.FC<{ children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; tone?: Tone; label?: string }> = ({ children, style, onPress, tone, label }) => {
-  const { colors } = useTheme();
-  const look: ViewStyle = { backgroundColor: colors.card, borderRadius: 24, padding: 18, ...(!colors.isDark && { borderWidth: 1, borderColor: colors.border }), ...(tone && { backgroundColor: TONES[tone], borderWidth: 0 }) };
-  if (!onPress) return <View style={[look, style]}>{children}</View>;
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [look, pressed && { transform: [{ scale: 0.98 }] }, style]}>{children}</Pressable>;
+  const { colors, glass } = useTheme();
+  const [shine, setShine] = useState(0);
+  const look: ViewStyle = { backgroundColor: colors.card, borderRadius: 24, padding: 18, ...((glass || !colors.isDark) && { borderWidth: 1, borderColor: colors.border }), ...(tone && { backgroundColor: TONES[tone], borderWidth: 0 }) };
+  // Light comes from the top left, like on real glass. Coloured blocks also get one slow shine when they appear.
+  const light = glass && (
+    <View pointerEvents="none" style={[FILL, { borderRadius: 23, overflow: 'hidden' }]}>
+      <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 0.7, y: 1 }} colors={tone ? ['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)'] : colors.isDark ? ['rgba(255,255,255,0.09)', 'rgba(255,255,255,0)'] : ['rgba(255,255,255,0.6)', 'rgba(255,255,255,0)']} style={FILL} />
+      <Shine run={tone ? shine + 1 : shine} delay={shine ? 0 : 500} strength={tone ? 0.55 : 0.2} />
+    </View>
+  );
+  if (!onPress) return <View style={[look, style]}>{light}{children}</View>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={() => setShine((n) => n + 1)} style={({ pressed }) => [look, pressed && { transform: [{ scale: 0.98 }] }, style]}>{light}{children}</Pressable>;
 };
 export const Section: React.FC<{ title: string; action?: { label: string; onPress: () => void }; children: React.ReactNode }> = ({ title, action, children }) => (
   <View style={{ gap: 10 }}>
@@ -131,12 +142,16 @@ export const Field: React.FC<TextInputProps & { label: string; hint?: string }> 
 };
 export const Choice: React.FC<{ options: { value: string; label: string }[]; value: string; onChange: (value: string) => void }> = ({ options, value, onChange }) => {
   const { colors } = useTheme();
+  const [width, setWidth] = useState(0);
   return (
-    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', padding: 5, borderRadius: 30, backgroundColor: colors.card }}>
+    <View accessibilityRole="radiogroup" style={{ padding: 5, borderRadius: 30, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
+      <View style={{ flexDirection: 'row' }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <Drop index={Math.max(0, options.findIndex((o) => o.value === value))} count={options.length} width={width} style={{ borderRadius: 24, backgroundColor: colors.fill }} />
       {options.map((option) => {
         const on = option.value === value;
-        return <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(option.value)} style={{ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.fill : 'transparent' }}><Text kind="strong" color={on ? colors.onFill : colors.text}>{option.label}</Text></Pressable>;
+        return <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(option.value)} style={{ flex: 1, minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: on && !width ? colors.fill : 'transparent' }}><Text kind="strong" color={on ? colors.onFill : colors.text}>{option.label}</Text></Pressable>;
       })}
+      </View>
     </View>
   );
 };
@@ -187,20 +202,32 @@ export const confirm = (title: string, message: string, yes: string) =>
 /** The rubber floor of the gym. */
 export const Floor: React.FC<{ children?: React.ReactNode; style?: StyleProp<ViewStyle> }> = ({ children, style }) => (
   <View style={[{ backgroundColor: onFloor.background, overflow: 'hidden' }, style]}>
-    <Image source={FLOOR} resizeMode="repeat" style={FILL} />
+    <View pointerEvents="none" style={FILL}><Image source={FLOOR} resizeMode="repeat" style={{ width: '100%', height: '100%' }} /></View>
     {children}
   </View>
 );
 
-/** Photo, darker where the words are. */
-export const PhotoFill: React.FC<{ photo: Photo; still?: boolean; shade?: readonly [string, string, string] }> = ({ photo, still, shade = ['rgba(21,20,23,0.45)', 'rgba(21,20,23,0.05)', 'rgba(21,20,23,0.94)'] }) => {
+/** One of ours, or the address of a photo from the library. */
+export type Shot = Photo | { uri: string };
+/** Photo, darker where the words are. It fills the whole width and moves slower than the page. */
+export const PhotoFill: React.FC<{ photo: Shot; still?: boolean; shade?: readonly [string, string, string] }> = ({ photo, still, shade = ['rgba(21,20,23,0.45)', 'rgba(21,20,23,0.05)', 'rgba(21,20,23,0.94)'] }) => {
   const drift = useDrift();
+  const depth = useDepth(still ? 0 : 0.45);
   return (
     <View pointerEvents="none" style={[FILL, { overflow: 'hidden' }]}>
-      <Animated.Image source={PHOTOS[photo]} resizeMode="cover" style={[{ width: '100%', height: '100%' }, !still && drift]} />
+      <Animated.View style={[FILL, depth]}>
+        <Animated.Image source={typeof photo === 'string' ? PHOTOS[photo] : photo} resizeMode="cover" style={[{ width: '100%', height: '100%' }, !still && drift]} />
+      </Animated.View>
       <LinearGradient colors={shade} locations={[0, 0.35, 1]} style={FILL} />
     </View>
   );
+};
+/** Follows the page at a part of its speed, and grows when the page is pulled down. 0 is glued to the page. */
+const useDepth = (part: number) => {
+  const scroll = useScroll();
+  const calm = useCalm();
+  if (!scroll || !part || calm) return null;
+  return { transform: [{ translateY: scroll.interpolate({ inputRange: [-200, 0, 400], outputRange: [-100, 0, 400 * part], extrapolateRight: 'clamp' }) }, { scale: scroll.interpolate({ inputRange: [-200, 0, 1], outputRange: [1.5, 1, 1] }) }] } as const;
 };
 
 /** Counts up to its value. A screen reader hears only the value. */
@@ -256,7 +283,9 @@ interface HeaderProps {
   athlete?: Athlete;
   tone?: Tone;
   /** Everywhere else: one photo with the title on it */
-  photo?: Photo;
+  photo?: Shot;
+  /** Instead of a photo: a drawing on a coloured light */
+  art?: React.ReactNode;
   tall?: boolean;
   back?: boolean;
   actions?: React.ReactNode;
@@ -269,31 +298,41 @@ const wide = (word: string) => [...word.toUpperCase()].reduce((sum, c) => sum + 
 const Stage: React.FC<HeaderProps & { athlete: Athlete }> = ({ title, note, stats, athlete, tone = 'lilac', tall, back, actions, onStage }) => {
   const { top } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const wordDepth = useDepth(0.5);
+  const personDepth = useDepth(0.22);
   const { source, ratio } = ATHLETES[athlete];
+  const flex = athlete === 'flex';
   const size = Math.min((Math.min(width, 560) - 30) / wide(title), tall ? 210 : 150);
   const height = (tall ? 440 : stats ? 300 : 252) + (onStage ? 70 : 0);
   // Arms may leave the screen, the face may not.
-  const person = Math.min(height - (tall ? 92 : 58), ((tall ? 0.98 : 0.62) * Math.min(width, 520)) / ratio);
+  const person = flex ? Math.max(height + top, (width * 0.98) / ratio) : Math.min(height - (tall ? 92 : 58), ((tall ? 0.98 : 0.62) * Math.min(width, 520)) / ratio);
   return (
     <View style={{ backgroundColor: TONES[tone], height: height + top, paddingTop: top, overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }}>
       <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0.42)', 'rgba(255,255,255,0)']} style={[FILL, { height: '70%' }]} />
-      <Enter from={{ y: 40 }} style={{ position: 'absolute', left: 14, right: 0, top: top + 46 }}>
+      <Animated.View style={[FILL, { zIndex: flex ? 1 : 0 }, !flex && wordDepth]} pointerEvents="none">
+      <Enter from={{ y: 40 }} style={[{ position: 'absolute', left: 14, right: 0 }, flex ? { bottom: 6 } : { top: top + 46 }]}>
         <Text kind="wall" color={INK} accessibilityRole="header" allowFontScaling={false} numberOfLines={1} style={{ fontSize: size, lineHeight: size * 1.02, letterSpacing: -size * 0.012 }}>{title}</Text>
       </Enter>
-      <Enter from={{ x: 60 }} delay={120} style={{ position: 'absolute', right: tall ? (Math.min(width, 900) - person * ratio) / 2 : -8, bottom: 0 }}>
-        <Image source={source} resizeMode="contain" accessible={false} style={{ height: person, width: person * ratio }} />
-      </Enter>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 10 }}>
+      </Animated.View>
+      <Animated.View style={[FILL, personDepth]} pointerEvents="none">
+        <Enter from={{ x: 60 }} delay={120} style={flex ? { position: 'absolute', left: Math.min(-14, (width - person * ratio) * 0.32), top: 0 } : { position: 'absolute', right: tall ? (Math.min(width, 900) - person * ratio) / 2 : -8, bottom: 0 }}>
+          <Image source={source} resizeMode="contain" accessible={false} style={{ height: person, width: person * ratio }} />
+        </Enter>
+        {flex && <LinearGradient colors={[`${TONES[tone]}00`, TONES[tone]]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 }} />}
+      </Animated.View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 10, zIndex: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
           {back && <BackButton color={INK} />}
           {!!note && <Text kind="strong" color={INK} numberOfLines={1} style={{ marginLeft: 8, flexShrink: 1 }}>{note}</Text>}
         </View>
         <View style={{ flexDirection: 'row' }}>{actions}</View>
       </View>
-      {(stats || onStage) && <Enter from={{ x: -24 }} delay={200} style={{ position: 'absolute', left: 14, right: 14, bottom: 14, gap: 12 }}>{stats && <Scoreboard stats={stats} />}{onStage}</Enter>}
+      {(stats || onStage) && !flex && <Enter from={{ x: -24 }} delay={200} style={{ position: 'absolute', left: 14, right: 14, bottom: 14, gap: 12 }}>{stats && <Scoreboard stats={stats} />}{onStage}</Enter>}
     </View>
   );
 };
+/** Glass under buttons on a photo. It lies inside the page, so it is see-through and not blurred. */
+const Veil: React.FC<{ children: React.ReactNode }> = ({ children }) => <View style={{ flexDirection: 'row', borderRadius: 24, backgroundColor: 'rgba(20,19,23,0.5)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' }}>{children}</View>;
 const BackButton: React.FC<{ color: string; background?: string }> = ({ color, background }) => {
   const navigation = useNavigation();
   return <IconButton icon="arrow-back" label="Back" color={color} background={background} onPress={() => navigation.goBack()} />;
@@ -301,16 +340,22 @@ const BackButton: React.FC<{ color: string; background?: string }> = ({ color, b
 
 export const ScreenHeader: React.FC<HeaderProps> = (header) => {
   const { top } = useSafeAreaInsets();
-  const { title, note, stats, athlete, photo = 'full', tall, back, actions, onStage } = header;
+  const { title, note, stats, athlete, photo = 'full', art, tall, back, actions, onStage } = header;
   const bar = useIsFocused() && <StatusBar style={athlete ? 'dark' : 'light'} />;
   if (athlete) return <>{bar}<Stage {...header} athlete={athlete} /></>;
   return (
-    <View style={{ backgroundColor: onFloor.background, paddingTop: top + 4, minHeight: (tall ? 400 : 270) + top, paddingHorizontal: 18, paddingBottom: 20, justifyContent: 'space-between', overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }}>
+    <View style={{ backgroundColor: onFloor.background, paddingTop: top + 4, minHeight: (tall ? 400 : 300) + top, paddingHorizontal: 18, paddingBottom: 20, justifyContent: 'space-between', overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }}>
       {bar}
-      <PhotoFill photo={photo} />
+      {art ? (
+        <View pointerEvents="none" style={FILL}>
+          <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} colors={['#4a3a8c', '#2a2342', '#1b1a1e']} style={FILL} />
+          <View style={{ position: 'absolute', right: 8, top: top + 30, bottom: 20, justifyContent: 'center' }}>{art}</View>
+          <LinearGradient colors={['rgba(21,20,23,0)', 'rgba(21,20,23,0.85)']} locations={[0.35, 1]} style={FILL} />
+        </View>
+      ) : <PhotoFill photo={photo} />}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 48, marginHorizontal: -8 }}>
-        {back ? <BackButton color="#ffffff" background="rgba(20,19,23,0.5)" /> : <View />}
-        <View style={{ flexDirection: 'row', borderRadius: 24, backgroundColor: actions ? 'rgba(20,19,23,0.5)' : undefined }}>{actions}</View>
+        {back ? <Veil><BackButton color="#ffffff" /></Veil> : <View />}
+        {actions ? <Veil>{actions}</Veil> : <View />}
       </View>
       <Enter from={{ x: -24 }} style={{ gap: 8 }}>
         <Text kind="wall" color={onFloor.text} accessibilityRole="header" numberOfLines={3}>{title}</Text>
@@ -339,14 +384,22 @@ export const Screen: React.FC<ScreenProps> = ({ children, refresh, footer, ...he
   const { colors } = useTheme();
   const { bottom } = useSafeAreaInsets();
   const tabs = useTabSpace();
+  const [foot, setFoot] = useState(0);
+  const scroll = useRef(new Animated.Value(0)).current;
+  const follow = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== 'web' }), [scroll]);
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refresh && <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.refresh} tintColor={colors.primary} />} contentContainerStyle={{ paddingBottom: footer ? 24 : (tabs || bottom) + 32 }}>
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <Page over={<>
+        <ConnectionNote above={footer ? foot : tabs || bottom} />
+        {footer && <View pointerEvents="box-none" onLayout={(e) => setFoot(e.nativeEvent.layout.height)} style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}><Glass round={34} solid={colors.background} style={{ margin: 10, marginBottom: Math.max(bottom, 10), padding: 8 }}>{footer}</Glass></View>}
+      </>}>
+      <ScrollContext.Provider value={scroll}>
+      <Animated.ScrollView onScroll={follow} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" refreshControl={refresh && <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.refresh} tintColor={colors.primary} />} contentContainerStyle={{ paddingBottom: footer ? foot + 14 : (tabs || bottom) + 32 }}>
         <ScreenHeader {...header} />
         <Enter style={{ padding: 18, gap: 22 }}>{children}</Enter>
-      </ScrollView>
-      <ConnectionNote above={footer ? undefined : tabs || bottom} />
-      {footer && <View style={{ padding: 14, paddingBottom: Math.max(bottom, 14), backgroundColor: colors.background }}>{footer}</View>}
+      </Animated.ScrollView>
+      </ScrollContext.Provider>
+      </Page>
     </KeyboardAvoidingView>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing } from 'react-native';
 
 /** True when the person asked their phone for less motion. */
@@ -15,6 +15,10 @@ export function useCalm() {
   }, []);
   return calm;
 }
+
+/** How far the page is scrolled, for things that move at another speed. */
+export const ScrollContext = createContext<Animated.Value | null>(null);
+export const useScroll = () => useContext(ScrollContext);
 
 /** A photo that slowly moves closer and back. */
 export function useDrift(time = 18_000) {
