@@ -19,6 +19,11 @@ export const stateOf = (plan: Plan): PlanState => {
   if (plan.session) return plan.session.completedAt ? 'done' : 'started';
   return plan.scheduledDate && startOfDay(plan.scheduledDate) < startOfDay(new Date()) ? 'missed' : 'planned';
 };
+/** The day a plan belongs to: when it was trained, else when it is planned. */
+export const dayOfPlan = (plan: Plan) => {
+  const at = plan.session?.completedAt ?? plan.scheduledDate;
+  return at ? startOfDay(at) : null;
+};
 export const byDate = (a: Plan, b: Plan) => ((a.scheduledDate ?? '') < (b.scheduledDate ?? '') ? -1 : 1);
 export const focusName = (plan: Plan) => FOCUS[photoOf(plan) as keyof typeof FOCUS];
 /** About two and a half minutes for a set with its rest. */

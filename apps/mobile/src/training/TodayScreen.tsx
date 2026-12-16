@@ -72,7 +72,7 @@ const TodayScreen: React.FC = () => {
       <Problem message={plans.error} onRetry={plans.reload} />
       {refused.map((x) => <Card key={x.id} style={{ gap: 12 }}><Text color="danger">“{x.title}” could not be saved: {x.problem}</Text><Button look="plain" label="Throw it away" onPress={async () => { if (await confirm(`Throw “${x.title}” away?`, 'It only exists on this phone.', 'Throw away')) x.drop(x.id); }} /></Card>)}
       {!plans.data && !plans.error && <Loading />}
-      {plans.data && <Week plans={all} />}
+      {plans.data && <Week plans={all} onChoose={(date) => navigation.navigate('MyPlan', { date: date.toISOString() })} />}
 
       {summary && (
         <View style={{ flexDirection: 'row', gap: 12 }}>

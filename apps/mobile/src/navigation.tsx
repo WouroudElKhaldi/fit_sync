@@ -45,7 +45,7 @@ export type Screens = {
   FindCoach: undefined;
   /** `date`: the day you were looking at */
   Builder: { planId?: string; clientId?: string; date?: string } | undefined;
-  MyPlan: undefined;
+  MyPlan: { date?: string } | undefined;
   CoachProfile: { userId: string };
   Client: { clientId: string };
   Review: { sessionId: string };
