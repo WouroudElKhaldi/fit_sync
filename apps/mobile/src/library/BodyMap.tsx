@@ -1,4 +1,4 @@
-import { BODY, type BodyView } from '@fitsync/shared-types';
+import { BODY, STEP_COLORS, type BodyView } from '@fitsync/shared-types';
 import React, { memo } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -12,10 +12,12 @@ const OUTLINE = { Front: outlineOf('femaleFront'), Back: outlineOf('femaleBack')
 /** The side where you see these parts best. */
 export const sideOf = (parts: string[]) => (parts.some((p) => BEHIND.includes(p)) ? 'Back' : 'Front');
 
-/** `levels` says how strongly each part lights up, from 0 to 1. */
-const BodyMap: React.FC<{ levels: Record<string, number>; label: string; height: number; side?: 'Front' | 'Back'; /** On a lilac block */ onTone?: boolean }> = ({ levels, label, height, side, onTone }) => {
+/** `levels` says how strongly each part lights up: 0 is not trained, 4 is the most. */
+const BodyMap: React.FC<{ levels: Record<string, number>; label: string; height: number; side?: 'Front' | 'Back'; /** On a lilac block */ onTone?: boolean; /** On something that is always dark */ onDark?: boolean }> = ({ levels, label, height, side, onTone, onDark }) => {
   const { colors } = useTheme();
-  const off = onTone ? 'rgba(31,26,43,0.22)' : colors.isDark ? '#45424d' : '#d3cede';
+  const dark = onDark ?? colors.isDark;
+  const off = onTone ? 'rgba(31,26,43,0.22)' : dark ? '#3b3844' : '#d9d4e3';
+  const steps = STEP_COLORS[dark ? 'dark' : 'light'];
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={label} style={{ flexDirection: 'row', justifyContent: 'center', gap: 14 }}>
       {(side ? [side] : (['Front', 'Back'] as const)).map((view) => {
@@ -23,8 +25,8 @@ const BodyMap: React.FC<{ levels: Record<string, number>; label: string; height:
         return (
           <Svg key={view} height={height} width={(height * width) / tall} viewBox={BOX[view].join(' ')}>
             <Path d={OUTLINE[view].body} fill={off} />
-            <Path d={OUTLINE[view].hair} fill={colors.faint} />
-            {BODY[`female${view}` as BodyView].filter((part) => levels[part.slug] > 0).map((part) => <Path key={part.slug} d={part.d.join(' ')} fill={onTone ? INK : colors.primary} fillOpacity={0.3 + Math.min(1, levels[part.slug]) * 0.7} />)}
+            <Path d={OUTLINE[view].hair} fill={onDark ? '#8b8794' : colors.faint} />
+            {BODY[`female${view}` as BodyView].filter((part) => levels[part.slug] > 0).map((part) => <Path key={part.slug} d={part.d.join(' ')} fill={onTone ? INK : steps[levels[part.slug]]} />)}
           </Svg>
         );
       })}

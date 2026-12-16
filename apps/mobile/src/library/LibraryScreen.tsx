@@ -13,7 +13,7 @@ import { useLibrary } from './useLibrary';
 
 type Tab = 'exercises' | 'muscles' | 'equipment';
 const TABS = [{ value: 'exercises', label: 'Exercises' }, { value: 'muscles', label: 'Muscles' }, { value: 'equipment', label: 'Equipment' }];
-const lit = (muscle: LibraryMuscle) => Object.fromEntries(muscle.map.map((part) => [part, 1]));
+const lit = (muscle: LibraryMuscle) => Object.fromEntries(muscle.map.map((part) => [part, 4]));
 const weightsText = (weights: number[]) => (weights.length > 10 ? `${weights[0]} to ${weights[weights.length - 1]} kg` : `${weights.join(', ')} kg`);
 
 const MuscleCard = memo<{ muscle: LibraryMuscle; onShow: (filter: LibraryFilter) => void }>(({ muscle: m, onShow }) => (

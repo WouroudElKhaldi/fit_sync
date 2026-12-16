@@ -11,7 +11,7 @@ export const namesOf = (library: Library, ids: string[]) => ids.flatMap((id) => 
 export const equipmentOf = (library: Library, item: LibraryItem) => library.equipment.find((e) => e.id === item.equipmentId);
 export const musclesOnMap = (library: Library, item: LibraryItem) => {
   const levels: Record<string, number> = {};
-  for (const [ids, level] of [[item.secondary, 0.25], [item.primary, 1]] as const) for (const id of ids) for (const part of library.muscles.find((m) => m.id === id)?.map ?? []) levels[part] = level;
+  for (const [ids, level] of [[item.secondary, 2], [item.primary, 4]] as const) for (const id of ids) for (const part of library.muscles.find((m) => m.id === id)?.map ?? []) levels[part] = level;
   return levels;
 };
 
