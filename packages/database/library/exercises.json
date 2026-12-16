@@ -274,8 +274,8 @@
    ],
    "about": "A long bar you load with plates. The men’s olympic bar weighs 20 kg and the women’s 15 kg, so count the bar. Best for the heaviest lifts.",
    "image": {
-    "url": "/library-photos/barbells.jpg",
-    "small": "/library-photos/small/barbells.jpg",
+    "url": "/library-photos/barbells.jpg?v=2",
+    "small": "/library-photos/small/barbells.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5923091/photo-image-public-domain-free-plates"
@@ -314,8 +314,8 @@
    ],
    "about": "A short bar with bends, so your wrists stay comfortable in curls and triceps extensions. The bar itself is usually 7 to 10 kg.",
    "image": {
-    "url": "/library-photos/ez-bar.jpg",
-    "small": "/library-photos/small/ez-bar.jpg",
+    "url": "/library-photos/ez-bar.jpg?v=2",
+    "small": "/library-photos/small/ez-bar.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5911898/image-background-public-domain-free"
@@ -419,8 +419,8 @@
    ],
    "about": "A frame you stand inside. The weight is in line with your body, which makes deadlifts easier to learn. It usually weighs 25 kg or more.",
    "image": {
-    "url": "/library-photos/trap-bar.jpg",
-    "small": "/library-photos/small/trap-bar.jpg",
+    "url": "/library-photos/trap-bar.jpg?v=2",
+    "small": "/library-photos/small/trap-bar.jpg?v=2",
     "author": "RickyBennison",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Trap_bar_with_load.jpg"
@@ -459,8 +459,8 @@
    ],
    "about": "One weight for each hand. Each side has to do its own work, and you can move more freely than with a bar. Log the weight of one dumbbell.",
    "image": {
-    "url": "/library-photos/dumbbells.jpg",
-    "small": "/library-photos/small/dumbbells.jpg",
+    "url": "/library-photos/dumbbells.jpg?v=2",
+    "small": "/library-photos/small/dumbbells.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/6025334/photo-image-public-domain-free-sport"
@@ -490,8 +490,8 @@
    ],
    "about": "An iron ball with a handle. The weight hangs below your hand, which makes swings, cleans and carries feel right.",
    "image": {
-    "url": "/library-photos/kettlebells.jpg",
-    "small": "/library-photos/small/kettlebells.jpg",
+    "url": "/library-photos/kettlebells.jpg?v=2",
+    "small": "/library-photos/small/kettlebells.jpg?v=2",
     "author": "WilsonB",
     "license": "CC BY-SA 2.0",
     "source": "https://www.flickr.com/photos/27504933@N00/2848737069"
@@ -511,8 +511,8 @@
    ],
    "about": "The discs you put on a bar. You can also hold one on its own for raises, twists and carries.",
    "image": {
-    "url": "/library-photos/plates.jpg",
-    "small": "/library-photos/small/plates.jpg",
+    "url": "/library-photos/plates.jpg?v=2",
+    "small": "/library-photos/small/plates.jpg?v=2",
     "author": "Brett Jordan",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/55497864@N00/50546186193"
@@ -565,8 +565,8 @@
    ],
    "about": "A weight stack on a cable and pulley. It pulls the whole way through the movement, and you can set it at any height and change the handle.",
    "image": {
-    "url": "/library-photos/cable-machine.jpg",
-    "small": "/library-photos/small/cable-machine.jpg",
+    "url": "/library-photos/cable-machine.jpg?v=2",
+    "small": "/library-photos/small/cable-machine.jpg?v=2",
     "author": "nenadstojkovicart",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/202846129@N03/54582016585"
@@ -656,8 +656,8 @@
    ],
    "about": "A bar that slides on rails, with hooks to stop it anywhere. Steadier than a free bar. How much the empty bar weighs differs from gym to gym.",
    "image": {
-    "url": "/library-photos/smith-machine.jpg",
-    "small": "/library-photos/small/smith-machine.jpg",
+    "url": "/library-photos/smith-machine.jpg?v=2",
+    "small": "/library-photos/small/smith-machine.jpg?v=2",
     "author": "ORTUS FITNESS",
     "license": "Public domain",
     "source": "https://www.flickr.com/photos/58504556@N07/38998426212"
@@ -710,8 +710,8 @@
    ],
    "about": "Guides the movement for you. Set the seat so the machine’s joint lines up with yours. Good for learning, and for working hard safely when you are alone.",
    "image": {
-    "url": "/library-photos/weight-machines.jpg",
-    "small": "/library-photos/small/weight-machines.jpg",
+    "url": "/library-photos/weight-machines.jpg?v=2",
+    "small": "/library-photos/small/weight-machines.jpg?v=2",
     "author": "Neeta Lind",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/71132408@N00/2517026291"
@@ -723,8 +723,8 @@
    "weights": [],
    "about": "Treadmill, bike, rower, stepper or elliptical. Warm up for five minutes, then choose a pace you can keep.",
    "image": {
-    "url": "/library-photos/treadmills.jpg",
-    "small": "/library-photos/small/treadmills.jpg",
+    "url": "/library-photos/treadmills.jpg?v=2",
+    "small": "/library-photos/small/treadmills.jpg?v=2",
     "author": "Shixart1985",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Woman_in_the_gym_listening_to_the_music_and_running_on_treadmill.jpg"
@@ -762,8 +762,8 @@
    ],
    "about": "Nothing but you and some floor. Make it harder with more repetitions, a slower way down, or one arm or leg. Log added weight if you wear a belt or vest.",
    "image": {
-    "url": "/library-photos/push-up.jpg",
-    "small": "/library-photos/small/push-up.jpg",
+    "url": "/library-photos/push-up.jpg?v=2",
+    "small": "/library-photos/small/push-up.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
@@ -801,8 +801,8 @@
    ],
    "about": "A bar to hang from. If a full pull-up is too hard, use a band or go down slowly. Log 0 kg, or the weight you add.",
    "image": {
-    "url": "/library-photos/pull-up-bar.jpg",
-    "small": "/library-photos/small/pull-up-bar.jpg",
+    "url": "/library-photos/pull-up-bar.jpg?v=2",
+    "small": "/library-photos/small/pull-up-bar.jpg?v=2",
     "author": "Santeri Viinamäki",
     "license": "CC BY 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Pull-up_bar.JPG"
@@ -840,8 +840,8 @@
    ],
    "about": "Two parallel bars. Lean forward for more chest, stay upright for more triceps. Log 0 kg, or the weight you add.",
    "image": {
-    "url": "/library-photos/dip-bars.jpg",
-    "small": "/library-photos/small/dip-bars.jpg",
+    "url": "/library-photos/dip-bars.jpg?v=2",
+    "small": "/library-photos/small/dip-bars.jpg?v=2",
     "author": "Indrid__Cold",
     "license": "CC BY-SA 2.0",
     "source": "https://www.flickr.com/photos/29442760@N00/29109822516"
@@ -863,8 +863,8 @@
    ],
    "about": "Long or looped elastic bands. The further you stretch, the harder it gets. The kilograms are only a guide, because they depend on the stretch.",
    "image": {
-    "url": "/library-photos/resistance-bands.jpg",
-    "small": "/library-photos/small/resistance-bands.jpg",
+    "url": "/library-photos/resistance-bands.jpg?v=2",
+    "small": "/library-photos/small/resistance-bands.jpg?v=2",
     "author": "Shixart1985",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Woman_exercising_with_resistance_band_in_a_gym_setting.jpg"
@@ -889,8 +889,8 @@
    ],
    "about": "A heavy ball to throw, slam or hold. Choose one you can throw fast, not the heaviest one.",
    "image": {
-    "url": "/library-photos/medicine-ball.jpg",
-    "small": "/library-photos/small/medicine-ball.jpg",
+    "url": "/library-photos/medicine-ball.jpg?v=2",
+    "small": "/library-photos/small/medicine-ball.jpg?v=2",
     "author": "igb",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/20721230@N00/8012504430"
@@ -909,8 +909,8 @@
    ],
    "about": "A big air-filled ball. It wobbles, so your trunk has to keep you steady.",
    "image": {
-    "url": "/library-photos/ball-crunch.jpg",
-    "small": "/library-photos/small/ball-crunch.jpg",
+    "url": "/library-photos/ball-crunch.jpg?v=2",
+    "small": "/library-photos/small/ball-crunch.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834218836"
@@ -922,8 +922,8 @@
    "weights": [],
    "about": "A firm roll to slowly lie and roll on, before or after training. Uncomfortable is fine, sharp pain is not.",
    "image": {
-    "url": "/library-photos/foam-roller.jpg",
-    "small": "/library-photos/small/foam-roller.jpg",
+    "url": "/library-photos/foam-roller.jpg?v=2",
+    "small": "/library-photos/small/foam-roller.jpg?v=2",
     "author": "Aleksander Durkiewicz",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Wa%C5%82ek_do_masa%C5%BCu.jpg"
@@ -935,8 +935,8 @@
    "weights": [],
    "about": "A thick rope to climb, pull or whip. It trains your grip and gets your heart going fast.",
    "image": {
-    "url": "/library-photos/battle-ropes.jpg",
-    "small": "/library-photos/small/battle-ropes.jpg",
+    "url": "/library-photos/battle-ropes.jpg?v=2",
+    "small": "/library-photos/small/battle-ropes.jpg?v=2",
     "author": "National Museum of the U.S. Navy",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:170331-N-ZY039-015_(33869515046).jpg"
@@ -948,8 +948,8 @@
    "weights": [],
    "about": "Cheap, light and very effective. Turn it from the wrists and jump only as high as you need.",
    "image": {
-    "url": "/library-photos/jump-rope.jpg",
-    "small": "/library-photos/small/jump-rope.jpg",
+    "url": "/library-photos/jump-rope.jpg?v=2",
+    "small": "/library-photos/small/jump-rope.jpg?v=2",
     "author": "Jonathan Rolande",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/110671496@N06/17122891210"
@@ -969,8 +969,8 @@
    ],
    "about": "A steady box to jump or step on. Start low, and step down instead of jumping down.",
    "image": {
-    "url": "/library-photos/plyo-box.jpg",
-    "small": "/library-photos/small/plyo-box.jpg",
+    "url": "/library-photos/plyo-box.jpg?v=2",
+    "small": "/library-photos/small/plyo-box.jpg?v=2",
     "author": "AngryJulieMonday",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/33731571@N07/16266642707"
@@ -984,8 +984,8 @@
    ],
    "about": "Two straps with handles on one point. The more you lean, the harder it gets.",
    "image": {
-    "url": "/library-photos/suspension-row.jpg",
-    "small": "/library-photos/small/suspension-row.jpg",
+    "url": "/library-photos/suspension-row.jpg?v=2",
+    "small": "/library-photos/small/suspension-row.jpg?v=2",
     "author": "campdarby",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/38340541@N06/5725379879"
@@ -1028,8 +1028,8 @@
    ],
    "about": "A frame you load with plates and push or pull. Hard work with very little soreness the next day.",
    "image": {
-    "url": "/library-photos/sled-push.jpg",
-    "small": "/library-photos/small/sled-push.jpg",
+    "url": "/library-photos/sled-push.jpg?v=2",
+    "small": "/library-photos/small/sled-push.jpg?v=2",
     "author": "U.S. Army USArmyEURAF by Pfc. Raekwon Jenkins",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:US_Army_Europe_soldier_takes_top_IMCOM_Male-Soldier_Athlete_of_the_Year_honors_(6204039).jpg"
@@ -1072,8 +1072,8 @@
    ],
    "about": "Tyres, logs, stones, kegs and yokes. Awkward on purpose. Learn the technique light.",
    "image": {
-    "url": "/library-photos/atlas-stone.jpg",
-    "small": "/library-photos/small/atlas-stone.jpg",
+    "url": "/library-photos/atlas-stone.jpg?v=2",
+    "small": "/library-photos/small/atlas-stone.jpg?v=2",
     "author": "Presidio of Monterey: DLIFLC & USAG",
     "license": "Public domain",
     "source": "https://www.flickr.com/photos/38345529@N05/44885591502"
@@ -1113,8 +1113,8 @@
    ],
    "move": "crunch",
    "image": {
-    "url": "/library-photos/sit-up.jpg",
-    "small": "/library-photos/small/sit-up.jpg",
+    "url": "/library-photos/sit-up.jpg?v=2",
+    "small": "/library-photos/small/sit-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441889272"
@@ -1322,8 +1322,8 @@
    ],
    "move": "bicycle-crunch",
    "image": {
-    "url": "/library-photos/bicycle-crunch.jpg",
-    "small": "/library-photos/small/bicycle-crunch.jpg",
+    "url": "/library-photos/bicycle-crunch.jpg?v=2",
+    "small": "/library-photos/small/bicycle-crunch.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441893477"
@@ -1378,8 +1378,8 @@
    ],
    "move": "hammer-curl",
    "image": {
-    "url": "/library-photos/cross-body-hammer-curl.jpg",
-    "small": "/library-photos/small/cross-body-hammer-curl.jpg",
+    "url": "/library-photos/cross-body-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/cross-body-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257973820"
@@ -1437,8 +1437,8 @@
    ],
    "move": "incline-curl",
    "image": {
-    "url": "/library-photos/incline-hammer-curl.jpg",
-    "small": "/library-photos/small/incline-hammer-curl.jpg",
+    "url": "/library-photos/incline-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/incline-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257960460"
@@ -1505,8 +1505,8 @@
     "source": "https://wger.de/en/exercise/1012/view/"
    },
    "image": {
-    "url": "/library-photos/one-arm-curl.jpg",
-    "small": "/library-photos/small/one-arm-curl.jpg",
+    "url": "/library-photos/one-arm-curl.jpg?v=2",
+    "small": "/library-photos/small/one-arm-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834168851"
@@ -1554,8 +1554,8 @@
     "source": "https://wger.de/en/exercise/1192/view/"
    },
    "image": {
-    "url": "/library-photos/one-arm-curl.jpg",
-    "small": "/library-photos/small/one-arm-curl.jpg",
+    "url": "/library-photos/one-arm-curl.jpg?v=2",
+    "small": "/library-photos/small/one-arm-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834168851"
@@ -1636,8 +1636,8 @@
     "source": "https://wger.de/en/exercise/1567/view/"
    },
    "image": {
-    "url": "/library-photos/cross-body-hammer-curl.jpg",
-    "small": "/library-photos/small/cross-body-hammer-curl.jpg",
+    "url": "/library-photos/cross-body-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/cross-body-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257973820"
@@ -2255,8 +2255,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/ball-leg-curl.jpg",
-    "small": "/library-photos/small/ball-leg-curl.jpg",
+    "url": "/library-photos/ball-leg-curl.jpg?v=2",
+    "small": "/library-photos/small/ball-leg-curl.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/43844585842"
@@ -2531,8 +2531,8 @@
     "source": "https://wger.de/en/exercise/73/view/"
    },
    "image": {
-    "url": "/library-photos/bench-press.jpg",
-    "small": "/library-photos/small/bench-press.jpg",
+    "url": "/library-photos/bench-press.jpg?v=2",
+    "small": "/library-photos/small/bench-press.jpg?v=2",
     "author": "U.S. Army",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/11072620/10th-mdsb-command-mentorship"
@@ -2656,8 +2656,8 @@
     "source": "https://wger.de/en/exercise/184/view/"
    },
    "image": {
-    "url": "/library-photos/deadlift.jpg",
-    "small": "/library-photos/small/deadlift.jpg",
+    "url": "/library-photos/deadlift.jpg?v=2",
+    "small": "/library-photos/small/deadlift.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Fit_young_man_doing_deadlift_exercise_in_gym.jpg"
@@ -2695,8 +2695,8 @@
    ],
    "move": "squat",
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -3178,8 +3178,8 @@
     "source": "https://wger.de/en/exercise/615/view/"
    },
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -3369,8 +3369,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/battle-ropes.jpg",
-    "small": "/library-photos/small/battle-ropes.jpg",
+    "url": "/library-photos/battle-ropes.jpg?v=2",
+    "small": "/library-photos/small/battle-ropes.jpg?v=2",
     "author": "National Museum of the U.S. Navy",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:170331-N-ZY039-015_(33869515046).jpg"
@@ -3456,8 +3456,8 @@
    ],
    "move": "bench-dip",
    "image": {
-    "url": "/library-photos/bench-dip.jpg",
-    "small": "/library-photos/small/bench-dip.jpg",
+    "url": "/library-photos/bench-dip.jpg?v=2",
+    "small": "/library-photos/small/bench-dip.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Girl_doing_dips_Exercise.jpg"
@@ -3524,8 +3524,8 @@
    ],
    "move": "bench-press",
    "image": {
-    "url": "/library-photos/bench-press.jpg",
-    "small": "/library-photos/small/bench-press.jpg",
+    "url": "/library-photos/bench-press.jpg?v=2",
+    "small": "/library-photos/small/bench-press.jpg?v=2",
     "author": "U.S. Army",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/11072620/10th-mdsb-command-mentorship"
@@ -3592,8 +3592,8 @@
    ],
    "move": "bench-press",
    "image": {
-    "url": "/library-photos/bench-press.jpg",
-    "small": "/library-photos/small/bench-press.jpg",
+    "url": "/library-photos/bench-press.jpg?v=2",
+    "small": "/library-photos/small/bench-press.jpg?v=2",
     "author": "U.S. Army",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/11072620/10th-mdsb-command-mentorship"
@@ -3892,8 +3892,8 @@
    ],
    "move": "row",
    "image": {
-    "url": "/library-photos/landmine-row.jpg",
-    "small": "/library-photos/small/landmine-row.jpg",
+    "url": "/library-photos/landmine-row.jpg?v=2",
+    "small": "/library-photos/small/landmine-row.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/43839328821"
@@ -4153,8 +4153,8 @@
     "source": "https://wger.de/en/exercise/958/view/"
    },
    "image": {
-    "url": "/library-photos/suspension-curl.jpg",
-    "small": "/library-photos/small/suspension-curl.jpg",
+    "url": "/library-photos/suspension-curl.jpg?v=2",
+    "small": "/library-photos/small/suspension-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833866613"
@@ -4209,8 +4209,8 @@
    ],
    "move": "bike",
    "image": {
-    "url": "/library-photos/spinning-bikes.jpg",
-    "small": "/library-photos/small/spinning-bikes.jpg",
+    "url": "/library-photos/spinning-bikes.jpg?v=2",
+    "small": "/library-photos/small/spinning-bikes.jpg?v=2",
     "author": "Prince Roy",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/17352537@N00/7889290890"
@@ -4249,8 +4249,8 @@
     "source": "https://wger.de/en/exercise/1572/view/"
    },
    "image": {
-    "url": "/library-photos/bird-dog.jpg",
-    "small": "/library-photos/small/bird-dog.jpg",
+    "url": "/library-photos/bird-dog.jpg?v=2",
+    "small": "/library-photos/small/bird-dog.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833762938"
@@ -4858,8 +4858,8 @@
    ],
    "move": "pec-deck",
    "image": {
-    "url": "/library-photos/pec-fly-machine.jpg",
-    "small": "/library-photos/small/pec-fly-machine.jpg",
+    "url": "/library-photos/pec-fly-machine.jpg?v=2",
+    "small": "/library-photos/small/pec-fly-machine.jpg?v=2",
     "author": "Sam's Fitness - Gym Equipment",
     "license": "CC BY 3.0",
     "source": "https://commons.wikimedia.org/w/index.php?curid=158071855"
@@ -5101,8 +5101,8 @@
     "source": "https://wger.de/en/exercise/1690/view/"
    },
    "image": {
-    "url": "/library-photos/cable-fly.jpg",
-    "small": "/library-photos/small/cable-fly.jpg",
+    "url": "/library-photos/cable-fly.jpg?v=2",
+    "small": "/library-photos/small/cable-fly.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42084333650"
@@ -5199,8 +5199,8 @@
    ],
    "move": "hammer-curl",
    "image": {
-    "url": "/library-photos/cable-hammer-curl.jpg",
-    "small": "/library-photos/small/cable-hammer-curl.jpg",
+    "url": "/library-photos/cable-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/cable-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/43893700911"
@@ -5980,8 +5980,8 @@
     "source": "https://wger.de/en/exercise/1854/view/"
    },
    "image": {
-    "url": "/library-photos/foam-roll-calves.jpg",
-    "small": "/library-photos/small/foam-roll-calves.jpg",
+    "url": "/library-photos/foam-roll-calves.jpg?v=2",
+    "small": "/library-photos/small/foam-roll-calves.jpg?v=2",
     "author": "Tyler Read",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Foam_rolling_calves.jpg"
@@ -6008,8 +6008,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/foam-roll-calves.jpg",
-    "small": "/library-photos/small/foam-roll-calves.jpg",
+    "url": "/library-photos/foam-roll-calves.jpg?v=2",
+    "small": "/library-photos/small/foam-roll-calves.jpg?v=2",
     "author": "Tyler Read",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Foam_rolling_calves.jpg"
@@ -6515,8 +6515,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/childs-pose.jpg",
-    "small": "/library-photos/small/childs-pose.jpg",
+    "url": "/library-photos/childs-pose.jpg?v=2",
+    "small": "/library-photos/small/childs-pose.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441730136"
@@ -6695,8 +6695,8 @@
    ],
    "move": "clean",
    "image": {
-    "url": "/library-photos/clean.jpg",
-    "small": "/library-photos/small/clean.jpg",
+    "url": "/library-photos/clean.jpg?v=2",
+    "small": "/library-photos/small/clean.jpg?v=2",
     "author": "Robert Douglass",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Clean_and_jerk-263650347.jpg"
@@ -6737,8 +6737,8 @@
    ],
    "move": "clean-press",
    "image": {
-    "url": "/library-photos/clean.jpg",
-    "small": "/library-photos/small/clean.jpg",
+    "url": "/library-photos/clean.jpg?v=2",
+    "small": "/library-photos/small/clean.jpg?v=2",
     "author": "Robert Douglass",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Clean_and_jerk-263650347.jpg"
@@ -6811,8 +6811,8 @@
    ],
    "move": "deadlift",
    "image": {
-    "url": "/library-photos/deadlift.jpg",
-    "small": "/library-photos/small/deadlift.jpg",
+    "url": "/library-photos/deadlift.jpg?v=2",
+    "small": "/library-photos/small/deadlift.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Fit_young_man_doing_deadlift_exercise_in_gym.jpg"
@@ -6847,8 +6847,8 @@
    ],
    "move": "clean",
    "image": {
-    "url": "/library-photos/clean.jpg",
-    "small": "/library-photos/small/clean.jpg",
+    "url": "/library-photos/clean.jpg?v=2",
+    "small": "/library-photos/small/clean.jpg?v=2",
     "author": "Robert Douglass",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Clean_and_jerk-263650347.jpg"
@@ -7103,8 +7103,8 @@
    ],
    "move": "pulldown",
    "image": {
-    "url": "/library-photos/lat-pulldown.jpg",
-    "small": "/library-photos/small/lat-pulldown.jpg",
+    "url": "/library-photos/lat-pulldown.jpg?v=2",
+    "small": "/library-photos/small/lat-pulldown.jpg?v=2",
     "author": "LookBetterNaked",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/64436065@N05/5998745062"
@@ -7138,8 +7138,8 @@
     "source": "https://wger.de/en/exercise/158/view/"
    },
    "image": {
-    "url": "/library-photos/lat-pulldown.jpg",
-    "small": "/library-photos/small/lat-pulldown.jpg",
+    "url": "/library-photos/lat-pulldown.jpg?v=2",
+    "small": "/library-photos/small/lat-pulldown.jpg?v=2",
     "author": "LookBetterNaked",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/64436065@N05/5998745062"
@@ -7258,8 +7258,8 @@
     "source": "https://wger.de/en/exercise/1127/view/"
    },
    "image": {
-    "url": "/library-photos/lat-pulldown.jpg",
-    "small": "/library-photos/small/lat-pulldown.jpg",
+    "url": "/library-photos/lat-pulldown.jpg?v=2",
+    "small": "/library-photos/small/lat-pulldown.jpg?v=2",
     "author": "LookBetterNaked",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/64436065@N05/5998745062"
@@ -7344,8 +7344,8 @@
    ],
    "move": "concentration-curl",
    "image": {
-    "url": "/library-photos/concentration-curl.jpg",
-    "small": "/library-photos/small/concentration-curl.jpg",
+    "url": "/library-photos/concentration-curl.jpg?v=2",
+    "small": "/library-photos/small/concentration-curl.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/13335780903"
@@ -7376,8 +7376,8 @@
    ],
    "move": "hammer-curl",
    "image": {
-    "url": "/library-photos/cross-body-hammer-curl.jpg",
-    "small": "/library-photos/small/cross-body-hammer-curl.jpg",
+    "url": "/library-photos/cross-body-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/cross-body-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257973820"
@@ -7411,8 +7411,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/band-fly.jpg",
-    "small": "/library-photos/small/band-fly.jpg",
+    "url": "/library-photos/band-fly.jpg?v=2",
+    "small": "/library-photos/small/band-fly.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441619266"
@@ -7901,8 +7901,8 @@
    ],
    "move": "decline-press",
    "image": {
-    "url": "/library-photos/decline-dumbbell-press.jpg",
-    "small": "/library-photos/small/decline-dumbbell-press.jpg",
+    "url": "/library-photos/decline-dumbbell-press.jpg?v=2",
+    "small": "/library-photos/small/decline-dumbbell-press.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51322541161"
@@ -8216,8 +8216,8 @@
     "source": "https://wger.de/en/exercise/194/view/"
    },
    "image": {
-    "url": "/library-photos/dips.jpg",
-    "small": "/library-photos/small/dips.jpg",
+    "url": "/library-photos/dips.jpg?v=2",
+    "small": "/library-photos/small/dips.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51321803102"
@@ -8249,8 +8249,8 @@
    ],
    "move": "dip",
    "image": {
-    "url": "/library-photos/dips.jpg",
-    "small": "/library-photos/small/dips.jpg",
+    "url": "/library-photos/dips.jpg?v=2",
+    "small": "/library-photos/small/dips.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51321803102"
@@ -8282,8 +8282,8 @@
    ],
    "move": "dip",
    "image": {
-    "url": "/library-photos/dips.jpg",
-    "small": "/library-photos/small/dips.jpg",
+    "url": "/library-photos/dips.jpg?v=2",
+    "small": "/library-photos/small/dips.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51321803102"
@@ -8317,8 +8317,8 @@
     "source": "https://wger.de/en/exercise/197/view/"
    },
    "image": {
-    "url": "/library-photos/bench-dip.jpg",
-    "small": "/library-photos/small/bench-dip.jpg",
+    "url": "/library-photos/bench-dip.jpg?v=2",
+    "small": "/library-photos/small/bench-dip.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Girl_doing_dips_Exercise.jpg"
@@ -8642,8 +8642,8 @@
    ],
    "move": "curl",
    "image": {
-    "url": "/library-photos/one-arm-curl.jpg",
-    "small": "/library-photos/small/one-arm-curl.jpg",
+    "url": "/library-photos/one-arm-curl.jpg?v=2",
+    "small": "/library-photos/small/one-arm-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834168851"
@@ -8684,8 +8684,8 @@
     "source": "https://wger.de/en/exercise/75/view/"
    },
    "image": {
-    "url": "/library-photos/dumbbell-bench-press.jpg",
-    "small": "/library-photos/small/dumbbell-bench-press.jpg",
+    "url": "/library-photos/dumbbell-bench-press.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-bench-press.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51321802907"
@@ -8719,8 +8719,8 @@
    ],
    "move": "bench-press",
    "image": {
-    "url": "/library-photos/dumbbell-bench-press.jpg",
-    "small": "/library-photos/small/dumbbell-bench-press.jpg",
+    "url": "/library-photos/dumbbell-bench-press.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-bench-press.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51321802907"
@@ -8786,8 +8786,8 @@
     "source": "https://wger.de/en/exercise/92/view/"
    },
    "image": {
-    "url": "/library-photos/dumbbell-curl.jpg",
-    "small": "/library-photos/small/dumbbell-curl.jpg",
+    "url": "/library-photos/dumbbell-curl.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833746008"
@@ -8821,8 +8821,8 @@
     "source": "https://wger.de/en/exercise/1226/view/"
    },
    "image": {
-    "url": "/library-photos/dumbbell-curl.jpg",
-    "small": "/library-photos/small/dumbbell-curl.jpg",
+    "url": "/library-photos/dumbbell-curl.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833746008"
@@ -9014,8 +9014,8 @@
     "source": "https://wger.de/en/exercise/203/view/"
    },
    "image": {
-    "url": "/library-photos/goblet-squat.jpg",
-    "small": "/library-photos/small/goblet-squat.jpg",
+    "url": "/library-photos/goblet-squat.jpg?v=2",
+    "small": "/library-photos/small/goblet-squat.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317679472"
@@ -9144,8 +9144,8 @@
    ],
    "move": "incline-row",
    "image": {
-    "url": "/library-photos/incline-row.jpg",
-    "small": "/library-photos/small/incline-row.jpg",
+    "url": "/library-photos/incline-row.jpg?v=2",
+    "small": "/library-photos/small/incline-row.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/43892563521"
@@ -9212,8 +9212,8 @@
     "source": "https://wger.de/en/exercise/205/view/"
    },
    "image": {
-    "url": "/library-photos/dumbbell-lunge.jpg",
-    "small": "/library-photos/small/dumbbell-lunge.jpg",
+    "url": "/library-photos/dumbbell-lunge.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-lunge.jpg?v=2",
     "author": "Tyler Read",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Dumbbell_lunges.jpg"
@@ -9255,8 +9255,8 @@
     "source": "https://wger.de/en/exercise/206/view/"
    },
    "image": {
-    "url": "/library-photos/dumbbell-lunge.jpg",
-    "small": "/library-photos/small/dumbbell-lunge.jpg",
+    "url": "/library-photos/dumbbell-lunge.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-lunge.jpg?v=2",
     "author": "Tyler Read",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Dumbbell_lunges.jpg"
@@ -9563,8 +9563,8 @@
    ],
    "move": "lunge",
    "image": {
-    "url": "/library-photos/dumbbell-lunge.jpg",
-    "small": "/library-photos/small/dumbbell-lunge.jpg",
+    "url": "/library-photos/dumbbell-lunge.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-lunge.jpg?v=2",
     "author": "Tyler Read",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Dumbbell_lunges.jpg"
@@ -9712,8 +9712,8 @@
     "source": "https://wger.de/en/exercise/567/view/"
    },
    "image": {
-    "url": "/library-photos/dumbbell-shoulder-press.jpg",
-    "small": "/library-photos/small/dumbbell-shoulder-press.jpg",
+    "url": "/library-photos/dumbbell-shoulder-press.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-shoulder-press.jpg?v=2",
     "author": "Tyler Read",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Girl_doing_dumbbell_shoulder_press_02.jpg"
@@ -10012,8 +10012,8 @@
    ],
    "move": "overhead-extension",
    "image": {
-    "url": "/library-photos/dumbbell-triceps-extension.jpg",
-    "small": "/library-photos/small/dumbbell-triceps-extension.jpg",
+    "url": "/library-photos/dumbbell-triceps-extension.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-triceps-extension.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834282762"
@@ -10046,8 +10046,8 @@
     "source": "https://wger.de/en/exercise/1225/view/"
    },
    "image": {
-    "url": "/library-photos/dumbbell-curl.jpg",
-    "small": "/library-photos/small/dumbbell-curl.jpg",
+    "url": "/library-photos/dumbbell-curl.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833746008"
@@ -10249,8 +10249,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/elliptical.jpg",
-    "small": "/library-photos/small/elliptical.jpg",
+    "url": "/library-photos/elliptical.jpg?v=2",
+    "small": "/library-photos/small/elliptical.jpg?v=2",
     "author": "Jill Clardy",
     "license": "CC BY-SA 2.0",
     "source": "https://www.flickr.com/photos/22829128@N08/2375667768"
@@ -10280,8 +10280,8 @@
    ],
    "move": "ball-crunch",
    "image": {
-    "url": "/library-photos/ball-crunch.jpg",
-    "small": "/library-photos/small/ball-crunch.jpg",
+    "url": "/library-photos/ball-crunch.jpg?v=2",
+    "small": "/library-photos/small/ball-crunch.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834218836"
@@ -10725,8 +10725,8 @@
     "source": "https://wger.de/en/exercise/1217/view/"
    },
    "image": {
-    "url": "/library-photos/push-up.jpg",
-    "small": "/library-photos/small/push-up.jpg",
+    "url": "/library-photos/push-up.jpg?v=2",
+    "small": "/library-photos/small/push-up.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
@@ -10850,8 +10850,8 @@
     "source": "https://wger.de/en/exercise/1694/view/"
    },
    "image": {
-    "url": "/library-photos/chest-press-machine.jpg",
-    "small": "/library-photos/small/chest-press-machine.jpg",
+    "url": "/library-photos/chest-press-machine.jpg?v=2",
+    "small": "/library-photos/small/chest-press-machine.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833754218"
@@ -10884,8 +10884,8 @@
    ],
    "move": "incline-curl",
    "image": {
-    "url": "/library-photos/incline-hammer-curl.jpg",
-    "small": "/library-photos/small/incline-hammer-curl.jpg",
+    "url": "/library-photos/incline-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/incline-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257960460"
@@ -11293,8 +11293,8 @@
    ],
    "move": "crunch",
    "image": {
-    "url": "/library-photos/sit-up.jpg",
-    "small": "/library-photos/small/sit-up.jpg",
+    "url": "/library-photos/sit-up.jpg?v=2",
+    "small": "/library-photos/small/sit-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441889272"
@@ -11398,8 +11398,8 @@
    ],
    "move": "box-jump",
    "image": {
-    "url": "/library-photos/box-jump.jpg",
-    "small": "/library-photos/small/box-jump.jpg",
+    "url": "/library-photos/box-jump.jpg?v=2",
+    "small": "/library-photos/small/box-jump.jpg?v=2",
     "author": "@Phase2",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/34094027@N03/8571767273"
@@ -11494,8 +11494,8 @@
     "source": "https://wger.de/en/exercise/256/view/"
    },
    "image": {
-    "url": "/library-photos/front-raise.jpg",
-    "small": "/library-photos/small/front-raise.jpg",
+    "url": "/library-photos/front-raise.jpg?v=2",
+    "small": "/library-photos/small/front-raise.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317544706"
@@ -11630,8 +11630,8 @@
    ],
    "move": "front-squat",
    "image": {
-    "url": "/library-photos/barbell-thruster.jpg",
-    "small": "/library-photos/small/barbell-thruster.jpg",
+    "url": "/library-photos/barbell-thruster.jpg?v=2",
+    "small": "/library-photos/small/barbell-thruster.jpg?v=2",
     "author": "adrian valenzuela",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/86867910@N00/8707578337"
@@ -11685,8 +11685,8 @@
    ],
    "move": "front-raise",
    "image": {
-    "url": "/library-photos/double-front-raise.jpg",
-    "small": "/library-photos/small/double-front-raise.jpg",
+    "url": "/library-photos/double-front-raise.jpg?v=2",
+    "small": "/library-photos/small/double-front-raise.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317476921"
@@ -11719,8 +11719,8 @@
    ],
    "move": "pulldown",
    "image": {
-    "url": "/library-photos/lat-pulldown.jpg",
-    "small": "/library-photos/small/lat-pulldown.jpg",
+    "url": "/library-photos/lat-pulldown.jpg?v=2",
+    "small": "/library-photos/small/lat-pulldown.jpg?v=2",
     "author": "LookBetterNaked",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/64436065@N05/5998745062"
@@ -11860,8 +11860,8 @@
    ],
    "move": "goblet-squat",
    "image": {
-    "url": "/library-photos/goblet-squat.jpg",
-    "small": "/library-photos/small/goblet-squat.jpg",
+    "url": "/library-photos/goblet-squat.jpg?v=2",
+    "small": "/library-photos/small/goblet-squat.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317679472"
@@ -11895,8 +11895,8 @@
    ],
    "move": "good-morning",
    "image": {
-    "url": "/library-photos/good-morning.jpg",
-    "small": "/library-photos/small/good-morning.jpg",
+    "url": "/library-photos/good-morning.jpg?v=2",
+    "small": "/library-photos/small/good-morning.jpg?v=2",
     "author": "Wikimedia Commons user (see the page)",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/w/index.php?curid=1351376"
@@ -11929,8 +11929,8 @@
    ],
    "move": "good-morning",
    "image": {
-    "url": "/library-photos/good-morning.jpg",
-    "small": "/library-photos/small/good-morning.jpg",
+    "url": "/library-photos/good-morning.jpg?v=2",
+    "small": "/library-photos/small/good-morning.jpg?v=2",
     "author": "Wikimedia Commons user (see the page)",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/w/index.php?curid=1351376"
@@ -12073,8 +12073,8 @@
     "source": "https://wger.de/en/exercise/272/view/"
    },
    "image": {
-    "url": "/library-photos/cross-body-hammer-curl.jpg",
-    "small": "/library-photos/small/cross-body-hammer-curl.jpg",
+    "url": "/library-photos/cross-body-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/cross-body-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257973820"
@@ -12228,8 +12228,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/lying-hamstring-stretch.jpg",
-    "small": "/library-photos/small/lying-hamstring-stretch.jpg",
+    "url": "/library-photos/lying-hamstring-stretch.jpg?v=2",
+    "small": "/library-photos/small/lying-hamstring-stretch.jpg?v=2",
     "author": "bwanderd",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/86598533@N04/8252235403"
@@ -12460,8 +12460,8 @@
    ],
    "move": "hanging-leg-raise",
    "image": {
-    "url": "/library-photos/hanging-leg-raise.jpg",
-    "small": "/library-photos/small/hanging-leg-raise.jpg",
+    "url": "/library-photos/hanging-leg-raise.jpg?v=2",
+    "small": "/library-photos/small/hanging-leg-raise.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY-SA 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/54040794582"
@@ -12491,8 +12491,8 @@
    ],
    "move": "hanging-leg-raise",
    "image": {
-    "url": "/library-photos/hanging-leg-raise.jpg",
-    "small": "/library-photos/small/hanging-leg-raise.jpg",
+    "url": "/library-photos/hanging-leg-raise.jpg?v=2",
+    "small": "/library-photos/small/hanging-leg-raise.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY-SA 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/54040794582"
@@ -12712,8 +12712,8 @@
    ],
    "move": "leg-swing",
    "image": {
-    "url": "/library-photos/band-glute-kickback.jpg",
-    "small": "/library-photos/small/band-glute-kickback.jpg",
+    "url": "/library-photos/band-glute-kickback.jpg?v=2",
+    "small": "/library-photos/small/band-glute-kickback.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/43844586272"
@@ -12874,8 +12874,8 @@
     "source": "https://wger.de/en/exercise/301/view/"
    },
    "image": {
-    "url": "/library-photos/hyperextension-bench.jpg",
-    "small": "/library-photos/small/hyperextension-bench.jpg",
+    "url": "/library-photos/hyperextension-bench.jpg?v=2",
+    "small": "/library-photos/small/hyperextension-bench.jpg?v=2",
     "author": "Teemeah",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Hyper_bench.jpg"
@@ -12911,8 +12911,8 @@
    ],
    "move": "back-extension",
    "image": {
-    "url": "/library-photos/hyperextension-bench.jpg",
-    "small": "/library-photos/small/hyperextension-bench.jpg",
+    "url": "/library-photos/hyperextension-bench.jpg?v=2",
+    "small": "/library-photos/small/hyperextension-bench.jpg?v=2",
     "author": "Teemeah",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Hyper_bench.jpg"
@@ -13142,8 +13142,8 @@
     "source": "https://wger.de/en/exercise/1660/view/"
    },
    "image": {
-    "url": "/library-photos/cable-fly.jpg",
-    "small": "/library-photos/small/cable-fly.jpg",
+    "url": "/library-photos/cable-fly.jpg?v=2",
+    "small": "/library-photos/small/cable-fly.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42084333650"
@@ -13178,8 +13178,8 @@
    ],
    "move": "incline-fly",
    "image": {
-    "url": "/library-photos/cable-fly.jpg",
-    "small": "/library-photos/small/cable-fly.jpg",
+    "url": "/library-photos/cable-fly.jpg?v=2",
+    "small": "/library-photos/small/cable-fly.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42084333650"
@@ -13216,8 +13216,8 @@
     "source": "https://wger.de/en/exercise/1283/view/"
    },
    "image": {
-    "url": "/library-photos/incline-row.jpg",
-    "small": "/library-photos/small/incline-row.jpg",
+    "url": "/library-photos/incline-row.jpg?v=2",
+    "small": "/library-photos/small/incline-row.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/43892563521"
@@ -13307,8 +13307,8 @@
    ],
    "move": "incline-curl",
    "image": {
-    "url": "/library-photos/incline-hammer-curl.jpg",
-    "small": "/library-photos/small/incline-hammer-curl.jpg",
+    "url": "/library-photos/incline-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/incline-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257960460"
@@ -13433,8 +13433,8 @@
    ],
    "move": "incline-curl",
    "image": {
-    "url": "/library-photos/incline-hammer-curl.jpg",
-    "small": "/library-photos/small/incline-hammer-curl.jpg",
+    "url": "/library-photos/incline-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/incline-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257960460"
@@ -13466,8 +13466,8 @@
    ],
    "move": "incline-curl",
    "image": {
-    "url": "/library-photos/incline-hammer-curl.jpg",
-    "small": "/library-photos/small/incline-hammer-curl.jpg",
+    "url": "/library-photos/incline-hammer-curl.jpg?v=2",
+    "small": "/library-photos/small/incline-hammer-curl.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42257960460"
@@ -13500,8 +13500,8 @@
    ],
    "move": "incline-push-up",
    "image": {
-    "url": "/library-photos/incline-push-up.jpg",
-    "small": "/library-photos/small/incline-push-up.jpg",
+    "url": "/library-photos/incline-push-up.jpg?v=2",
+    "small": "/library-photos/small/incline-push-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317616552"
@@ -13534,8 +13534,8 @@
    ],
    "move": "incline-push-up",
    "image": {
-    "url": "/library-photos/incline-push-up.jpg",
-    "small": "/library-photos/small/incline-push-up.jpg",
+    "url": "/library-photos/incline-push-up.jpg?v=2",
+    "small": "/library-photos/small/incline-push-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317616552"
@@ -13595,8 +13595,8 @@
    ],
    "move": "incline-push-up",
    "image": {
-    "url": "/library-photos/incline-push-up.jpg",
-    "small": "/library-photos/small/incline-push-up.jpg",
+    "url": "/library-photos/incline-push-up.jpg?v=2",
+    "small": "/library-photos/small/incline-push-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317616552"
@@ -13658,8 +13658,8 @@
    ],
    "move": "incline-push-up",
    "image": {
-    "url": "/library-photos/incline-push-up.jpg",
-    "small": "/library-photos/small/incline-push-up.jpg",
+    "url": "/library-photos/incline-push-up.jpg?v=2",
+    "small": "/library-photos/small/incline-push-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317616552"
@@ -13694,8 +13694,8 @@
     "source": "https://wger.de/en/exercise/2678/view/"
    },
    "image": {
-    "url": "/library-photos/suspension-row.jpg",
-    "small": "/library-photos/small/suspension-row.jpg",
+    "url": "/library-photos/suspension-row.jpg?v=2",
+    "small": "/library-photos/small/suspension-row.jpg?v=2",
     "author": "campdarby",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/38340541@N06/5725379879"
@@ -13795,8 +13795,8 @@
    ],
    "move": "inverted-row",
    "image": {
-    "url": "/library-photos/inverted-row.jpg",
-    "small": "/library-photos/small/inverted-row.jpg",
+    "url": "/library-photos/inverted-row.jpg?v=2",
+    "small": "/library-photos/small/inverted-row.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/28956534147"
@@ -14157,8 +14157,8 @@
    ],
    "move": "treadmill",
    "image": {
-    "url": "/library-photos/treadmill.jpg",
-    "small": "/library-photos/small/treadmill.jpg",
+    "url": "/library-photos/treadmill.jpg?v=2",
+    "small": "/library-photos/small/treadmill.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Fit_young_man_caucasian_running_on_machine_treadmill_workout_in_gym.jpg"
@@ -14247,8 +14247,8 @@
    ],
    "move": "overhead-press",
    "image": {
-    "url": "/library-photos/kettlebell-press.jpg",
-    "small": "/library-photos/small/kettlebell-press.jpg",
+    "url": "/library-photos/kettlebell-press.jpg?v=2",
+    "small": "/library-photos/small/kettlebell-press.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317673842"
@@ -14659,8 +14659,8 @@
     "source": "https://wger.de/en/exercise/960/view/"
    },
    "image": {
-    "url": "/library-photos/kettlebell-swing.jpg",
-    "small": "/library-photos/small/kettlebell-swing.jpg",
+    "url": "/library-photos/kettlebell-swing.jpg?v=2",
+    "small": "/library-photos/small/kettlebell-swing.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/26559872005"
@@ -14831,8 +14831,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/muscle-up.jpg",
-    "small": "/library-photos/small/muscle-up.jpg",
+    "url": "/library-photos/muscle-up.jpg?v=2",
+    "small": "/library-photos/small/muscle-up.jpg?v=2",
     "author": "WODshop",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/137044439@N08/22212109302"
@@ -15434,8 +15434,8 @@
    ],
    "move": "lateral-raise",
    "image": {
-    "url": "/library-photos/band-lateral-raise.jpg",
-    "small": "/library-photos/small/band-lateral-raise.jpg",
+    "url": "/library-photos/band-lateral-raise.jpg?v=2",
+    "small": "/library-photos/small/band-lateral-raise.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441614451"
@@ -15648,8 +15648,8 @@
     "source": "https://wger.de/en/exercise/371/view/"
    },
    "image": {
-    "url": "/library-photos/leg-press.jpg",
-    "small": "/library-photos/small/leg-press.jpg",
+    "url": "/library-photos/leg-press.jpg?v=2",
+    "small": "/library-photos/small/leg-press.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Girl_playing_weights_with_legs_on_the_exercise_machine.jpg"
@@ -15687,8 +15687,8 @@
     "source": "https://wger.de/en/exercise/373/view/"
    },
    "image": {
-    "url": "/library-photos/leg-press.jpg",
-    "small": "/library-photos/small/leg-press.jpg",
+    "url": "/library-photos/leg-press.jpg?v=2",
+    "small": "/library-photos/small/leg-press.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Girl_playing_weights_with_legs_on_the_exercise_machine.jpg"
@@ -15731,8 +15731,8 @@
     "source": "https://wger.de/en/exercise/374/view/"
    },
    "image": {
-    "url": "/library-photos/leg-press.jpg",
-    "small": "/library-photos/small/leg-press.jpg",
+    "url": "/library-photos/leg-press.jpg?v=2",
+    "small": "/library-photos/small/leg-press.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Girl_playing_weights_with_legs_on_the_exercise_machine.jpg"
@@ -15838,8 +15838,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/lying-hamstring-stretch.jpg",
-    "small": "/library-photos/small/lying-hamstring-stretch.jpg",
+    "url": "/library-photos/lying-hamstring-stretch.jpg?v=2",
+    "small": "/library-photos/small/lying-hamstring-stretch.jpg?v=2",
     "author": "bwanderd",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/86598533@N04/8252235403"
@@ -15871,8 +15871,8 @@
    ],
    "move": "chest-press",
    "image": {
-    "url": "/library-photos/chest-press-machine.jpg",
-    "small": "/library-photos/small/chest-press-machine.jpg",
+    "url": "/library-photos/chest-press-machine.jpg?v=2",
+    "small": "/library-photos/small/chest-press-machine.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833754218"
@@ -16900,8 +16900,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/lying-hamstring-stretch.jpg",
-    "small": "/library-photos/small/lying-hamstring-stretch.jpg",
+    "url": "/library-photos/lying-hamstring-stretch.jpg?v=2",
+    "small": "/library-photos/small/lying-hamstring-stretch.jpg?v=2",
     "author": "bwanderd",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/86598533@N04/8252235403"
@@ -17838,8 +17838,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/muscle-up.jpg",
-    "small": "/library-photos/small/muscle-up.jpg",
+    "url": "/library-photos/muscle-up.jpg?v=2",
+    "small": "/library-photos/small/muscle-up.jpg?v=2",
     "author": "WODshop",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/137044439@N08/22212109302"
@@ -17903,8 +17903,8 @@
    ],
    "move": "leg-press",
    "image": {
-    "url": "/library-photos/leg-press.jpg",
-    "small": "/library-photos/small/leg-press.jpg",
+    "url": "/library-photos/leg-press.jpg?v=2",
+    "small": "/library-photos/small/leg-press.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Girl_playing_weights_with_legs_on_the_exercise_machine.jpg"
@@ -17942,8 +17942,8 @@
    ],
    "move": "squat",
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -18117,8 +18117,8 @@
     "source": "https://wger.de/en/exercise/1738/view/"
    },
    "image": {
-    "url": "/library-photos/hammer-pull-up.jpg",
-    "small": "/library-photos/small/hammer-pull-up.jpg",
+    "url": "/library-photos/hammer-pull-up.jpg?v=2",
+    "small": "/library-photos/small/hammer-pull-up.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51332246103"
@@ -18200,8 +18200,8 @@
    ],
    "move": "squat",
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -18448,8 +18448,8 @@
    ],
    "move": "pulldown",
    "image": {
-    "url": "/library-photos/straight-arm-pulldown.jpg",
-    "small": "/library-photos/small/straight-arm-pulldown.jpg",
+    "url": "/library-photos/straight-arm-pulldown.jpg?v=2",
+    "small": "/library-photos/small/straight-arm-pulldown.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/42084316540"
@@ -18655,8 +18655,8 @@
     "source": "https://wger.de/en/exercise/81/view/"
    },
    "image": {
-    "url": "/library-photos/one-arm-row.jpg",
-    "small": "/library-photos/small/one-arm-row.jpg",
+    "url": "/library-photos/one-arm-row.jpg?v=2",
+    "small": "/library-photos/small/one-arm-row.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51332035016"
@@ -18870,8 +18870,8 @@
    ],
    "move": "overhead-press",
    "image": {
-    "url": "/library-photos/kettlebell-press.jpg",
-    "small": "/library-photos/small/kettlebell-press.jpg",
+    "url": "/library-photos/kettlebell-press.jpg?v=2",
+    "small": "/library-photos/small/kettlebell-press.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317673842"
@@ -18901,8 +18901,8 @@
    ],
    "move": "overhead-press",
    "image": {
-    "url": "/library-photos/kettlebell-press.jpg",
-    "small": "/library-photos/small/kettlebell-press.jpg",
+    "url": "/library-photos/kettlebell-press.jpg?v=2",
+    "small": "/library-photos/small/kettlebell-press.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317673842"
@@ -18934,8 +18934,8 @@
    ],
    "move": "overhead-press",
    "image": {
-    "url": "/library-photos/kettlebell-press.jpg",
-    "small": "/library-photos/small/kettlebell-press.jpg",
+    "url": "/library-photos/kettlebell-press.jpg?v=2",
+    "small": "/library-photos/small/kettlebell-press.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317673842"
@@ -19749,8 +19749,8 @@
    ],
    "move": "dip",
    "image": {
-    "url": "/library-photos/dips.jpg",
-    "small": "/library-photos/small/dips.jpg",
+    "url": "/library-photos/dips.jpg?v=2",
+    "small": "/library-photos/small/dips.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51321803102"
@@ -19990,8 +19990,8 @@
    ],
    "move": "plank",
    "image": {
-    "url": "/library-photos/plank.jpg",
-    "small": "/library-photos/small/plank.jpg",
+    "url": "/library-photos/plank.jpg?v=2",
+    "small": "/library-photos/small/plank.jpg?v=2",
     "author": "Chief Warrant Officer Donnie Brzuska",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:A_U.S._Coast_Guard_recruit,_assigned_to_Company_Oscar_188,_performs_a_plank_during_incentive_training_at_Coast_Guard_Training_Center_Cape_May_in_Cape_May,_N.J.,_July_31,_2013_130731-G-WA946-943.jpg"
@@ -20026,8 +20026,8 @@
     "source": "https://wger.de/en/exercise/1091/view/"
    },
    "image": {
-    "url": "/library-photos/plank.jpg",
-    "small": "/library-photos/small/plank.jpg",
+    "url": "/library-photos/plank.jpg?v=2",
+    "small": "/library-photos/small/plank.jpg?v=2",
     "author": "Chief Warrant Officer Donnie Brzuska",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:A_U.S._Coast_Guard_recruit,_assigned_to_Company_Oscar_188,_performs_a_plank_during_incentive_training_at_Coast_Guard_Training_Center_Cape_May_in_Cape_May,_N.J.,_July_31,_2013_130731-G-WA946-943.jpg"
@@ -20119,8 +20119,8 @@
     "source": "https://wger.de/en/exercise/2623/view/"
    },
    "image": {
-    "url": "/library-photos/lat-pulldown.jpg",
-    "small": "/library-photos/small/lat-pulldown.jpg",
+    "url": "/library-photos/lat-pulldown.jpg?v=2",
+    "small": "/library-photos/small/lat-pulldown.jpg?v=2",
     "author": "LookBetterNaked",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/64436065@N05/5998745062"
@@ -20309,8 +20309,8 @@
    ],
    "move": "clean",
    "image": {
-    "url": "/library-photos/clean.jpg",
-    "small": "/library-photos/small/clean.jpg",
+    "url": "/library-photos/clean.jpg?v=2",
+    "small": "/library-photos/small/clean.jpg?v=2",
     "author": "Robert Douglass",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Clean_and_jerk-263650347.jpg"
@@ -20342,8 +20342,8 @@
    ],
    "move": "clean",
    "image": {
-    "url": "/library-photos/clean.jpg",
-    "small": "/library-photos/small/clean.jpg",
+    "url": "/library-photos/clean.jpg?v=2",
+    "small": "/library-photos/small/clean.jpg?v=2",
     "author": "Robert Douglass",
     "license": "CC BY-SA 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Clean_and_jerk-263650347.jpg"
@@ -20697,8 +20697,8 @@
     "source": "https://wger.de/en/exercise/475/view/"
    },
    "image": {
-    "url": "/library-photos/pull-up.jpg",
-    "small": "/library-photos/small/pull-up.jpg",
+    "url": "/library-photos/pull-up.jpg?v=2",
+    "small": "/library-photos/small/pull-up.jpg?v=2",
     "author": "nenadstojkovicart",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/202846129@N03/54581910078"
@@ -20787,8 +20787,8 @@
    ],
    "move": "side-plank",
    "image": {
-    "url": "/library-photos/side-plank.jpg",
-    "small": "/library-photos/small/side-plank.jpg",
+    "url": "/library-photos/side-plank.jpg?v=2",
+    "small": "/library-photos/small/side-plank.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48316641941"
@@ -20821,8 +20821,8 @@
    ],
    "move": "push-up",
    "image": {
-    "url": "/library-photos/push-up.jpg",
-    "small": "/library-photos/small/push-up.jpg",
+    "url": "/library-photos/push-up.jpg?v=2",
+    "small": "/library-photos/small/push-up.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
@@ -20854,8 +20854,8 @@
    ],
    "move": "push-up",
    "image": {
-    "url": "/library-photos/push-up.jpg",
-    "small": "/library-photos/small/push-up.jpg",
+    "url": "/library-photos/push-up.jpg?v=2",
+    "small": "/library-photos/small/push-up.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
@@ -20943,8 +20943,8 @@
    ],
    "move": "push-up",
    "image": {
-    "url": "/library-photos/push-up.jpg",
-    "small": "/library-photos/small/push-up.jpg",
+    "url": "/library-photos/push-up.jpg?v=2",
+    "small": "/library-photos/small/push-up.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
@@ -20976,8 +20976,8 @@
    ],
    "move": "push-up",
    "image": {
-    "url": "/library-photos/push-up.jpg",
-    "small": "/library-photos/small/push-up.jpg",
+    "url": "/library-photos/push-up.jpg?v=2",
+    "small": "/library-photos/small/push-up.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
@@ -21027,8 +21027,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/quad-stretch.jpg",
-    "small": "/library-photos/small/quad-stretch.jpg",
+    "url": "/library-photos/quad-stretch.jpg?v=2",
+    "small": "/library-photos/small/quad-stretch.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441704556"
@@ -21092,8 +21092,8 @@
     "source": "https://wger.de/en/exercise/957/view/"
    },
    "image": {
-    "url": "/library-photos/bird-dog.jpg",
-    "small": "/library-photos/small/bird-dog.jpg",
+    "url": "/library-photos/bird-dog.jpg?v=2",
+    "small": "/library-photos/small/bird-dog.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833762938"
@@ -21446,8 +21446,8 @@
    ],
    "move": "squat",
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -21925,8 +21925,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/foam-roll-back.jpg",
-    "small": "/library-photos/small/foam-roll-back.jpg",
+    "url": "/library-photos/foam-roll-back.jpg?v=2",
+    "small": "/library-photos/small/foam-roll-back.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Foam_rolling_on_back.jpg"
@@ -22188,8 +22188,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/rope-climb.jpg",
-    "small": "/library-photos/small/rope-climb.jpg",
+    "url": "/library-photos/rope-climb.jpg?v=2",
+    "small": "/library-photos/small/rope-climb.jpg?v=2",
     "author": "Hamidreza.rz",
     "license": "CC BY-SA 4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Hamid-reza-rezaei-rope-climb.jpg"
@@ -22243,8 +22243,8 @@
    ],
    "move": "jump-rope",
    "image": {
-    "url": "/library-photos/jump-rope-jump.jpg",
-    "small": "/library-photos/small/jump-rope-jump.jpg",
+    "url": "/library-photos/jump-rope-jump.jpg?v=2",
+    "small": "/library-photos/small/jump-rope-jump.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441684016"
@@ -22415,8 +22415,8 @@
    ],
    "move": "rowing-machine",
    "image": {
-    "url": "/library-photos/rowing-machine.jpg",
-    "small": "/library-photos/small/rowing-machine.jpg",
+    "url": "/library-photos/rowing-machine.jpg?v=2",
+    "small": "/library-photos/small/rowing-machine.jpg?v=2",
     "author": "Airman 1st Class Erin Currie",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:Rowing_Machines.jpg"
@@ -22481,8 +22481,8 @@
     "source": "https://wger.de/en/exercise/1613/view/"
    },
    "image": {
-    "url": "/library-photos/band-glute-kickback.jpg",
-    "small": "/library-photos/small/band-glute-kickback.jpg",
+    "url": "/library-photos/band-glute-kickback.jpg?v=2",
+    "small": "/library-photos/small/band-glute-kickback.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/43844586272"
@@ -22537,8 +22537,8 @@
    ],
    "move": "treadmill",
    "image": {
-    "url": "/library-photos/treadmill.jpg",
-    "small": "/library-photos/small/treadmill.jpg",
+    "url": "/library-photos/treadmill.jpg?v=2",
+    "small": "/library-photos/small/treadmill.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Fit_young_man_caucasian_running_on_machine_treadmill_workout_in_gym.jpg"
@@ -22577,8 +22577,8 @@
     "source": "https://wger.de/en/exercise/2530/view/"
    },
    "image": {
-    "url": "/library-photos/push-up.jpg",
-    "small": "/library-photos/small/push-up.jpg",
+    "url": "/library-photos/push-up.jpg?v=2",
+    "small": "/library-photos/small/push-up.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
@@ -22612,8 +22612,8 @@
    ],
    "move": "russian-twist",
    "image": {
-    "url": "/library-photos/russian-twist.jpg",
-    "small": "/library-photos/small/russian-twist.jpg",
+    "url": "/library-photos/russian-twist.jpg?v=2",
+    "small": "/library-photos/small/russian-twist.jpg?v=2",
     "author": "U.S. Marine Corps photo by Lance Cpl. Christian McGinnis",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:1st_MLG_Marines_and_Sailors_participate_in_the_Artemis_Program_(8716483).jpg"
@@ -23019,8 +23019,8 @@
     "source": "https://wger.de/en/exercise/1117/view/"
    },
    "image": {
-    "url": "/library-photos/seated-cable-row.jpg",
-    "small": "/library-photos/small/seated-cable-row.jpg",
+    "url": "/library-photos/seated-cable-row.jpg?v=2",
+    "small": "/library-photos/small/seated-cable-row.jpg?v=2",
     "author": "Miguel Angel Omaña Rojas",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Woman_using_a_seated_cable_row_machine_at_the_gym.jpg"
@@ -23340,8 +23340,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/seated-toe-touch.jpg",
-    "small": "/library-photos/small/seated-toe-touch.jpg",
+    "url": "/library-photos/seated-toe-touch.jpg?v=2",
+    "small": "/library-photos/small/seated-toe-touch.jpg?v=2",
     "author": "alisonjanssen",
     "license": "CC0",
     "source": "https://www.flickr.com/photos/144522390@N02/28853413252"
@@ -23399,8 +23399,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/glute-stretch.jpg",
-    "small": "/library-photos/small/glute-stretch.jpg",
+    "url": "/library-photos/glute-stretch.jpg?v=2",
+    "small": "/library-photos/small/glute-stretch.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833769093"
@@ -23951,8 +23951,8 @@
     "source": "https://wger.de/en/exercise/1928/view/"
    },
    "image": {
-    "url": "/library-photos/seated-cable-row.jpg",
-    "small": "/library-photos/small/seated-cable-row.jpg",
+    "url": "/library-photos/seated-cable-row.jpg?v=2",
+    "small": "/library-photos/small/seated-cable-row.jpg?v=2",
     "author": "Miguel Angel Omaña Rojas",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Woman_using_a_seated_cable_row_machine_at_the_gym.jpg"
@@ -25220,8 +25220,8 @@
     "source": "https://wger.de/en/exercise/1479/view/"
    },
    "image": {
-    "url": "/library-photos/sit-up.jpg",
-    "small": "/library-photos/small/sit-up.jpg",
+    "url": "/library-photos/sit-up.jpg?v=2",
+    "small": "/library-photos/small/sit-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441889272"
@@ -25253,8 +25253,8 @@
    ],
    "move": "crunch",
    "image": {
-    "url": "/library-photos/sit-up.jpg",
-    "small": "/library-photos/small/sit-up.jpg",
+    "url": "/library-photos/sit-up.jpg?v=2",
+    "small": "/library-photos/small/sit-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441889272"
@@ -25516,8 +25516,8 @@
    ],
    "move": "sled-push",
    "image": {
-    "url": "/library-photos/sled-push.jpg",
-    "small": "/library-photos/small/sled-push.jpg",
+    "url": "/library-photos/sled-push.jpg?v=2",
+    "small": "/library-photos/small/sled-push.jpg?v=2",
     "author": "U.S. Army USArmyEURAF by Pfc. Raekwon Jenkins",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:US_Army_Europe_soldier_takes_top_IMCOM_Male-Soldier_Athlete_of_the_Year_honors_(6204039).jpg"
@@ -26492,8 +26492,8 @@
    ],
    "move": "squat",
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -26846,8 +26846,8 @@
     "source": "https://wger.de/en/exercise/615/view/"
    },
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -26884,8 +26884,8 @@
    ],
    "move": "squat",
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -26926,8 +26926,8 @@
    ],
    "move": "squat",
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -27148,8 +27148,8 @@
     "source": "https://wger.de/en/exercise/95/view/"
    },
    "image": {
-    "url": "/library-photos/cable-curl.jpg",
-    "small": "/library-photos/small/cable-curl.jpg",
+    "url": "/library-photos/cable-curl.jpg?v=2",
+    "small": "/library-photos/small/cable-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833747738"
@@ -27470,8 +27470,8 @@
    ],
    "move": "front-raise",
    "image": {
-    "url": "/library-photos/front-raise.jpg",
-    "small": "/library-photos/small/front-raise.jpg",
+    "url": "/library-photos/front-raise.jpg?v=2",
+    "small": "/library-photos/small/front-raise.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48317544706"
@@ -27507,8 +27507,8 @@
     "source": "https://wger.de/en/exercise/211/view/"
    },
    "image": {
-    "url": "/library-photos/dumbbell-triceps-extension.jpg",
-    "small": "/library-photos/small/dumbbell-triceps-extension.jpg",
+    "url": "/library-photos/dumbbell-triceps-extension.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-triceps-extension.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834282762"
@@ -27540,8 +27540,8 @@
    ],
    "move": "upright-row",
    "image": {
-    "url": "/library-photos/upright-row.jpg",
-    "small": "/library-photos/small/upright-row.jpg",
+    "url": "/library-photos/upright-row.jpg?v=2",
+    "small": "/library-photos/small/upright-row.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51332034766"
@@ -27713,8 +27713,8 @@
    ],
    "move": "curl",
    "image": {
-    "url": "/library-photos/dumbbell-curl.jpg",
-    "small": "/library-photos/small/dumbbell-curl.jpg",
+    "url": "/library-photos/dumbbell-curl.jpg?v=2",
+    "small": "/library-photos/small/dumbbell-curl.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833746008"
@@ -28343,8 +28343,8 @@
    ],
    "move": "good-morning",
    "image": {
-    "url": "/library-photos/good-morning.jpg",
-    "small": "/library-photos/small/good-morning.jpg",
+    "url": "/library-photos/good-morning.jpg?v=2",
+    "small": "/library-photos/small/good-morning.jpg?v=2",
     "author": "Wikimedia Commons user (see the page)",
     "license": "CC BY-SA 3.0",
     "source": "https://commons.wikimedia.org/w/index.php?curid=1351376"
@@ -28608,8 +28608,8 @@
     "source": "https://wger.de/en/exercise/630/view/"
    },
    "image": {
-    "url": "/library-photos/sumo-deadlift.jpg",
-    "small": "/library-photos/small/sumo-deadlift.jpg",
+    "url": "/library-photos/sumo-deadlift.jpg?v=2",
+    "small": "/library-photos/small/sumo-deadlift.jpg?v=2",
     "author": "U.S. Department of Defense",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/3319578/free-photo-image-gym-exercise-fitness"
@@ -28872,8 +28872,8 @@
    ],
    "move": "push-up",
    "image": {
-    "url": "/library-photos/suspension-push-up.jpg",
-    "small": "/library-photos/small/suspension-push-up.jpg",
+    "url": "/library-photos/suspension-push-up.jpg?v=2",
+    "small": "/library-photos/small/suspension-push-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834494447"
@@ -28929,8 +28929,8 @@
    ],
    "move": "inverted-row",
    "image": {
-    "url": "/library-photos/suspension-row.jpg",
-    "small": "/library-photos/small/suspension-row.jpg",
+    "url": "/library-photos/suspension-row.jpg?v=2",
+    "small": "/library-photos/small/suspension-row.jpg?v=2",
     "author": "campdarby",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/38340541@N06/5725379879"
@@ -28965,8 +28965,8 @@
    ],
    "move": "split-squat",
    "image": {
-    "url": "/library-photos/suspension-lunge.jpg",
-    "small": "/library-photos/small/suspension-lunge.jpg",
+    "url": "/library-photos/suspension-lunge.jpg?v=2",
+    "small": "/library-photos/small/suspension-lunge.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48833813488"
@@ -29132,8 +29132,8 @@
     "source": "https://wger.de/en/exercise/2764/view/"
    },
    "image": {
-    "url": "/library-photos/suspension-push-up.jpg",
-    "small": "/library-photos/small/suspension-push-up.jpg",
+    "url": "/library-photos/suspension-push-up.jpg?v=2",
+    "small": "/library-photos/small/suspension-push-up.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834494447"
@@ -29166,8 +29166,8 @@
     "source": "https://wger.de/en/exercise/959/view/"
    },
    "image": {
-    "url": "/library-photos/suspension-row.jpg",
-    "small": "/library-photos/small/suspension-row.jpg",
+    "url": "/library-photos/suspension-row.jpg?v=2",
+    "small": "/library-photos/small/suspension-row.jpg?v=2",
     "author": "campdarby",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/38340541@N06/5725379879"
@@ -29371,8 +29371,8 @@
    ],
    "move": "row",
    "image": {
-    "url": "/library-photos/landmine-row.jpg",
-    "small": "/library-photos/small/landmine-row.jpg",
+    "url": "/library-photos/landmine-row.jpg?v=2",
+    "small": "/library-photos/small/landmine-row.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/43839328821"
@@ -29541,8 +29541,8 @@
    ],
    "move": "deadlift",
    "image": {
-    "url": "/library-photos/tire-flip.jpg",
-    "small": "/library-photos/small/tire-flip.jpg",
+    "url": "/library-photos/tire-flip.jpg?v=2",
+    "small": "/library-photos/small/tire-flip.jpg?v=2",
     "author": "WODshop",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/137044439@N08/21602260014"
@@ -29573,8 +29573,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/toe-touch.jpg",
-    "small": "/library-photos/small/toe-touch.jpg",
+    "url": "/library-photos/toe-touch.jpg?v=2",
+    "small": "/library-photos/small/toe-touch.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441736991"
@@ -29679,8 +29679,8 @@
    ],
    "move": "deadlift",
    "image": {
-    "url": "/library-photos/trap-bar-deadlift.jpg",
-    "small": "/library-photos/small/trap-bar-deadlift.jpg",
+    "url": "/library-photos/trap-bar-deadlift.jpg?v=2",
+    "small": "/library-photos/small/trap-bar-deadlift.jpg?v=2",
     "author": "U.S. Army 10AAMDC by Sgt. Yesenia Cadavid",
     "license": "Public domain",
     "source": "https://commons.wikimedia.org/wiki/File:10th_AAMDC_air_defenders_max_the_ACFT_deadlift_(8802377).jpg"
@@ -29740,8 +29740,8 @@
     "source": "https://wger.de/en/exercise/655/view/"
    },
    "image": {
-    "url": "/library-photos/triceps-kickback.jpg",
-    "small": "/library-photos/small/triceps-kickback.jpg",
+    "url": "/library-photos/triceps-kickback.jpg?v=2",
+    "small": "/library-photos/small/triceps-kickback.jpg?v=2",
     "author": "personaltrainertoronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/30199295338"
@@ -29774,8 +29774,8 @@
     "source": "https://wger.de/en/exercise/805/view/"
    },
    "image": {
-    "url": "/library-photos/cable-pushdown.jpg",
-    "small": "/library-photos/small/cable-pushdown.jpg",
+    "url": "/library-photos/cable-pushdown.jpg?v=2",
+    "small": "/library-photos/small/cable-pushdown.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834292932"
@@ -29817,8 +29817,8 @@
     "source": "https://wger.de/en/exercise/1900/view/"
    },
    "image": {
-    "url": "/library-photos/cable-pushdown.jpg",
-    "small": "/library-photos/small/cable-pushdown.jpg",
+    "url": "/library-photos/cable-pushdown.jpg?v=2",
+    "small": "/library-photos/small/cable-pushdown.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834292932"
@@ -29989,8 +29989,8 @@
    ],
    "move": "pushdown",
    "image": {
-    "url": "/library-photos/cable-pushdown.jpg",
-    "small": "/library-photos/small/cable-pushdown.jpg",
+    "url": "/library-photos/cable-pushdown.jpg?v=2",
+    "small": "/library-photos/small/cable-pushdown.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834292932"
@@ -30020,8 +30020,8 @@
    ],
    "move": "pushdown",
    "image": {
-    "url": "/library-photos/cable-pushdown.jpg",
-    "small": "/library-photos/small/cable-pushdown.jpg",
+    "url": "/library-photos/cable-pushdown.jpg?v=2",
+    "small": "/library-photos/small/cable-pushdown.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834292932"
@@ -30051,8 +30051,8 @@
    ],
    "move": "pushdown",
    "image": {
-    "url": "/library-photos/cable-pushdown.jpg",
-    "small": "/library-photos/small/cable-pushdown.jpg",
+    "url": "/library-photos/cable-pushdown.jpg?v=2",
+    "small": "/library-photos/small/cable-pushdown.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48834292932"
@@ -30080,8 +30080,8 @@
    ],
    "move": null,
    "image": {
-    "url": "/library-photos/triceps-stretch.jpg",
-    "small": "/library-photos/small/triceps-stretch.jpg",
+    "url": "/library-photos/triceps-stretch.jpg?v=2",
+    "small": "/library-photos/small/triceps-stretch.jpg?v=2",
     "author": "PTPioneer",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/182613284@N02/48441743462"
@@ -30471,8 +30471,8 @@
     "source": "https://wger.de/en/exercise/694/view/"
    },
    "image": {
-    "url": "/library-photos/upright-row.jpg",
-    "small": "/library-photos/small/upright-row.jpg",
+    "url": "/library-photos/upright-row.jpg?v=2",
+    "small": "/library-photos/small/upright-row.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51332034766"
@@ -30630,8 +30630,8 @@
    ],
    "move": "pull-up",
    "image": {
-    "url": "/library-photos/hammer-pull-up.jpg",
-    "small": "/library-photos/small/hammer-pull-up.jpg",
+    "url": "/library-photos/hammer-pull-up.jpg?v=2",
+    "small": "/library-photos/small/hammer-pull-up.jpg?v=2",
     "author": "Personal Trainer Toronto",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/121183998@N08/51332246103"
@@ -30689,8 +30689,8 @@
    ],
    "move": "treadmill",
    "image": {
-    "url": "/library-photos/treadmill.jpg",
-    "small": "/library-photos/small/treadmill.jpg",
+    "url": "/library-photos/treadmill.jpg?v=2",
+    "small": "/library-photos/small/treadmill.jpg?v=2",
     "author": "Nenad Stojkovic",
     "license": "CC BY 2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Fit_young_man_caucasian_running_on_machine_treadmill_workout_in_gym.jpg"
@@ -30921,8 +30921,8 @@
     "source": "https://wger.de/en/exercise/1902/view/"
    },
    "image": {
-    "url": "/library-photos/push-up.jpg",
-    "small": "/library-photos/small/push-up.jpg",
+    "url": "/library-photos/push-up.jpg?v=2",
+    "small": "/library-photos/small/push-up.jpg?v=2",
     "author": "rawpixel",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups"
@@ -31044,8 +31044,8 @@
    ],
    "move": "squat",
    "image": {
-    "url": "/library-photos/barbell-squat.jpg",
-    "small": "/library-photos/small/barbell-squat.jpg",
+    "url": "/library-photos/barbell-squat.jpg?v=2",
+    "small": "/library-photos/small/barbell-squat.jpg?v=2",
     "author": "amerune",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/72511054@N00/20552733539"
@@ -31105,8 +31105,8 @@
    ],
    "move": "bench-press",
    "image": {
-    "url": "/library-photos/bench-press.jpg",
-    "small": "/library-photos/small/bench-press.jpg",
+    "url": "/library-photos/bench-press.jpg?v=2",
+    "small": "/library-photos/small/bench-press.jpg?v=2",
     "author": "U.S. Army",
     "license": "CC0",
     "source": "https://www.rawpixel.com/image/11072620/10th-mdsb-command-mentorship"
@@ -31200,8 +31200,8 @@
    ],
    "move": "pulldown",
    "image": {
-    "url": "/library-photos/lat-pulldown.jpg",
-    "small": "/library-photos/small/lat-pulldown.jpg",
+    "url": "/library-photos/lat-pulldown.jpg?v=2",
+    "small": "/library-photos/small/lat-pulldown.jpg?v=2",
     "author": "LookBetterNaked",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/64436065@N05/5998745062"
@@ -31264,8 +31264,8 @@
    ],
    "move": "pull-up",
    "image": {
-    "url": "/library-photos/pull-up.jpg",
-    "small": "/library-photos/small/pull-up.jpg",
+    "url": "/library-photos/pull-up.jpg?v=2",
+    "small": "/library-photos/small/pull-up.jpg?v=2",
     "author": "nenadstojkovicart",
     "license": "CC BY 2.0",
     "source": "https://www.flickr.com/photos/202846129@N03/54581910078"

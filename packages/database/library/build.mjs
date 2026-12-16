@@ -230,9 +230,10 @@ for (const m of illustrated) {
     ...m.media, text: credit(m.text, m.e),
   });
 }
-// Real photos, for the exercises they show.
+// Real photos, for the exercises they show. Phones keep them for a week: a new number makes them fetch again.
+const PHOTOS_VERSION = 2;
 const credits = JSON.parse(fs.readFileSync(path.join(HERE, 'photos.json'), 'utf8'));
-const photo = (name) => ({ url: `/library-photos/${name}.jpg`, small: `/library-photos/small/${name}.jpg`, ...credits[name] });
+const photo = (name) => ({ url: `/library-photos/${name}.jpg?v=${PHOTOS_VERSION}`, small: `/library-photos/small/${name}.jpg?v=${PHOTOS_VERSION}`, ...credits[name] });
 for (const e of exercises) {
   const rule = PHOTO_RULES.find(([name, equipment, has, not]) => (!equipment || equipment === e.equipment) && has.test(e.name) && !not?.test(e.name) && (e.category !== 'Stretching' || e.equipment === 'foam-roll' || /stretch|glute|childs|toe/.test(name)));
   if (rule) e.image = photo(rule[0]);
