@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "db": "node scripts/db.mjs",
-    "db:demo": "npm run seed:demo -w @fitsync/database",
+    "db:demo": "npm run seed:demo -w backend",
     "dev": "turbo run dev",
     "phone": "npm run start -w mobile",
     "build": "turbo run build",

@@ -46,7 +46,7 @@ For the database below, use `DATABASE_URL="postgresql://fitsync@127.0.0.1:5599/f
 | `npm run dev` | the API on :3000 and the dashboard on http://localhost:5173 |
 | `npm run phone` | the mobile app: scan the code with Expo Go (SDK 58), phone and computer on the same network |
 
-The API loads the exercise library the first time it starts. After that, `npm run db:demo` adds a coach, four athletes and six weeks of training. Without an email account in `.env`, the verification codes are printed in the terminal.
+The API loads the exercise library the first time it starts. After that, `npm run db:demo` adds a coach, four athletes and twenty weeks of training, posts and challenges. Without an email account in `.env`, the verification codes are printed in the terminal.
 
 **Offline on a real phone:** Expo Go itself needs the computer to open the app. Once it is open you can lose the internet and go on training. To also open it anywhere, install it as a real app: `npx eas-cli build -p android --profile preview` in `apps/mobile`, with `EXPO_PUBLIC_API_URL` set to where your API runs (it needs https).
 
