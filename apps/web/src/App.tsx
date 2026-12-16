@@ -14,6 +14,7 @@ import ExerciseManagement from './pages/ExerciseManagement';
 import EquipmentManagement from './pages/EquipmentManagement';
 import SessionReview from './pages/SessionReview';
 import Leaderboard from './pages/Leaderboard';
+import Reports from './pages/Reports';
 import SupportPage from './pages/SupportPage';
 
 import Login from './pages/Login';
@@ -77,6 +78,7 @@ function NavigationWrapper() {
         <Route path="/clients/:id" element={<ClientDetails />} />
         <Route path="/trainee/:id" element={<OldClientLink />} />
         <Route path="/ranking" element={<Leaderboard />} />
+        <Route path="/reports" element={<Reports />} />
         <Route path="/support" element={<SupportPage />} />
         {/* Fallback back to home dashboard */}
         <Route path="*" element={<Navigate to="/" replace />} />
