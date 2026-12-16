@@ -10,7 +10,7 @@ interface DoneSet {
   workoutExercise: { exerciseId: string };
 }
 
-/** The heaviest set of each exercise becomes a record when it beats the old one. */
+/** The heaviest set of each exercise becomes a record when it beats the old one. Returns the new ones, with what they beat. */
 export async function findRecords(
   db: Pick<Prisma.TransactionClient, 'personalRecord'>,
   userId: string,
@@ -27,7 +27,8 @@ export async function findRecords(
       best.set(set.workoutExercise.exerciseId, { weight, reps });
     }
   }
-  if (!best.size) return;
+  const broken: { exerciseId: string; weight: number; reps: number; before: { weight: number; reps: number | null } | null }[] = [];
+  if (!best.size) return broken;
   const old = await db.personalRecord.findMany({
     where: { userId, exerciseId: { in: [...best.keys()] } },
   });
@@ -39,5 +40,7 @@ export async function findRecords(
       update: { weight, reps, achievedAt },
       create: { userId, exerciseId, weight, reps, achievedAt },
     });
+    broken.push({ exerciseId, weight, reps, before: before ? { weight: before.weight, reps: before.reps } : null });
   }
+  return broken;
 }

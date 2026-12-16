@@ -10,8 +10,7 @@ import {
   SyncSessionDto,
 } from '@fitsync/shared-types';
 import { parse } from '../common/validate';
-import { findRecords } from './records';
-import { trainingTotals } from './training-totals';
+import { finishWorkout } from './finish-workout';
 
 const MONTH = 30 * 86_400_000;
 
@@ -89,20 +88,13 @@ export class SessionService {
           });
         }
         if (!data.completedAt) return;
-        const sets = await tx.workoutSet.findMany({
-          where: { workoutSessionId: session.id },
-          include: { workoutExercise: { select: { exerciseId: true } } },
-        });
         const completedAt = moment(data.completedAt, session.startedAt.getTime());
-        await tx.workoutSession.update({
-          where: { id: session.id },
-          data: {
-            completedAt,
-            clientNotes: data.clientNotes,
-            ...trainingTotals(sets, session.startedAt, completedAt),
-          },
+        // Only one of two phones that finish at the same moment goes on.
+        const { count } = await tx.workoutSession.updateMany({
+          where: { id: session.id, completedAt: null },
+          data: { completedAt },
         });
-        await findRecords(tx, userId, sets, completedAt);
+        if (count) await finishWorkout(tx, userId, session.id, completedAt, data.clientNotes);
       },
       { timeout: 20_000 },
     );
@@ -113,7 +105,7 @@ export class SessionService {
   private async summary(userId: string, workoutPlanId: string) {
     const session = await prisma.workoutSession.findUniqueOrThrow({
       where: { workoutPlanId },
-      include: { loggedSets: ORDERED_SETS },
+      include: { loggedSets: ORDERED_SETS, post: { select: { id: true } } },
     });
     const records = session.completedAt
       ? await prisma.personalRecord.findMany({
@@ -143,25 +135,22 @@ export class SessionService {
   ) {
     const session = await prisma.workoutSession.findFirst({
       where: { id: sessionId, workoutPlan: { clientId: userId } },
-      include: { loggedSets: true },
+      select: { id: true },
     });
     if (!session) throw new NotFoundException('Workout session not found');
 
     const completedAt = new Date();
-    const { count } = await prisma.workoutSession.updateMany({
-      where: { id: sessionId, completedAt: null },
-      data: {
-        completedAt,
-        ...trainingTotals(session.loggedSets, session.startedAt, completedAt),
-        clientNotes: clientNotes?.toString().slice(0, 5000),
+    await prisma.$transaction(
+      async (tx) => {
+        const { count } = await tx.workoutSession.updateMany({
+          where: { id: sessionId, completedAt: null },
+          data: { completedAt },
+        });
+        if (!count) throw new ConflictException('This workout is already finished');
+        await finishWorkout(tx, userId, sessionId, completedAt, clientNotes?.toString().slice(0, 5000));
       },
-    });
-    if (!count) throw new ConflictException('This workout is already finished');
-    const sets = await prisma.workoutSet.findMany({
-      where: { workoutSessionId: sessionId },
-      include: { workoutExercise: { select: { exerciseId: true } } },
-    });
-    await findRecords(prisma, userId, sets, completedAt);
+      { timeout: 20_000 },
+    );
     return prisma.workoutSession.findUnique({
       where: { id: sessionId },
       include: { loggedSets: ORDERED_SETS },
