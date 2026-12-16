@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { FIGURE_BOX } from '@fitsync/shared-types';
 import type { ApiError } from '../lib/api';
 import type { Athlete } from '../lib/media';
+import Figure, { lessMotion } from '../library/Figure';
 import AuthPreview from './AuthPreview';
 import type { Tone } from './Page';
 
@@ -16,7 +18,9 @@ interface AuthPageProps {
   footer?: React.ReactNode;
 }
 
-/** The shape of every page you see before signing in: one form, one button, one place for problems. */
+const MOVES: [move: string, equipment: string, name: string][] = [['squat', 'barbell', 'Squat'], ['bench-press', 'barbell', 'Bench press'], ['deadlift', 'barbell', 'Deadlift'], ['pull-up', 'pull-up-bar', 'Pull-up']];
+
+/** The shape of every page you see before signing in: one gym, the form on glass in it, one place for problems. */
 const AuthPage: React.FC<AuthPageProps> = ({ title, wall, note, button, onSubmit, onProblem, children, footer }) => {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
@@ -33,21 +37,32 @@ const AuthPage: React.FC<AuthPageProps> = ({ title, wall, note, button, onSubmit
       setBusy(false);
     }
   };
+  // Everything leans a little towards the mouse. The closer it stands, the more it moves.
+  const lean = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || lessMotion()) return;
+    const box = e.currentTarget;
+    box.style.setProperty('--mx', String((e.clientX / box.clientWidth - 0.5) * 2));
+    box.style.setProperty('--my', String((e.clientY / box.clientHeight - 0.5) * 2));
+  };
 
   return (
-    <main className="grid min-h-dvh max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(26rem,5fr)_6fr]">
-      <div className="order-2 flex flex-col px-6 py-8 sm:px-12 lg:order-none">
-        <p className="flex items-center gap-3 text-xl font-extrabold tracking-tight"><span className="brand-mark" aria-hidden><i /><i /><i /></span>FitSync</p>
-        <div className="m-auto w-full max-w-sm py-8 lg:py-12">
+    <main className="auth" onPointerMove={lean}>
+      <div className="auth-room" aria-hidden><i /><i /><i /></div>
+      <div className="auth-side">
+        <p className="auth-logo"><span className="material-symbols-outlined" aria-hidden>fitness_center</span><span>Fit<b>Sync</b></span></p>
+        <div className="auth-card">
           <h1>{title}</h1>
           {note && <p className="mt-2 text-on-surface-variant">{note}</p>}
-          <form onSubmit={submit} className="mt-8 flex flex-col gap-5">
+          <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
             {children}
             {problem && <p role="alert" className="text-error">{problem}</p>}
-            <button type="submit" disabled={busy} className="btn-primary !min-h-11">{busy ? 'One moment…' : button}</button>
+            <button type="submit" disabled={busy} className="btn-primary !min-h-12 text-base">{busy ? 'One moment…' : button}</button>
           </form>
-          {footer && <div className="mt-6 text-on-surface-variant">{footer}</div>}
+          {footer && <div className="mt-5 text-on-surface-variant">{footer}</div>}
         </div>
+        <ul className="auth-moves" aria-hidden>
+          {MOVES.map(([move, equipment, name], i) => <li key={move} style={{ '--i': i, aspectRatio: FIGURE_BOX.width / (FIGURE_BOX.height + 30) } as React.CSSProperties}><Figure move={move} equipment={equipment} className="w-full" /><span>{name}</span></li>)}
+        </ul>
       </div>
       <AuthPreview {...wall} />
     </main>
