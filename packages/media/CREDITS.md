@@ -34,3 +34,4 @@ Cropped and made smaller.
 | deadlift.webp | [Man lifting a barbell](https://www.flickr.com/photos/163837264@N07/42218883420) | [Semtrio](https://www.semtrio.com/) | CC BY 2.0 |
 | pushup.webp | [Man, clapping push-up](https://www.rawpixel.com/image/5975045/man-performing-clapping-push-ups) | rawpixel | CC0 |
 | coach.webp | [A trainer and his group](https://commons.wikimedia.org/w/index.php?curid=194319955) | Shixart1985 | CC BY 2.0 |
+| equipment.webp | [Dumbbells in a rack](https://www.rawpixel.com/image/6025334/photo-image-public-domain-free-sport) | rawpixel | CC0 |
