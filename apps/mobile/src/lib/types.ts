@@ -31,7 +31,7 @@ export interface PlanExercise {
   /** Only when it is done with something else than the exercise says */
   equipmentId: string | null;
   equipment?: { name: string } | null;
-  exercise: { name: string; move?: string | null; equipment?: { id: string; name: string; slug: string | null } | null };
+  exercise: { name: string; move?: string | null; /** Null when there is no photo of it */ image?: { url: string; small: string } | null; equipment?: { id: string; name: string; slug: string | null } | null };
   sets: TrainingSet[];
 }
 export interface PlanSession {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { api } from '../lib/api';
+import { api, mediaUrl } from '../lib/api';
 import { useUser } from '../lib/auth';
 import { clock, day, minutesBetween, setText, time, weight } from '../lib/format';
 import { discardDraft, discardPlan } from '../lib/offline';
@@ -9,8 +9,7 @@ import { usePlan } from '../lib/usePlans';
 import Figure from '../library/Figure';
 import type { Props } from '../navigation';
 import { FONT, INK, onFloor, TONES, useTheme } from '../theme';
-import { photoOf } from '../ui/media';
-import { focusName, minutesOf } from './plans';
+import { focusName, minutesOf, useCover } from './plans';
 import { Button, Card, confirm, IconButton, Line, Loading, Problem, Screen, Section, Stars, Text } from '../ui';
 
 /** Before training: the plan. After it: what was really lifted. */
@@ -36,6 +35,7 @@ const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
   const { planId } = route.params;
   const { data: plan, error, reload, isLocal } = usePlan(planId);
   const [problem, setProblem] = useState<string | null>(null);
+  const cover = useCover(plan);
 
   if (!plan) return <Screen back title="Workout">{error ? <Problem message={error} onRetry={reload} /> : <Loading />}</Screen>;
   const { session } = plan;
@@ -63,7 +63,7 @@ const WorkoutScreen: React.FC<Props<'Workout'>> = ({ navigation, route }) => {
   const start = plan.clientId === user.id && !finished && <Button big icon="play-arrow" label={session ? 'Continue training' : 'Start training'} onPress={() => navigation.navigate('Train', { planId })} />;
 
   return (
-    <Screen back tall photo={photoOf(plan)} title={plan.title} note={note} actions={actions} footer={start} onStage={!finished && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>{[focusName(plan), `${plan.exercises.reduce((sum, e) => sum + e.sets.length, 0)} sets`, `about ${minutesOf(plan)} min`].map((fact, i) => <View key={fact} style={{ paddingHorizontal: 13, paddingVertical: 6, borderRadius: 18, backgroundColor: [TONES.lilac, TONES.mint, TONES.chalk][i] }}><Text kind="small" color={INK} style={{ fontFamily: FONT.bold }}>{fact}</Text></View>)}</View>}>
+    <Screen back tall photo={cover.image ? { uri: mediaUrl(cover.image.url) } : undefined} art={cover.image ? undefined : cover.move ? <Figure onTone="light" move={cover.move} equipment={cover.equipment} height={300} /> : <View />} title={plan.title} note={note} actions={actions} footer={start} onStage={!finished && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>{[focusName(plan), `${plan.exercises.reduce((sum, e) => sum + e.sets.length, 0)} sets`, `about ${minutesOf(plan)} min`].map((fact, i) => <View key={fact} style={{ paddingHorizontal: 13, paddingVertical: 6, borderRadius: 18, backgroundColor: [TONES.lilac, TONES.mint, TONES.chalk][i] }}><Text kind="small" color={INK} style={{ fontFamily: FONT.bold }}>{fact}</Text></View>)}</View>}>
       <Problem message={problem} />
       {session?.completedAt && (
         <View style={{ flexDirection: 'row', gap: 12 }}>

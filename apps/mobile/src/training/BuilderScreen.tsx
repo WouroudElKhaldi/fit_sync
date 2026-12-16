@@ -22,10 +22,12 @@ interface Row { key: string; exerciseId: string; name: string; equipmentId: stri
 let lastKey = 0;
 const newKey = () => `row-${++lastKey}`;
 const number = (text: string) => Number(text.replace(',', '.'));
-const tomorrow = () => {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
+/** The day you were looking at, else tomorrow. At five, or an hour from now when that is already over. */
+const startOn = (day?: string) => {
+  const date = day ? new Date(day) : new Date();
+  if (!day) date.setDate(date.getDate() + 1);
   date.setHours(17, 0, 0, 0);
+  if (date.getTime() < Date.now()) date.setHours(Math.min(23, new Date().getHours() + 1));
   return date;
 };
 
@@ -58,7 +60,7 @@ const BuilderScreen: React.FC<Props<'Builder'>> = ({ navigation, route }) => {
   const clientId = route.params?.clientId ?? user.id;
   const [loading, setLoading] = useState(!!planId);
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState(tomorrow);
+  const [date, setDate] = useState(() => startOn(route.params?.date));
   const [picking, setPicking] = useState<'date' | 'time' | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [choosing, setChoosing] = useState(false);
@@ -104,7 +106,7 @@ const BuilderScreen: React.FC<Props<'Builder'>> = ({ navigation, route }) => {
         exercises: own.map((e, i) => {
           const item = library?.exercises.find((x) => x.id === e.exerciseId);
           const equipment = (item && library && equipmentOf(library, item)) ?? null;
-          return { ...e, id: newId(), notes: e.notes ?? null, equipment: library?.equipment.find((x) => x.id === e.equipmentId) ?? null, exercise: { name: rows[i].name, move: item?.move, equipment }, sets: e.sets.map((s) => ({ ...s, actualReps: null, actualWeight: null, durationSec: null, restSec: null, status: 'PENDING' as const })) };
+          return { ...e, id: newId(), notes: e.notes ?? null, equipment: library?.equipment.find((x) => x.id === e.equipmentId) ?? null, exercise: { name: rows[i].name, move: item?.move, image: item?.image, equipment }, sets: e.sets.map((s) => ({ ...s, actualReps: null, actualWeight: null, durationSec: null, restSec: null, status: 'PENDING' as const })) };
         }),
       };
       addPlan({ id, clientId, title: plan.title, scheduledDate: plan.scheduledDate, exercises: own }, plan);
