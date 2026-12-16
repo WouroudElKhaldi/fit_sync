@@ -55,6 +55,16 @@ import { MessageController } from './message/message.controller';
 import { MessageService } from './message/message.service';
 import { ChatGateway } from './message/chat.gateway';
 
+// People, posts, challenges, files
+import { SocialController } from './social/social.controller';
+import { RelationsService } from './social/relations.service';
+import { PeopleService } from './social/people.service';
+import { PostsService } from './social/posts.service';
+import { LeaderboardService } from './social/leaderboard.service';
+import { ChallengesService } from './social/challenges.service';
+import { FilesController } from './files/files.controller';
+import { FilesService } from './files/files.service';
+
 // Notifications
 import { NotificationModule } from './notification/notification.module';
 import { SupportModule } from './support/support.module';
@@ -74,6 +84,8 @@ import { SupportModule } from './support/support.module';
     AnalysisController,
     BiometricController,
     MessageController,
+    SocialController,
+    FilesController,
   ],
   providers: [
     SeederService,
@@ -91,6 +103,12 @@ import { SupportModule } from './support/support.module';
     BiometricService,
     MessageService,
     ChatGateway,
+    RelationsService,
+    PeopleService,
+    PostsService,
+    LeaderboardService,
+    ChallengesService,
+    FilesService,
   ],
 })
 export class AppModule {}
