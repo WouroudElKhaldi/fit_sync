@@ -7,8 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import NotificationsScreen from './account/NotificationsScreen';
 import SettingsScreen from './account/SettingsScreen';
 import { ForgotScreen, ResetScreen, SignInScreen, SignUpScreen, VerifyScreen } from './account/SignInScreens';
-import ChatsScreen from './chat/ChatsScreen';
-import PeopleScreen from './chat/PeopleScreen';
+import GroupScreen from './chat/GroupScreen';
+import NewChatScreen from './chat/NewChatScreen';
 import ThreadScreen from './chat/ThreadScreen';
 import ClientScreen from './coaching/ClientScreen';
 import ClientsScreen from './coaching/ClientsScreen';
@@ -19,6 +19,14 @@ import ReviewScreen from './coaching/ReviewScreen';
 import { useAuth, useUser } from './lib/auth';
 import ExerciseScreen from './library/ExerciseScreen';
 import LibraryScreen from './library/LibraryScreen';
+import ChallengeScreen from './people/ChallengeScreen';
+import EditProfileScreen from './people/EditProfileScreen';
+import FindPeopleScreen from './people/FindPeopleScreen';
+import NewChallengeScreen from './people/NewChallengeScreen';
+import PeopleListScreen from './people/PeopleListScreen';
+import PeopleTab from './people/PeopleTab';
+import PostScreen from './people/PostScreen';
+import ProfileScreen from './people/ProfileScreen';
 import { FONT, INK, LILAC, useTheme } from './theme';
 import BuilderScreen from './training/BuilderScreen';
 import PlanScreen from './training/PlanScreen';
@@ -30,7 +38,7 @@ import WorkoutScreen from './training/WorkoutScreen';
 import { Icon, TAB_BAR, Text, type IconName } from './ui';
 import { Drop, Glass } from './ui/glass';
 
-export interface OpenChat { id: string; name: string; isGroup?: boolean }
+export interface OpenChat { id: string; name: string; isGroup?: boolean; photo?: string | null }
 export type Screens = {
   SignIn: { message?: string } | undefined;
   SignUp: undefined;
@@ -50,7 +58,16 @@ export type Screens = {
   Client: { clientId: string };
   Review: { sessionId: string };
   Thread: OpenChat;
-  People: undefined;
+  NewChat: { group?: boolean } | undefined;
+  Group: { groupId: string; message?: string };
+  FindPeople: undefined;
+  /** Without a person it is your own */
+  Profile: { userId?: string } | undefined;
+  EditProfile: undefined;
+  PeopleList: { userId: string; which: 'followers' | 'following' };
+  Post: { postId: string };
+  NewChallenge: { userId?: string } | undefined;
+  Challenge: { challengeId: string };
   Settings: undefined;
   Notifications: undefined;
 };
@@ -67,8 +84,8 @@ const Stack = createNativeStackNavigator<Screens>();
 const Tab = createBottomTabNavigator();
 
 type TabItem = [name: string, icon: IconName, component: React.ComponentType];
-const ATHLETE: TabItem[] = [['Today', 'bolt', TodayScreen], ['Plan', 'event-note', PlanScreen], ['Progress', 'show-chart', ProgressScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
-const COACH: TabItem[] = [['Overview', 'dashboard', OverviewScreen], ['Clients', 'groups', ClientsScreen], ['Training', 'fitness-center', TodayScreen], ['Library', 'menu-book', LibraryScreen], ['Chat', 'forum', ChatsScreen]];
+const ATHLETE: TabItem[] = [['Today', 'bolt', TodayScreen], ['Plan', 'event-note', PlanScreen], ['Progress', 'show-chart', ProgressScreen], ['Library', 'menu-book', LibraryScreen], ['People', 'groups', PeopleTab]];
+const COACH: TabItem[] = [['Overview', 'dashboard', OverviewScreen], ['Clients', 'assignment-ind', ClientsScreen], ['Training', 'fitness-center', TodayScreen], ['Library', 'menu-book', LibraryScreen], ['People', 'groups', PeopleTab]];
 
 /** Floats over the page: glass that shows the page through, with a drop that glides to the chosen tab. */
 const TabBar: React.FC<BottomTabBarProps & { icons: Record<string, IconName> }> = ({ state, navigation, icons }) => {
@@ -131,7 +148,15 @@ export const Navigation = () => {
             <Stack.Screen name="Client" component={ClientScreen} />
             <Stack.Screen name="Review" component={ReviewScreen} />
             <Stack.Screen name="Thread" component={ThreadScreen} />
-            <Stack.Screen name="People" component={PeopleScreen} />
+            <Stack.Screen name="NewChat" component={NewChatScreen} />
+            <Stack.Screen name="Group" component={GroupScreen} />
+            <Stack.Screen name="FindPeople" component={FindPeopleScreen} />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+            <Stack.Screen name="PeopleList" component={PeopleListScreen} />
+            <Stack.Screen name="Post" component={PostScreen} />
+            <Stack.Screen name="NewChallenge" component={NewChallengeScreen} />
+            <Stack.Screen name="Challenge" component={ChallengeScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="Notifications" component={NotificationsScreen} />
           </>

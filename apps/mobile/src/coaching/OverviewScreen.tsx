@@ -37,7 +37,7 @@ const OverviewScreen: React.FC = () => {
     )} actions={<HeaderActions />} refresh={{ refreshing: sessions.refreshing, refresh }}>
       <Problem message={error} onRetry={refresh} />
       {!sessions.data && !error && <Loading />}
-      {requests.data && requests.data.length > 0 && <Card tone="peach" onPress={() => navigation.navigate('People')}><Text kind="strong" color={INK}>{requests.data.length === 1 ? `${requests.data[0].requester.fullName} wants to train with you` : `${requests.data.length} people want to train with you`}</Text></Card>}
+      {requests.data && requests.data.length > 0 && <Card tone="peach" onPress={() => navigation.navigate('FindPeople')}><Text kind="strong" color={INK}>{requests.data.length === 1 ? `${requests.data[0].requester.fullName} wants to train with you` : `${requests.data.length} people want to train with you`}</Text></Card>}
       {sessions.data && (
         <Section title={waiting.length ? `To review (${waiting.length})` : 'To review'}>
           <Card style={{ paddingVertical: 10 }}>
