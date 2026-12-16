@@ -18,6 +18,7 @@ const MENU: { heading: string; items: { icon: string; label: string; path: strin
       { icon: 'space_dashboard', label: 'Overview', path: '/' },
       { icon: 'group', label: 'Clients', path: '/clients', roles: ['TRAINER', 'ADMIN'] },
       { icon: 'rate_review', label: 'Session review', path: '/session-review', roles: ['TRAINER', 'ADMIN'] },
+      { icon: 'leaderboard', label: 'Ranking', path: '/ranking' },
       { icon: 'chat', label: 'Messages', path: '/chat' },
     ],
   },
