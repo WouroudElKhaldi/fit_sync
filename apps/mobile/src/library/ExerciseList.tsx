@@ -1,10 +1,11 @@
 import { categoriesOf, searchLibrary, type Library, type LibraryFilter, type LibraryItem } from '@fitsync/shared-types';
-import React, { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { Animated, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONT, useTheme } from '../theme';
 import { Button, Empty, Icon, IconButton, Text, useTabSpace } from '../ui';
 import { Chip, equipmentOf, namesOf, Thumb } from './parts';
+import { ScrollContext } from '../ui/motion';
 import Sheet from './Sheet';
 
 type Key = 'muscleId' | 'equipmentId' | 'category' | 'level';
@@ -28,18 +29,41 @@ interface Props {
   header?: React.ReactElement;
 }
 
+const Row = memo<{ library: Library; item: LibraryItem; onOpen: Props['onOpen']; onAdd?: Props['onAdd'] }>(({ library, item, onOpen, onAdd }) => {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: 18, borderBottomWidth: 1, borderColor: colors.border }}>
+      <Pressable accessibilityRole="button" onPress={() => onOpen(item)} style={({ pressed }) => ({ flex: 1, minHeight: 96, flexDirection: 'row', alignItems: 'center', gap: 14, opacity: pressed ? 0.6 : 1 })}>
+        <Thumb library={library} item={item} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text kind="strong" numberOfLines={2}>{item.name}</Text>
+          <Text kind="small" color="quiet" numberOfLines={1}>{[equipmentOf(library, item)?.name, namesOf(library, item.primary)[0]].filter(Boolean).join(', ')}</Text>
+        </View>
+      </Pressable>
+      {onAdd ? <IconButton icon="add" label={`Add ${item.name}`} color={colors.primary} onPress={() => onAdd(item)} /> : <Icon name="chevron-right" color={colors.faint} />}
+    </View>
+  );
+});
+Row.displayName = 'Row';
+
 /** Searching happens on the phone: immediate, and also without internet. */
 const ExerciseList: React.FC<Props> = ({ library, filter, onFilter, onOpen, onAdd, header }) => {
   const { colors } = useTheme();
   const { bottom } = useSafeAreaInsets();
   const tabs = useTabSpace();
   const [choosing, setChoosing] = useState<Key | null>(null);
+  const scroll = useRef(new Animated.Value(0)).current;
+  const follow = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== 'web' }), [scroll]);
   const found = useMemo(() => searchLibrary(library, filter), [library, filter]);
+  const row = useCallback(({ item }: { item: LibraryItem }) => <Row library={library} item={item} onOpen={onOpen} onAdd={onAdd} />, [library, onOpen, onAdd]);
   const labelOf = (key: Key) => groupsOf(library, key).flatMap((g) => g.options).find((o) => o.value === filter[key])?.label;
 
   return (
-    <>
-      <FlatList
+    <ScrollContext.Provider value={scroll}>
+      <Animated.FlatList
+        onScroll={follow}
+        scrollEventThrottle={16}
+        maxToRenderPerBatch={8}
         data={found}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
@@ -63,18 +87,7 @@ const ExerciseList: React.FC<Props> = ({ library, filter, onFilter, onOpen, onAd
           </View>
         }
         ListEmptyComponent={<Empty icon="search-off" title="No exercise fits all of this" note="Take one filter away." />}
-        renderItem={({ item }) => (
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: 18, borderBottomWidth: 1, borderColor: colors.border }}>
-            <Pressable accessibilityRole="button" onPress={() => onOpen(item)} style={({ pressed }) => ({ flex: 1, minHeight: 96, flexDirection: 'row', alignItems: 'center', gap: 14, opacity: pressed ? 0.6 : 1 })}>
-              <Thumb library={library} item={item} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text kind="strong" numberOfLines={2}>{item.name}</Text>
-                <Text kind="small" color="quiet" numberOfLines={1}>{[equipmentOf(library, item)?.name, namesOf(library, item.primary)[0]].filter(Boolean).join(', ')}</Text>
-              </View>
-            </Pressable>
-            {onAdd ? <IconButton icon="add" label={`Add ${item.name}`} color={colors.primary} onPress={() => onAdd(item)} /> : <Icon name="chevron-right" color={colors.faint} />}
-          </View>
-        )}
+        renderItem={row}
       />
       {choosing && (
         <Sheet open title={TITLES[choosing]} onClose={() => setChoosing(null)} footer={filter[choosing] && <Button look="plain" label="Show all" onPress={() => { onFilter({ ...filter, [choosing]: undefined }); setChoosing(null); }} />}>
@@ -88,7 +101,7 @@ const ExerciseList: React.FC<Props> = ({ library, filter, onFilter, onOpen, onAd
           ))}
         </Sheet>
       )}
-    </>
+    </ScrollContext.Provider>
   );
 };
 

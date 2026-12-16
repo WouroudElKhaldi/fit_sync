@@ -1,6 +1,7 @@
 import type { Library, LibraryItem } from '@fitsync/shared-types';
 import React from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, View } from 'react-native';
 import { mediaUrl } from '../lib/api';
 import { useTheme } from '../theme';
 import { Icon, Text } from '../ui';
@@ -20,7 +21,7 @@ export const Thumb: React.FC<{ library: Library; item: LibraryItem; size?: numbe
   return (
     <View style={{ width: size, height: size, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised }}>
       {item.move ? <Figure still move={item.move} equipment={equipmentOf(library, item)?.slug} height={size * 0.9} /> : <Icon name={item.category === 'Stretching' ? 'self-improvement' : 'fitness-center'} size={30} color={colors.faint} />}
-      {item.image && <Image source={{ uri: mediaUrl(item.image.small) }} resizeMode="cover" style={{ position: 'absolute', width: size, height: size }} />}
+      {item.image && <Image source={{ uri: mediaUrl(item.image.small) }} contentFit="cover" transition={180} recyclingKey={item.id} accessible={false} style={{ position: 'absolute', width: size, height: size }} />}
     </View>
   );
 };
