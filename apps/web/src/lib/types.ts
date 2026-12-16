@@ -72,5 +72,10 @@ export interface UserDetails extends Person {
   weightUnit: 'KG' | 'LB';
   lengthUnit: 'CM' | 'IN';
   notificationLeadMinutes: number;
+  isPublic: boolean;
+  messagesFrom: 'EVERYONE' | 'FOLLOWERS' | 'NO_ONE';
+  followsFrom: 'EVERYONE' | 'ASK' | 'NO_ONE';
+  commentsFrom: 'EVERYONE' | 'FOLLOWERS' | 'NO_ONE';
+  onLeaderboard: boolean;
   trainerProfile: TrainerProfile | null;
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import NotificationModal from '../components/NotificationModal';
 import { Loading, PageHeader, Problem } from '../components/Page';
+import PrivacyCard from '../components/PrivacyCard';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { count } from '../lib/format';
@@ -69,6 +70,7 @@ const Settings: React.FC<{ account: UserDetails }> = ({ account }) => {
         <label className="label">Email<input className="field" type="email" value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} required /></label>
         <label className="label">Username<input className="field" minLength={3} value={details.username} onChange={(e) => setDetails({ ...details, username: e.target.value })} required /></label>
       </SettingsForm>
+      <PrivacyCard account={account} />
       <SettingsForm title="Reminders" onSave={() => save(choices)}>
         <label className="label">
           Remind me before a workout
@@ -99,7 +101,7 @@ const AccountSettings: React.FC = () => {
   const { data, error, reload } = useApi<UserDetails>(`/users/${user?.id}`);
   return (
     <>
-      <PageHeader athlete="barbell" tone="chalk" title="Settings" note="Your account, reminders and password" />
+      <PageHeader athlete="barbell" tone="chalk" title="Settings" note="Your account, privacy and password" />
       {error ? <Problem message={error} onRetry={reload} /> : data ? <Settings account={data} /> : <Loading />}
     </>
   );
