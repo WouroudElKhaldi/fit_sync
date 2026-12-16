@@ -42,6 +42,24 @@ enum LengthUnit {
   IN
 }
 
+/// Who may do something with me
+enum Audience {
+  EVERYONE
+  FOLLOWERS
+  NO_ONE
+}
+
+enum Gender {
+  WOMAN
+  MAN
+}
+
+enum FollowRule {
+  EVERYONE
+  ASK
+  NO_ONE
+}
+
 // ================= USER & PROFILE =================
 
 model User {
@@ -53,6 +71,22 @@ model User {
   bio                     String?
   role                    Role            @default(USER)
   
+  avatar                  String?         // Path of the photo, under /files/
+
+  // Privacy. A new profile is private: only followers who were accepted see posts.
+  isPublic                Boolean         @default(false)
+  messagesFrom            Audience        @default(EVERYONE)
+  followsFrom             FollowRule      @default(EVERYONE)
+  commentsFrom            Audience        @default(EVERYONE)
+  /// Strength compared to body weight in posts. It tells something about your weight, so it starts off.
+  showRelative            Boolean         @default(false)
+
+  // Only for fair points and the leaderboard groups. Never shown to other people.
+  birthYear               Int?
+  gender                  Gender?
+  /// On the leaderboard of everyone. Each person joins by themselves.
+  onLeaderboard           Boolean         @default(false)
+
   // Custom Measurement Units
   weightUnit              WeightUnit      @default(KG)
   lengthUnit              LengthUnit      @default(CM)
@@ -110,6 +144,20 @@ model User {
   // Blocks
   blockingUsers           Block[]         @relation("BlockingUsers")
   blockedUsers            Block[]         @relation("BlockedUsers")
+
+  // People and posts
+  following               Follow[]        @relation("Following")
+  followers               Follow[]        @relation("Followers")
+  restricting             Restriction[]   @relation("Restricting")
+  restrictedBy            Restriction[]   @relation("RestrictedBy")
+  mutedChats              ChatMute[]
+  posts                   Post[]
+  postLikes               PostLike[]
+  comments                Comment[]
+  reports                 Report[]
+  uploads                 Upload[]
+  challengesSent          Challenge[]     @relation("Challenger")
+  challengesReceived      Challenge[]     @relation("Challenged")
 
   // Presence Status
   isOnline                Boolean         @default(false)
@@ -197,6 +245,7 @@ model Exercise {
   muscles         ExerciseMuscle[]
   workouts        WorkoutExercise[]
   personalRecords PersonalRecord[]
+  challenges      Challenge[]
 
   @@index([family])
 }
@@ -301,11 +350,14 @@ model WorkoutSession {
   
   totalVolume     Float        @default(0.0)
   caloriesBurned  Float        @default(0.0)
+  effort          Float        @default(0.0) // Points, see effort.ts in shared-types
+  effortKinds     Json?        // The same points by kind: { lifting, cardio, stretching }
   clientNotes     String?      // Struggles / Comments
   trainerFeedback String?
   trainerRating   Int?         // 1-5 Scale
   
   loggedSets      WorkoutSet[]
+  post            Post?
 }
 
 // ================= BIOMETRICS & CHAT =================
@@ -361,6 +413,7 @@ model ChatGroupMember {
   user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   status       GroupInvitationStatus @default(PENDING)
   joinedAt     DateTime?
+  lastReadAt   DateTime              @default(now())
   createdAt    DateTime              @default(now())
 
   @@unique([groupId, userId])
@@ -374,7 +427,9 @@ model Message {
   receiver      User?        @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
   groupId       String?
   group         ChatGroup?   @relation("GroupMessages", fields: [groupId], references: [id], onDelete: Cascade)
-  content       String
+  content       String       // May be empty when there is a file
+  uploadId      String?      @unique
+  upload        Upload?      @relation(fields: [uploadId], references: [id], onDelete: SetNull)
   isRead        Boolean      @default(false)
   workoutPlanId String?
   workoutPlan   WorkoutPlan? @relation("LinkedMessages", fields: [workoutPlanId], references: [id], onDelete: SetNull)
@@ -431,6 +486,162 @@ model Block {
   @@unique([blockerId, blockedId])
 }
 
+/// No sound, no notification and no red number from this chat
+model ChatMute {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  otherUserId String?
+  groupId     String?
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, otherUserId])
+  @@unique([userId, groupId])
+}
+
+/// A file somebody sent or uses as a photo. The file itself is on the disk of the server.
+model Upload {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  file      String   @unique // A long random name: only people who got the link can open it
+  name      String   // What it was called on the phone
+  type      String
+  size      Int
+  createdAt DateTime @default(now())
+  message   Message?
+
+  @@index([userId])
+}
+
+// ================= PEOPLE & POSTS =================
+
+enum FollowStatus {
+  PENDING
+  ACCEPTED
+}
+
+model Follow {
+  followerId String
+  follower   User         @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  followedId String
+  followed   User         @relation("Followers", fields: [followedId], references: [id], onDelete: Cascade)
+  status     FollowStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  @@id([followerId, followedId])
+  @@index([followedId, status])
+}
+
+/// I may still follow them, but they cannot write to me
+model Restriction {
+  userId       String
+  user         User     @relation("Restricting", fields: [userId], references: [id], onDelete: Cascade)
+  restrictedId String
+  restricted   User     @relation("RestrictedBy", fields: [restrictedId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@id([userId, restrictedId])
+}
+
+/// Made by the server when a planned workout is finished, once for each workout
+model Post {
+  id        String          @id @default(uuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String?         @unique
+  session   WorkoutSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  facts     Json            // The numbers of that day, see session/post-facts.ts
+  createdAt DateTime        @default(now())
+  likes     PostLike[]
+  comments  Comment[]
+  reports   Report[]
+
+  @@index([userId, createdAt])
+}
+
+model PostLike {
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postId, userId])
+}
+
+model Comment {
+  id        String    @id @default(uuid())
+  postId    String
+  post      Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    Comment?  @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("Replies")
+  text      String
+  createdAt DateTime  @default(now())
+  reports   Report[]
+
+  @@index([postId, createdAt])
+}
+
+model Report {
+  id         String   @id @default(uuid())
+  reporterId String
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  postId     String?
+  post       Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId  String?
+  comment    Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  reason     String
+  createdAt  DateTime @default(now())
+
+  @@unique([reporterId, postId])
+  @@unique([reporterId, commentId])
+}
+
+enum ChallengeGoal {
+  MOST_REPS
+  HEAVIEST
+  FASTEST
+  LONGEST
+}
+
+enum ChallengeStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  FINISHED
+}
+
+/// Two people, one exercise. Both do it once; the server decides who won.
+model Challenge {
+  id           String          @id @default(uuid())
+  challengerId String
+  challenger   User            @relation("Challenger", fields: [challengerId], references: [id], onDelete: Cascade)
+  challengedId String
+  challenged   User            @relation("Challenged", fields: [challengedId], references: [id], onDelete: Cascade)
+  exerciseId   String
+  exercise     Exercise        @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  goal         ChallengeGoal
+  /// How many repetitions, for FASTEST
+  target       Int?
+  /// Body size is taken out of the comparison
+  fair         Boolean         @default(true)
+  status       ChallengeStatus @default(PENDING)
+  endsAt       DateTime
+  createdAt    DateTime        @default(now())
+  // { reps, weight, seconds, score, at } of each person
+  challengerResult Json?
+  challengedResult Json?
+  /// Empty when it is finished and equal
+  winnerId     String?
+
+  @@index([challengerId, status])
+  @@index([challengedId, status])
+}
+
 // ================= NOTIFICATIONS =================
 
 model Notification {
@@ -440,6 +651,7 @@ model Notification {
   title     String
   message   String
   type      String   // e.g., "CONNECTION_REQUEST", "GROUP_INVITATION", "NEW_MESSAGE", "TRAINER_REQUEST", "REMINDER"
+  data      Json?    // What to open: { userId } or { postId }
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 
