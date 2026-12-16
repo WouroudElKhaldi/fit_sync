@@ -82,10 +82,10 @@ export const Poster: React.FC<{ post: PostView; full?: boolean }> = ({ post: { f
           <View style={{ flex: 1, gap: 2 }}>
             <Text color={tone} numberOfLines={1} adjustsFontSizeToFit style={{ ...BIG, fontSize: 64, lineHeight: 64 }}>{lifted ? weight(facts.volume) : `${facts.minutes} min`}</Text>
             <Text color="#ffffff">{lifted ? 'lifted' : 'of training'}</Text>
-            {!!facts.since && facts.since.volume !== 0 && (
+            {!!facts.since && facts.since.volume > 0 && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-                <Icon name={facts.since.volume > 0 ? 'trending-up' : 'trending-down'} size={18} color={facts.since.volume > 0 ? TONES.mint : onFloor.quiet} />
-                <Text kind="small" color={facts.since.volume > 0 ? TONES.mint : onFloor.quiet} style={{ flex: 1 }}>{Math.abs(facts.since.volume)}% {facts.since.volume > 0 ? 'more' : 'less'} than last time</Text>
+                <Icon name="trending-up" size={18} color={TONES.mint} />
+                <Text kind="small" color={TONES.mint} style={{ flex: 1 }}>{facts.since.volume}% more than last time</Text>
               </View>
             )}
           </View>
