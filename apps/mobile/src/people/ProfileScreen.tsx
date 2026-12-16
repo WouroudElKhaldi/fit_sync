@@ -1,9 +1,6 @@
 import { daysOf, type Profile } from '@fitsync/shared-types';
-import { useIsFocused } from '@react-navigation/native';
-import { StatusBar } from 'expo-status-bar';
 import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../lib/api';
 import { useUser } from '../lib/auth';
 import { count, day } from '../lib/format';
@@ -13,10 +10,11 @@ import type { Props } from '../navigation';
 import { FONT, INK, LILAC, onFloor } from '../theme';
 import Squares from '../training/Squares';
 import { Avatar, BackButton, Button, Card, confirm, Empty, Icon, IconButton, Line, Loading, Note, PhotoFill, Problem, Screen, Section, Text, Veil } from '../ui';
+import { useInsets } from '../ui/insets';
 import Menu, { type MenuItem } from '../ui/Menu';
 import { Enter } from '../ui/motion';
+import Album from './Album';
 import FollowButton from './FollowButton';
-import Posts from './Posts';
 
 const Count: React.FC<{ value: number | null; label: string; onPress?: () => void }> = ({ value, label, onPress }) => (
   <Pressable accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={`${value ?? 'Hidden'} ${label}`} disabled={!onPress} onPress={onPress} style={({ pressed }) => ({ flex: 1, alignItems: 'center', minHeight: 52, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
@@ -35,8 +33,7 @@ const Badge: React.FC<{ icon: 'verified' | 'lock-outline'; label: string }> = ({
 const ProfileScreen: React.FC<Props<'Profile'>> = ({ navigation, route }) => {
   const user = useUser();
   const userId = route.params?.userId ?? user.id;
-  const { top } = useSafeAreaInsets();
-  const focused = useIsFocused();
+  const { top } = useInsets();
   const { data, error, reload, refreshing, refresh } = useApi<Profile>(`/social/people/${userId}`);
   const [menu, setMenu] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -62,7 +59,6 @@ const ProfileScreen: React.FC<Props<'Profile'>> = ({ navigation, route }) => {
 
   const header = (
     <View style={{ paddingTop: top + 4, paddingHorizontal: 18, paddingBottom: 18, gap: 14, backgroundColor: onFloor.background, overflow: 'hidden', borderBottomLeftRadius: 34, borderBottomRightRadius: 34 }}>
-      {focused && <StatusBar style="light" />}
       <PhotoFill photo={coach ? 'coach' : 'equipment'} shade={['rgba(40,28,78,0.62)', 'rgba(30,24,50,0.68)', 'rgba(20,18,28,0.97)']} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: -8 }}>
         <Veil><BackButton color="#ffffff" /></Veil>
@@ -126,7 +122,7 @@ const ProfileScreen: React.FC<Props<'Profile'>> = ({ navigation, route }) => {
         </Section>
       )}
       {r.canSee ? (
-        <Section title="Workouts"><Posts path={`/social/people/${userId}/posts`} empty={{ icon: 'fitness-center', title: r.self ? 'No finished workouts yet' : `${first} has nothing to show yet`, note: r.self ? 'Finish a planned workout, and it shows up here by itself.' : undefined }} /></Section>
+        <Section title="Workouts"><Album userId={userId} count={counts.posts ?? 0} empty={{ icon: 'fitness-center', title: r.self ? 'No finished workouts yet' : `${first} has nothing to show yet`, note: r.self ? 'Finish a planned workout, and it shows up here by itself.' : undefined }} /></Section>
       ) : !r.blocked && <Card><Empty icon="lock-outline" title="This profile is private" note={r.following === 'PENDING' ? `You see the workouts when ${first} accepts.` : 'Follow to see the workouts.'} /></Card>}
       <Menu open={menu} title={person.fullName} items={items} onClose={() => setMenu(false)} />
     </Screen>
